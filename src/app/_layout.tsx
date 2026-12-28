@@ -5,7 +5,7 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { Screen } from '@/shared/ui/screen';
@@ -16,6 +16,7 @@ import { ApiProvider } from '@/shared/api/query';
 import { useProfileSync } from '@/features/people/use-profile-sync';
 import { usePush } from '@/features/people/use-push';
 import { usePlusSync } from '@/features/plus/use-plus';
+import { Splash } from '@/features/launch/splash';
 import { useMessagesSync } from '@/features/send/use-messages-sync';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/shared/theme';
@@ -51,9 +52,13 @@ export default function RootLayout() {
     startGuest();
   }, [startGuest]);
 
+  const [opening, setOpening] = useState(true);
+  const opened = useCallback(() => setOpening(false), []);
+  const stuck = Boolean(ready && !guest);
+  // Olağan açılışta sistem ekranını `Splash` kaldırır.
   useEffect(() => {
-    if (ready) SplashScreen.hide();
-  }, [ready]);
+    if (stuck) SplashScreen.hide();
+  }, [stuck]);
 
   if (!ready) return null;
 
@@ -132,6 +137,7 @@ export default function RootLayout() {
       </Stack>
       {onboarded && <PlusSync />}
       <ToastHost />
+      {opening && <Splash onDone={opened} />}
     </GestureHandlerRootView>
     </ApiProvider>
   );

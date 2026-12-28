@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { LoadState } from '@/features/discover/load-state';
 import { FALLBACK_COLOR } from '@/features/discover/pack-card';
@@ -10,6 +11,7 @@ import { continuous } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
 import { IconButton, text, TopBar } from '@/shared/ui/primitives';
+import { PullRefresh } from '@/shared/ui/pull-refresh';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
 import { markNotificationsRead, type Notification, useNotifications } from './api';
@@ -28,7 +30,9 @@ export function NotificationsScreen() {
   return (
     <Screen style={{ paddingBottom: 0 }}>
       <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={t.whatHappened} />
-      <FlatList
+      <PullRefresh onRefresh={() => list.refetch()}>{(pull) => (
+      <Animated.FlatList
+        {...pull}
         data={list.data?.pages.flatMap((page) => page.items) ?? []}
         keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingVertical: 14, flexGrow: 1 }}
@@ -40,6 +44,7 @@ export function NotificationsScreen() {
           ? <Empty character="kedi" face="uykulu" title={t.nothingYet} body={t.nothingYetBody} style={{ flex: 1 }} />
           : <LoadState error={list.error} retry={list.refetch} />}
       />
+      )}</PullRefresh>
     </Screen>
   );
 }

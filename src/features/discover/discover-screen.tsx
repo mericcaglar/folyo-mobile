@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FeedAd } from '@/features/ads/feed-ad';
@@ -14,13 +15,13 @@ import { useIsPlus } from '@/features/plus/use-plus';
 import { useConfig } from '@/shared/api/config';
 import { queryClient } from '@/shared/api/query';
 import type { CharacterId, FaceId } from '@/shared/characters';
-import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, fonts, gutter, mix } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
 import { Logo } from '@/shared/ui/logo';
 import { Button, IconButton, Segments } from '@/shared/ui/primitives';
+import { PullRefresh } from '@/shared/ui/pull-refresh';
 import { Touch } from '@/shared/ui/touch';
 import { type Mood, type PackCard, type SingleSticker, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
 import { LoadState } from './load-state';
@@ -44,7 +45,6 @@ export function DiscoverScreen() {
   const { width } = useWindowDimensions();
   const [mood, setMood] = useState<Mood | null>(null);
   const [tabIndex, setTab] = useState(0);
-  const [refreshing, setRefreshing] = useState(false);
   const tab = TABS[tabIndex];
   const daily = useDailyPack();
   const packs = usePackFeed(mood, tab === 'packs');
@@ -59,13 +59,6 @@ export function DiscoverScreen() {
   useTrackingAsk();
   const rows = feedRows(items, HAS_ADS && tab === 'packs' && subscription && !plus ? config?.ads ?? AD_DEFAULTS : null);
   const column = (width - gutter * 2 - 12) / 2;
-
-  async function refresh() {
-    setRefreshing(true);
-    haptic.tap();
-    await queryClient.invalidateQueries({ queryKey: ['feed'] });
-    setRefreshing(false);
-  }
 
   const header = (
     <View>
@@ -110,17 +103,17 @@ export function DiscoverScreen() {
   ) : <LoadState error={list.error} retry={() => list.refetch()} />;
 
   return (
-    <FlatList
+    <PullRefresh top={insets.top} onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed'] })}>{(pull) => (
+    <Animated.FlatList
+      {...pull}
       data={rows}
       keyExtractor={(row) => row.key}
-      style={{ backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color={colors.textSecondary} /> : undefined}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.text} progressViewOffset={insets.top} />}
       onEndReachedThreshold={0.6}
       onEndReached={() => {
         if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage();
@@ -133,6 +126,7 @@ export function DiscoverScreen() {
         </View>
       )}
     />
+    )}</PullRefresh>
   );
 }
 

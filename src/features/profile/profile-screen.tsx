@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { FlatList, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
@@ -8,10 +9,12 @@ import { Avatar } from '@/features/people/avatar';
 import { Stats } from '@/features/people/stats';
 import { PublicPackCard } from '@/features/discover/pack-card';
 import { usePacks } from '@/features/packs/store';
+import { queryClient } from '@/shared/api/query';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { PullRefresh } from '@/shared/ui/pull-refresh';
 import { Body, Button, IconButton, Title } from '@/shared/ui/primitives';
 
 export function ProfileScreen() {
@@ -29,7 +32,9 @@ export function ProfileScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <Glow color="#3A6B2A" opacity={0.5} y="14%" />
-      <FlatList
+      <PullRefresh top={insets.top} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
+      <Animated.FlatList
+        {...pull}
         data={published.data?.pages.flatMap((page) => page.items) ?? []}
         numColumns={2} keyExtractor={(pack) => pack.id} showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
@@ -65,6 +70,7 @@ export function ProfileScreen() {
           </View>
         }
       />
+      )}</PullRefresh>
     </View>
   );
 }
