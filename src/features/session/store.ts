@@ -27,6 +27,8 @@ type Session = {
   setInterests: (interests: InterestId[]) => void;
   setAskNotifyLater: (askNotifyLater: boolean) => void;
   finishOnboarding: () => void;
+  /** Yalnız geliştirmede: karşılamayı baştan gösterir. */
+  replayOnboarding: () => void;
 };
 
 export const useSession = create<Session>()(
@@ -62,6 +64,7 @@ export const useSession = create<Session>()(
       setInterests: (interests) => set({ interests }),
       setAskNotifyLater: (askNotifyLater) => set({ askNotifyLater }),
       finishOnboarding: () => set({ onboarded: true }),
+      replayOnboarding: () => set({ onboarded: false }),
     }),
     {
       name: 'session',

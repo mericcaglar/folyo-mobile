@@ -79,6 +79,7 @@ export function SettingsScreen() {
         ) : null}
         <Row icon="trash" danger title={t.deleteAccountRow} onPress={() => router.push('/settings/delete-account')} />
       </Rows>
+      {__DEV__ && <Rows title="Geliştirme"><Row icon="undo" title="Karşılamayı baştan gör" onPress={() => useSession.getState().replayOnboarding()} /></Rows>}
       <Text style={[text.small, { textAlign: 'center' }]}>folyo {Application.nativeApplicationVersion}</Text>
     </ListScreen>
   );

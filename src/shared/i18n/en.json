@@ -873,5 +873,7 @@
   "fiveAiPacksBody": "One-time, never expires",
   "aiOneMore": "One more",
   "moreForChat_one": "Add {n} more sticker to use it in chats.",
-  "moreForChat_other": "Add {n} more stickers to use it in chats."
+  "moreForChat_other": "Add {n} more stickers to use it in chats.",
+  "avatarTitle": "Pick\nyour face",
+  "avatarBody": "It shows next to your packs. You can change it later."
 }

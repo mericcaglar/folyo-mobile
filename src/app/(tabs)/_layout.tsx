@@ -1,10 +1,12 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 
+import { useAskName } from '@/features/onboarding/setup-screen';
 import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 
 export default function TabLayout() {
   const t = useStrings();
+  useAskName();
   // Ekranlar çentik payını kendileri verir; otomatik pay açık kalırsa üstte iki kat boşluk olur.
   return (
     <NativeTabs minimizeBehavior="onScrollDown" tintColor={colors.text} backgroundColor={colors.surface}>

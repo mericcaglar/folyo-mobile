@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Character } from '@/shared/ui/character';
@@ -29,26 +29,12 @@ export function InterestsScreen() {
   const t = useStrings();
   const setInterests = useSession((s) => s.setInterests);
   const [chosen, setChosen] = useState<InterestId[]>([]);
-  const { data: me, isError } = useMe();
-  const [waiting, setWaiting] = useState(false);
-  // Adı olan (silip yükleyen) ve internete ulaşamayan kişiye ad sorulmaz.
-  const known = me !== undefined || isError;
-  const go = () => router.push(me && !me.username ? '/onboarding/username' : '/onboarding/notifications');
+  // Ad ekranı açılana kadar kişinin bilgisi gelmiş olsun.
+  useMe();
   const next = (interests: InterestId[]) => {
     setInterests(interests);
-    if (known) go();
-    else setWaiting(true);
+    router.push('/onboarding/username');
   };
-  useEffect(() => {
-    if (!waiting) return;
-    const leave = () => {
-      setWaiting(false);
-      go();
-    };
-    const timer = setTimeout(leave, known ? 0 : 4000);
-    return () => clearTimeout(timer);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız cevap gelince ya da süre dolunca
-  }, [waiting, known]);
   return (
     <Screen>
       <View style={styles.top}>
@@ -79,7 +65,6 @@ export function InterestsScreen() {
         </View>
       </ScrollView>
       <Button
-        disabled={waiting}
         tone={chosen.length ? 'primary' : 'secondary'}
         label={chosen.length ? t.interestsSome(chosen.length) : t.interestsNone}
         onPress={() => next(chosen)}

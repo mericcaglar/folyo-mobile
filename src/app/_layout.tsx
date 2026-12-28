@@ -83,10 +83,12 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding/index" />
           <Stack.Screen name="onboarding/interests" />
           <Stack.Screen name="onboarding/username" />
+          <Stack.Screen name="onboarding/avatar" />
           <Stack.Screen name="onboarding/notifications" />
         </Stack.Protected>
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="setup" options={{ animation: 'fade_from_bottom', gestureEnabled: false }} />
           <Stack.Screen name="cut" options={{ gestureEnabled: false }} />
           <Stack.Screen name="editor" options={{ gestureEnabled: false }} />
           <Stack.Screen name="video" />
