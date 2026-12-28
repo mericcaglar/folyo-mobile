@@ -27,10 +27,15 @@ const adsAfter = (n: number) => {
   });
 };
 
-test('akışta reklam 6. paketten sonra, sonra her 10 pakette bir, en çok 4', () => {
+test('akışta reklam 6. paketten sonra, sonra her 6 pakette bir, en çok 4', () => {
   expect(adsAfter(5)).toEqual([]);
-  expect(adsAfter(16)).toEqual([6, 16]);
-  expect(adsAfter(80)).toEqual([6, 16, 26, 36]);
+  expect(adsAfter(16)).toEqual([6, 12]);
+  expect(adsAfter(80)).toEqual([6, 12, 18, 24]);
+});
+
+test('her sekmenin reklamı kendinindir', () => {
+  const slots = feedRows(items(12), AD_DEFAULTS, 100).flatMap((row) => (row.kind === 'ad' ? [row.slot] : []));
+  expect(slots).toEqual([100, 101]);
 });
 
 test('üyede reklam satırı yok, tek kalan paket kaybolmaz', () => {

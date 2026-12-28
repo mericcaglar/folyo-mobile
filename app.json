@@ -10,6 +10,7 @@
     "backgroundColor": "#0F0F11",
     "ios": {
       "bundleIdentifier": "com.pixel.folyosticker",
+      "appleTeamId": "5GJ84SX675",
       "supportsTablet": false,
       "usesAppleSignIn": true,
       "config": {

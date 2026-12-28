@@ -7,10 +7,13 @@ const UNITS: Record<Format, string | undefined> = Platform.OS === 'ios'
   ? { NATIVE: process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE, REWARDED: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, INTERSTITIAL: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL }
   : { NATIVE: process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE, REWARDED: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED, INTERSTITIAL: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL };
 
-/** Geliştirirken hep Google'ın deneme reklamı gösterilir; yayında kimliği girilmemiş reklam hiç istenmez. */
-export const adUnit = (lib: AdLib, format: Format) => (__DEV__ ? lib.TestIds[format] : UNITS[format]);
-export const HAS_ADS = __DEV__ || Object.values(UNITS).some(Boolean);
-export const HAS_REWARDED = __DEV__ || Boolean(UNITS.REWARDED);
+/** TestFlight gibi deneme sürümleri: kendi gerçek reklamına basmak AdMob hesabını kapattırabilir. */
+const TEST_ADS = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
+
+/** Geliştirirken ve deneme sürümünde Google'ın deneme reklamı gösterilir; yayında kimliği girilmemiş reklam hiç istenmez. */
+export const adUnit = (lib: AdLib, format: Format) => (TEST_ADS ? lib.TestIds[format] : UNITS[format]);
+export const HAS_ADS = TEST_ADS || Object.values(UNITS).some(Boolean);
+export const HAS_REWARDED = TEST_ADS || Boolean(UNITS.REWARDED);
 
 let started: Promise<AdLib | null> | null = null;
 

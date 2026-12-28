@@ -4,7 +4,7 @@ export type AdConfig = {
 };
 /** Sunucu ayarı gelmezse geçerli olanlar; sunucudaki `CONFIG_DEFAULTS.ads` ile aynıdır. */
 export const AD_DEFAULTS: AdConfig = {
-  feedFirstAfter: 6, feedEvery: 10, feedMaxPerSession: 4,
+  feedFirstAfter: 6, feedEvery: 6, feedMaxPerSession: 4,
   interstitialEnabled: true, interstitialPerDay: 1, interstitialSkipDays: 3, interstitialSkipPacks: 3, interstitialAfterRewardedMinutes: 10,
 };
 
@@ -21,17 +21,17 @@ export function canShowFullScreen({ since, packsSent, fullScreens, lastRewarded 
 
 export type FeedRow<T> = { kind: 'items'; key: string; items: T[] } | { kind: 'ad'; key: string; slot: number };
 
-/** İki sütunlu akış; reklam ancak bir satır bitince araya girer. */
-export function feedRows<T extends { id: string }>(items: T[], ads: Pick<AdConfig, 'feedFirstAfter' | 'feedEvery' | 'feedMaxPerSession'> | null): FeedRow<T>[] {
+/** İki sütunlu akış; reklam ancak bir satır bitince araya girer. `firstSlot` sekmelerin reklamını ayırır. */
+export function feedRows<T extends { id: string }>(items: T[], ads: Pick<AdConfig, 'feedFirstAfter' | 'feedEvery' | 'feedMaxPerSession'> | null, firstSlot = 0): FeedRow<T>[] {
   const rows: FeedRow<T>[] = [];
-  let slot = 0;
+  let shown = 0;
   let next = ads ? ads.feedFirstAfter : Infinity;
   for (let i = 0; i < items.length; i += 2) {
     const pair = items.slice(i, i + 2);
     rows.push({ kind: 'items', key: pair[0].id, items: pair });
-    if (!ads || i + pair.length < next || slot >= ads.feedMaxPerSession) continue;
+    if (!ads || i + pair.length < next || shown >= ads.feedMaxPerSession) continue;
+    const slot = firstSlot + shown++;
     rows.push({ kind: 'ad', key: `ad-${slot}`, slot });
-    slot++;
     next += Math.max(2, ads.feedEvery);
   }
   return rows;

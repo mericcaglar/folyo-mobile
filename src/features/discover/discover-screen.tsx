@@ -65,7 +65,7 @@ export function DiscoverScreen() {
   const plus = useIsPlus();
   const { data: config } = useConfig();
   useTrackingAsk();
-  const rows = feedRows(items, HAS_ADS && tab === 'packs' && subscription && !plus ? config?.ads ?? AD_DEFAULTS : null);
+  const rows = feedRows(items, HAS_ADS && tab !== 'following' && subscription && !plus ? config?.ads ?? AD_DEFAULTS : null, tabIndex * 100);
   const column = (width - gutter * 2 - 12) / 2;
 
   const header = (
