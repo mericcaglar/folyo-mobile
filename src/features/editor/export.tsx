@@ -4,7 +4,7 @@ import type { CharacterId, FaceId } from '@/shared/characters';
 import { writeSticker } from '@/shared/files';
 import { LayerArt, layerSize, OUTLINE } from './art';
 import { loadFonts, loadImages, type Fonts, type Images } from './assets';
-import { STAGE, unionBounds, type Layer } from './layers';
+import { STAGE, unionBounds, wordLayer, type Layer } from './layers';
 
 /** WhatsApp sticker kuralı: 512 x 512, saydam WebP, en çok 100 KB, kenarda 16 px boşluk. */
 const SIDE = 512;
@@ -37,11 +37,13 @@ export async function exportSticker(layers: Layer[], fonts: Fonts, images: Image
   throw new Error('Sticker could not fit in 100 KB');
 }
 
-/** Yeni pakete bizden gelen hazır sticker'lar. */
-export async function exportCharacter(character: CharacterId, face: FaceId) {
-  const layer: Layer = {
-    id: character, type: 'character', character, face, x: STAGE.width / 2, y: STAGE.height / 2, scale: 1, rotation: 0, flipped: false,
-  };
+/** Hazır karakter sticker'ı; istenirse altında yazısıyla. */
+export async function exportCharacter(character: CharacterId, face: FaceId, word = '') {
+  const center = STAGE.width / 2;
+  const layer: Layer = { id: character, type: 'character', character, face, x: center, y: 150, scale: 2, rotation: 0, flipped: false };
   const [fonts, images] = await Promise.all([loadFonts(), loadImages([layer])]);
-  return exportSticker([layer], fonts, images);
+  if (!word) return exportSticker([layer], fonts, images);
+  const text = wordLayer(word, center, 268, 1);
+  text.scale = Math.min(1.25, (STAGE.width - 30) / layerSize(text, fonts).width);
+  return exportSticker([layer, text], fonts, images);
 }

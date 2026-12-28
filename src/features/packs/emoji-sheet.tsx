@@ -10,6 +10,7 @@ import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { forgetNextPack } from './next-pack';
 import { saveSticker } from './save-sticker';
 
 const EMOJIS = ['🥶', '😴', '😂', '🙄', '😭', '😡', '❤️', '😎', '🤔', '🐶'];
@@ -34,6 +35,7 @@ export function EmojiSheet() {
     try {
       const id = await saveSticker(result, chosen, packId ? { packId } : { name: name ?? t.packDefault, color });
       releaseResult();
+      forgetNextPack();
       router.dismissTo('/packs');
       router.push({ pathname: '/pack/ready', params: { id } });
     } catch {

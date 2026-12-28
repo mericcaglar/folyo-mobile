@@ -81,6 +81,9 @@ export default function RootLayout() {
           <Stack.Screen name="pack/delete" options={sheet} />
           <Stack.Screen name="pack/ready" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="pack/[id]" />
+          <Stack.Screen name="characters/index" />
+          <Stack.Screen name="characters/[id]" />
+          <Stack.Screen name="characters/locked" options={sheet} />
           <Stack.Screen name="send/index" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="send/[target]" />
           <Stack.Screen name="p/[id]" />

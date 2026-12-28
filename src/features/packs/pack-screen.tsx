@@ -1,42 +1,131 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { addedSinceWhatsApp, changedSinceWhatsApp } from '@/features/send/targets';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
+import { EASE_IN_OUT } from '@/shared/motion';
 import { colors, continuous, gutter } from '@/shared/theme';
-import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
-import { Screen } from '@/shared/ui/screen';
-import { isOwn, MIN_STICKERS, usePacks } from './store';
+import { FoilBag } from '@/shared/ui/foil-bag';
+import { Icon } from '@/shared/ui/icon';
+import { Button, IconButton, text } from '@/shared/ui/primitives';
+import { ScrollHeader, useScrollHeader } from '@/shared/ui/scroll-header';
+import { Touch } from '@/shared/ui/touch';
+import { addNextTo } from './next-pack';
+import { isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
+
+const GAP = 9;
+const reflow = LinearTransition.duration(220).easing(EASE_IN_OUT);
+
+function PackName({ pack }: { pack: Pack }) {
+  const t = useStrings();
+  const [name, setName] = useState(pack.name);
+  const save = () => {
+    const next = name.trim();
+    if (!next) setName(pack.name);
+    else if (next !== pack.name) usePacks.getState().updatePack(pack.id, { name: next });
+  };
+  return (
+    <TextInput
+      accessibilityLabel={t.packName} value={name} onChangeText={setName} onEndEditing={save} maxLength={30} returnKeyType="done"
+      placeholder={t.packDefault} placeholderTextColor={colors.placeholder} style={[styles.input, continuous]}
+    />
+  );
+}
 
 export function PackScreen() {
   const t = useStrings();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
-  const cell = (useWindowDimensions().width - gutter * 2 - 20) / 3;
-  if (!pack) return <Screen><TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} /></Screen>;
+  const removeSticker = usePacks((s) => s.removeSticker);
+  const cell = (useWindowDimensions().width - gutter * 2 - GAP * 2) / 3;
+  const header = useScrollHeader();
+  const back = <IconButton name="back" label={t.back} onPress={() => router.back()} />;
+  if (!pack) return <View style={{ flex: 1, backgroundColor: colors.background }}><ScrollHeader scroll={header.scroll} title="" left={back} /></View>;
+
+  const own = isOwn(pack);
   const missing = MIN_STICKERS - pack.stickers.length;
+  const stale = changedSinceWhatsApp(pack) > 0;
+  const added = addedSinceWhatsApp(pack);
+
   return (
-    <Screen>
-      <TopBar
-        left={<IconButton name="back" label={t.back} onPress={() => router.back()} />}
+    <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, 16) + 4 }}>
+      <ScrollHeader
+        always scroll={header.scroll} title={own ? t.edit : pack.name} left={back}
         right={<IconButton name="trash" label={t.deletePack} onPress={() => router.push({ pathname: '/pack/delete', params: { id } })} />}
       />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 16 }}>
-        <Title size={30}>{pack.name}</Title>
-        <Body style={{ marginTop: 6, marginBottom: 18 }}>{missing > 0 ? t.missing(missing) : t.stickers(pack.stickers.length)}</Body>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {pack.stickers.map((s) => (
-            <View key={s.id} style={[{ width: cell, height: cell, borderRadius: 24, backgroundColor: colors.surface, padding: 8 }, continuous]}>
-              <Image source={{ uri: stickerUri(s.file) }} accessibilityLabel={s.emojis.join(' ')} contentFit="contain" style={{ flex: 1 }} />
-            </View>
-          ))}
+      <Animated.ScrollView
+        onScroll={header.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 10, paddingBottom: 24 }}>
+        <View style={styles.head}>
+          <View style={{ transform: [{ rotate: '-5deg' }] }}>
+            <FoilBag width={104} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
+          </View>
+          <View style={{ flex: 1, gap: 7 }}>
+            <Text style={text.small}>{own ? t.packName : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>
+            {own ? <PackName key={pack.id} pack={pack} /> : <Text style={[text.strong, { fontSize: 20 }]}>{pack.name}</Text>}
+          </View>
         </View>
-      </ScrollView>
-      {isOwn(pack) && (
-        <Button tone="plain" label={pack.published ? t.discoverStatus : t.postIt} disabled={missing > 0} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} />
-      )}
-      <Button icon="chat" label={t.addToChat} disabled={missing > 0} onPress={() => router.push({ pathname: '/send', params: { id } })} />
-    </Screen>
+        <View style={styles.count}>
+          <Text accessibilityRole="header" style={[text.strong, { fontSize: 18 }]}>{t.stickersTitle}</Text>
+          <Text style={text.small}>{missing > 0 ? t.missing(missing) : `${pack.stickers.length} / ${MAX_STICKERS}`}</Text>
+        </View>
+        <View style={styles.grid}>
+          {pack.stickers.map((s) => (
+            <Animated.View key={s.id} layout={reflow} exiting={FadeOut.duration(140)} style={[styles.cell, continuous, { width: cell, height: cell }]}>
+              <Image source={{ uri: stickerUri(s.file) }} accessibilityLabel={s.emojis.join(' ')} contentFit="contain" style={{ flex: 1 }} />
+              {own && (
+                <Touch accessibilityLabel={`${t.remove} ${s.emojis.join(' ')}`} onPress={() => removeSticker(id, s.id)} style={styles.remove}>
+                  <View style={styles.removeDot}><Icon name="close" size={13} weight={3} /></View>
+                </Touch>
+              )}
+            </Animated.View>
+          ))}
+          {own && pack.stickers.length < MAX_STICKERS && (
+            <Animated.View layout={reflow}>
+              <Touch
+                accessibilityLabel={t.addSticker} style={[styles.add, continuous, { width: cell, height: cell }]}
+                onPress={() => {
+                  addNextTo(id);
+                  router.navigate('/create');
+                }}>
+                <Icon name="plus" size={28} />
+              </Touch>
+            </Animated.View>
+          )}
+        </View>
+        {stale && <Text style={[styles.notice, continuous]}>{added > 0 ? t.whatsAppBehind(added) : t.whatsAppStale}</Text>}
+      </Animated.ScrollView>
+      <View style={{ paddingHorizontal: gutter, paddingTop: 8 }}>
+        {own && (
+          <Button tone="plain" label={pack.published ? t.discoverStatus : t.postIt} disabled={missing > 0} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} />
+        )}
+        {stale ? (
+          <Button
+            icon="chat" background="#25D366" color="#06240F" label={t.whatsAppAgain} disabled={missing > 0}
+            onPress={() => router.push({ pathname: '/send/[target]', params: { target: 'whatsapp', id } })}
+          />
+        ) : (
+          <Button icon="chat" label={t.addToChat} disabled={missing > 0} onPress={() => router.push({ pathname: '/send', params: { id } })} />
+        )}
+      </View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 18 },
+  input: { minHeight: 54, borderRadius: 18, backgroundColor: colors.surface, color: colors.text, fontSize: 17, fontWeight: '600', paddingHorizontal: 16 },
+  count: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, marginBottom: 12 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  cell: { borderRadius: 26, backgroundColor: colors.surface, padding: 8 },
+  remove: { position: 'absolute', right: -4, top: -6, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  removeDot: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.surface3, alignItems: 'center', justifyContent: 'center' },
+  add: { borderRadius: 26, borderWidth: 2, borderColor: colors.surface3, alignItems: 'center', justifyContent: 'center' },
+  notice: { marginTop: 18, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: '#2B2610', color: '#FFE9A3', fontSize: 15, lineHeight: 21, fontWeight: '600' },
+});

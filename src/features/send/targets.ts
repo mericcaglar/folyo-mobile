@@ -18,10 +18,16 @@ export function stickersFor(target: Target, pack: Pack): Sticker[] {
   return target === 'whatsapp' ? pack.stickers : pack.stickers.filter((s) => !s.animated);
 }
 
+/** WhatsApp'taki pakette olmayan yeni sticker sayısı. */
+export function addedSinceWhatsApp(pack: Pack): number {
+  if (!pack.inWhatsApp) return 0;
+  const before = new Set(pack.inWhatsApp);
+  return pack.stickers.filter((s) => !before.has(s.id)).length;
+}
+
 /** Pakete WhatsApp'a eklendikten sonra konan ya da çıkarılan sticker sayısı. */
 export function changedSinceWhatsApp(pack: Pack): number {
   if (!pack.inWhatsApp) return 0;
-  const before = new Set(pack.inWhatsApp);
-  const added = pack.stickers.filter((s) => !before.has(s.id)).length;
-  return added + (before.size - (pack.stickers.length - added));
+  const added = addedSinceWhatsApp(pack);
+  return added + (new Set(pack.inWhatsApp).size - (pack.stickers.length - added));
 }

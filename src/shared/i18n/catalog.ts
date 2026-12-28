@@ -8,7 +8,7 @@ import tr from './tr.json';
 const PARAMS = {
   interestsSome: ['n'], stickers: ['n'], missing: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
   deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
-  liveStats: ['taken', 'liked'], othersFine: ['n'],
+  liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
 } as const;
 
 export type Json = { [key: string]: string | string[] | Json };

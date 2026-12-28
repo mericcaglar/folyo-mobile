@@ -10,8 +10,9 @@ import { Icon } from '@/shared/ui/icon';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { text, Title } from '@/shared/ui/primitives';
-import { characterColor, CHARACTERS, type CharacterId } from '@/shared/characters';
+import { CHARACTERS, type CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
+import { useCharacterAccess } from '@/features/characters/access';
 import { pickPhoto } from './pick-photo';
 import { startDraft } from '@/features/draft/store';
 import { colors, continuous, fonts, gutter } from '@/shared/theme';
@@ -37,10 +38,8 @@ export function CreateScreen() {
     }
   };
 
-  const fromCharacter = (character: CharacterId) => {
-    startDraft({ character, color: characterColor(character) });
-    router.push('/editor');
-  };
+  const { isLocked, open } = useCharacterAccess();
+  const fromCharacter = (id: CharacterId) => open(id, () => router.push({ pathname: '/characters/[id]', params: { id } }));
 
   return (
     <ScrollView
@@ -75,7 +74,10 @@ export function CreateScreen() {
           <Character id="uzayli" face="havali" size={64} style={styles.smallArt} />
         </Touch>
       </View>
-      <Text style={[text.strong, { marginTop: 8 }]}>{t.characters}</Text>
+      <Touch accessibilityRole="link" onPress={() => router.push('/characters')} style={styles.more}>
+        <Text style={text.strong}>{t.characters}</Text>
+        <Icon name="next" size={20} color={colors.textSecondary} />
+      </Touch>
       <FlatList
         horizontal
         data={CHARACTERS}
@@ -86,7 +88,8 @@ export function CreateScreen() {
         contentContainerStyle={{ paddingHorizontal: gutter, gap: 10 }}
         renderItem={({ item }) => (
           <Touch accessibilityLabel={t.characterNames[item.id]} onPress={() => fromCharacter(item.id)} style={[styles.character, continuous]}>
-            <Character id={item.id} face="gulen" size={74} />
+            <Character id={item.id} face="gulen" size={74} style={{ opacity: isLocked(item.id) ? 0.45 : 1 }} />
+            {isLocked(item.id) && <View style={styles.lock}><Icon name="lock" size={14} color={colors.background} /></View>}
           </Touch>
         )}
       />
@@ -104,5 +107,7 @@ const styles = StyleSheet.create({
   small: { flex: 1, height: 108, borderRadius: 26, backgroundColor: colors.surface2, padding: 14, overflow: 'hidden' },
   smallTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
   smallArt: { position: 'absolute', right: 0, bottom: -4 },
+  more: { minHeight: 44, marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lock: { position: 'absolute', right: 6, top: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: '#CFE3FF', alignItems: 'center', justifyContent: 'center' },
   character: { width: 88, height: 88, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

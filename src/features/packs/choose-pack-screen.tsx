@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useIsPlus } from '@/features/characters/access';
 import { useDraft } from '@/features/draft/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
@@ -11,6 +12,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
+import { nextPack } from './next-pack';
 import { FREE_PACKS, isOwn, MAX_STICKERS, type Pack, usePacks } from './store';
 
 const NEW = 'new';
@@ -42,12 +44,16 @@ export function ChoosePackScreen() {
   const packs = allPacks.filter(isOwn);
   const result = useDraft((s) => s.result);
   const available = packs.find((p) => p.stickers.length < MAX_STICKERS);
-  const [choice, setChoice] = useState(available?.id ?? NEW);
+  const [choice, setChoice] = useState(() => {
+    const wanted = packs.find((p) => p.id === nextPack());
+    return (wanted && wanted.stickers.length < MAX_STICKERS ? wanted : available)?.id ?? NEW;
+  });
+  const limited = !useIsPlus() && packs.length >= FREE_PACKS;
   const [name, setName] = useState('');
 
   const next = () => {
     if (choice !== NEW) router.push({ pathname: '/pack/emoji', params: { packId: choice } });
-    else if (packs.length >= FREE_PACKS) router.push('/pack/limit');
+    else if (limited) router.push('/pack/limit');
     else router.push({ pathname: '/pack/emoji', params: { name: name.trim() || t.packDefault } });
   };
 
@@ -69,7 +75,7 @@ export function ChoosePackScreen() {
             </View>
             {choice === NEW && <Icon name="check" weight={3.2} />}
           </Touch>
-          {choice === NEW && packs.length < FREE_PACKS && (
+          {choice === NEW && !limited && (
             <TextInput
               accessibilityLabel={t.packName} value={name} onChangeText={setName} maxLength={30} returnKeyType="done"
               placeholder={t.packDefault} placeholderTextColor={colors.placeholder} style={[styles.input, continuous]}

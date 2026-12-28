@@ -17,6 +17,11 @@ export type PhotoLayer = Base & { type: 'photo'; uri: string; width: number; hei
 export type CharacterLayer = Base & { type: 'character'; character: CharacterId; face: FaceId };
 export type TextLayer = Base & { type: 'text'; text: string; color: string; font: 0 | 1 | 2; style: 0 | 1 | 2 };
 export type Layer = PhotoLayer | CharacterLayer | TextLayer;
+/** Karakterin altına gelen beyaz, konturlu yazı. */
+export const wordLayer = (text: string, x: number, y: number, scale: number): TextLayer => ({
+  id: 'word', type: 'text', text, color: TEXT_COLORS[0], font: 0, style: 0, x, y, scale, rotation: 0, flipped: false,
+});
+
 export type Size = { width: number; height: number };
 
 const LIGHT = new Set(['#FFFFFF', '#FFD23F', '#30D158', '#FF6FB0']);

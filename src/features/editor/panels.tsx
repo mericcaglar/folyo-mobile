@@ -1,5 +1,6 @@
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { useCharacterAccess } from '@/features/characters/access';
 import { CHARACTERS, type CharacterId, FACE_IDS } from '@/shared/characters';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -32,13 +33,14 @@ function PhotoPanel({ layer, onChange }: { layer: PhotoLayer; onChange: Patch })
 }
 
 function CharacterPanel({ layer, onChange }: { layer: CharacterLayer; onChange: Patch }) {
+  const t = useStrings();
   return (
     <View style={styles.faces}>
       {FACE_IDS.map((face) => (
         <Touch
           key={face}
           feedback="select"
-          accessibilityLabel={face}
+          accessibilityLabel={t.faceNames[face]}
           accessibilityState={{ selected: face === layer.face }}
           onPress={() => onChange({ face })}
           style={[styles.face, continuous, face === layer.face && { backgroundColor: colors.selected }]}>
@@ -104,17 +106,20 @@ export function LayerPanel({ layer, editor }: { layer: Layer; editor: Editor }) 
 }
 
 export function CharacterPicker({ onPick }: { onPick: (id: CharacterId) => void }) {
+  const t = useStrings();
+  const { isLocked } = useCharacterAccess();
   return (
     <FlatList
       horizontal
-      data={CHARACTERS}
+      // Süslerken satış yapılmaz; kilitliler burada hiç görünmez.
+      data={CHARACTERS.filter((c) => !isLocked(c.id))}
       keyExtractor={(c) => c.id}
       initialNumToRender={6}
       showsHorizontalScrollIndicator={false}
       style={{ marginHorizontal: -gutter, flexGrow: 0 }}
       contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}
       renderItem={({ item }) => (
-        <Touch accessibilityLabel={item.name} onPress={() => onPick(item.id)} style={[styles.pick, continuous]}>
+        <Touch accessibilityLabel={t.characterNames[item.id]} onPress={() => onPick(item.id)} style={[styles.pick, continuous]}>
           <Character id={item.id} face="gulen" size={68} />
         </Touch>
       )}
