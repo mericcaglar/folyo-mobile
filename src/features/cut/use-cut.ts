@@ -46,6 +46,7 @@ export function useCut(source: LocalImage | null) {
       choose('auto');
       haptic.cut();
     } catch (error) {
+      if (__DEV__) console.warn('Otomatik kesim olmadı:', error);
       setTool('lasso');
       setHint((error as { code?: string }).code === 'ERR_NO_SUBJECT' ? 'notFound' : 'unavailable');
       haptic.warning();

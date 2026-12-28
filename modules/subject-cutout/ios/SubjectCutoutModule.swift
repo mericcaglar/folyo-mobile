@@ -35,7 +35,7 @@ public class SubjectCutoutModule: Module {
     do {
       try handler.perform([request])
     } catch {
-      // Simülatörde Vision'ın sinir ağı motoru yok; istek burada düşer.
+      // Simülatörde hep buraya düşer ("Could not create inference context"); gerçek cihazda dene.
       throw cutoutError("ERR_CUTOUT_UNAVAILABLE", error.localizedDescription)
     }
 
