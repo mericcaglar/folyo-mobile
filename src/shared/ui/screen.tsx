@@ -22,6 +22,9 @@ export function SheetBody({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <View style={{ backgroundColor: colors.sheet, padding: gutter, paddingTop: 32, paddingBottom: Math.max(insets.bottom, 16) + 8, gap: 10 }}>
+      {/* react-native-screens, ilk çocuklar boyunca bulduğu kaydırma alanını sayfanın listesi sayıp boyunu değiştirir;
+          içerideki yatay sıralar kesilmesin diye aramayı bu boş görünüm durdurur. */}
+      <View collapsable={false} pointerEvents="none" style={{ position: 'absolute' }} />
       {children}
     </View>
   );

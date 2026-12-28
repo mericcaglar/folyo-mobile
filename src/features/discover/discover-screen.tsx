@@ -20,7 +20,6 @@ import { useStrings } from '@/shared/i18n';
 import { colors, continuous, fonts, gutter, mix } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
-import { Floating } from '@/shared/ui/living';
 import { Logo } from '@/shared/ui/logo';
 import { Button, IconButton, Segments } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
@@ -165,7 +164,7 @@ function DailyPack({ pack }: { pack: PackCard }) {
         colors={[mix(color, '#000000', 0.72), mix(color, '#000000', 0.2), mix(color, '#FFFFFF', 0.35)]}
         start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.hero, continuous]}>
         <View style={styles.badge}><Text style={styles.badgeText}>{t.packOfDay}</Text></View>
-        {pack.covers[0] && <Floating style={styles.heroImage}><Image source={{ uri: pack.covers[0].url }} contentFit="contain" transition={120} style={StyleSheet.absoluteFill} /></Floating>}
+        {pack.covers[0] && <Image source={{ uri: pack.covers[0].url }} autoplay={false} contentFit="contain" transition={120} style={styles.heroImage} />}
         <View style={{ width: '48%' }}>
           <Text numberOfLines={3} style={styles.heroTitle}>{pack.title}</Text>
           <Text numberOfLines={2} style={styles.heroMeta}>{pack.owner.username && `@${pack.owner.username}\n`}{t.stickers(pack.stickerCount)}</Text>
