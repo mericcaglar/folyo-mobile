@@ -7,6 +7,7 @@ import { UsernameField } from '@/features/account/username-field';
 import { type Me, updateMe, useMe } from '@/features/people/api';
 import { Avatar } from '@/features/people/avatar';
 import { errorCode } from '@/shared/api/errors';
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Button, text, Title } from '@/shared/ui/primitives';
@@ -35,7 +36,7 @@ function Form({ me, username }: { me: Me; username: string }) {
 
   const explain = (error: unknown) => {
     const code = errorCode(error);
-    toast(code === 'username_taken' ? t.usernameTaken : code === 'text_not_allowed' || code === 'image_not_allowed' ? t.usernameRude : t.actionFailed);
+    toast(code === 'username_taken' ? t.usernameTaken : code === 'text_not_allowed' || code === 'image_not_allowed' ? t.usernameRude : problemText(error, t));
   };
 
   async function save() {

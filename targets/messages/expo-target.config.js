@@ -2,7 +2,7 @@
 module.exports = (config) => ({
   type: 'imessage',
   name: 'folyoMessages',
-  displayName: 'folyo',
+  displayName: 'Folyo',
   bundleIdentifier: '.messages',
   deploymentTarget: '16.4',
   frameworks: ['Messages'],

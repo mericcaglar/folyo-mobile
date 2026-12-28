@@ -8,6 +8,7 @@ import { usePacks } from '@/features/packs/store';
 import { errorCode } from '@/shared/api/errors';
 import { stickerUri } from '@/shared/files';
 import { compact } from '@/shared/format';
+import { problemText } from '@/shared/api/problem';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
@@ -51,7 +52,7 @@ export function PublishScreen() {
       setEditing(false);
     } catch (error) {
       console.warn('Yayınlama olmadı', error);
-      toast(errorCode(error) === 'text_not_allowed' ? t.titleRude : t.actionFailed);
+      toast(errorCode(error) === 'text_not_allowed' ? t.titleRude : problemText(error, t));
     } finally {
       setBusy(false);
     }

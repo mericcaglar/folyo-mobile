@@ -7,8 +7,8 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import { useIsPlus } from '@/features/plus/use-plus';
 import { LoadState } from '@/features/discover/load-state';
 import { FREE_PACKS, isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
-import { errorCode } from '@/shared/api/errors';
 import { haptic } from '@/shared/haptics';
+import { problemText } from '@/shared/api/problem';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
@@ -58,7 +58,7 @@ function Result({ job }: { job: Job }) {
     try {
       await drawOneMore(job.id);
     } catch (error) {
-      toast(errorCode(error)?.startsWith('ai_') ? t.aiClosed : t.actionFailed);
+      toast(problemText(error, t));
     } finally {
       setAsking(false);
     }

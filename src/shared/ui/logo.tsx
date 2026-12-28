@@ -6,7 +6,7 @@ import { colors, fonts, hologram } from '@/shared/theme';
 export function Logo({ size = 28 }: { size?: number }) {
   const o = size * 0.66;
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel="folyo" style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
+    <View accessible accessibilityRole="image" accessibilityLabel="Folyo" style={{ flexDirection: 'row', alignItems: 'flex-end' }}>
       <Text allowFontScaling={false} style={{ fontFamily: fonts.display, fontSize: size, lineHeight: size * 1.3, letterSpacing: size * -0.075, color: colors.text }}>
         foly
       </Text>

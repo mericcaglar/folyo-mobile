@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
 
-import { OfflineError } from '@/shared/api/errors';
+import { errorCode, OfflineError } from '@/shared/api/errors';
 import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
@@ -12,6 +12,8 @@ export function LoadState({ error, retry }: { error: Error | null; retry: () => 
   const t = useStrings();
   if (!error) return <ActivityIndicator color={colors.textSecondary} style={{ paddingVertical: 60 }} />;
   const offline = error instanceof OfflineError;
+  // Kapatılan hesapta yeniden denemek sonucu değiştirmez.
+  if (errorCode(error) === 'banned') return <Empty character="robot" face="uykulu" style={{ paddingVertical: 24 }} title={t.banned} body={t.bannedBody} />;
   return (
     <Empty
       character={offline ? 'bulut' : 'robot'} face={offline ? 'uykulu' : 'saskin'} style={{ paddingVertical: 24 }}

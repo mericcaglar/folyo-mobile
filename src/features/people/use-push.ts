@@ -20,7 +20,7 @@ export async function registerDevice() {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
   if (!Device.isDevice || !projectId) return;
   if (Platform.OS === 'android') {
-    await Notifications.setNotificationChannelAsync('default', { name: 'folyo', importance: AndroidImportance.DEFAULT });
+    await Notifications.setNotificationChannelAsync('default', { name: 'Folyo', importance: AndroidImportance.DEFAULT });
   }
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });

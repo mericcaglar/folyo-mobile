@@ -4,6 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
 
+import { preparePhoto } from '@/features/create/pick-photo';
 import type { Me } from '@/features/people/api';
 import { api } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query';
@@ -22,7 +23,7 @@ const FACES: CharacterId[] = ['kedi', 'tilki', 'hayalet', 'panda', 'robot', 'pen
 
 export async function saveFace(face: Face) {
   const form = new FormData();
-  form.append('image', new File('uri' in face ? face.uri : await drawAvatar(face.character)) as unknown as Blob, 'avatar.jpg');
+  form.append('image', new File('uri' in face ? (await preparePhoto(face.uri)).uri : await drawAvatar(face.character)) as unknown as Blob, 'avatar.jpg');
   queryClient.setQueryData(['me'], await api<Me>('/me/avatar', { method: 'PUT', body: form }));
 }
 

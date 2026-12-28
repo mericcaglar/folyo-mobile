@@ -6,6 +6,7 @@ import { updateMe, useMe } from '@/features/people/api';
 import { errorCode } from '@/shared/api/errors';
 import type { FaceId } from '@/shared/characters';
 import { haptic } from '@/shared/haptics';
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -65,7 +66,7 @@ export function PickUsername({ top, onDone, onOffline }: {
       const code = errorCode(error);
       if (code === 'username_taken') setUsernameAnswer(name, 'taken');
       else if (code === 'text_not_allowed') setUsernameAnswer(name, 'rude');
-      else toast(t.actionFailed);
+      else toast(problemText(error, t));
       haptic.error();
     } finally {
       setBusy(false);

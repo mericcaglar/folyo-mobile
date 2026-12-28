@@ -68,7 +68,7 @@ export function useSend(target: ChatApp, pack: Pack | undefined) {
         const animated = pack.stickers.some((s) => s.animated);
         const result = await chatShare.addToWhatsApp({
           // WhatsApp durağan bir paketi sonradan hareketliye çevirmez; o hali ayrı paket sayılır.
-          id: animated ? `${pack.id}-a` : pack.id, name: pack.name, publisher: 'folyo', version: String(pack.updatedAt),
+          id: animated ? `${pack.id}-a` : pack.id, name: pack.name, publisher: 'Folyo', version: String(pack.updatedAt),
           animated, stickers: animated ? await allMoving(pack, payload(target, pack)) : payload(target, pack),
         });
         if (result === 'added') finish();

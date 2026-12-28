@@ -42,7 +42,7 @@ export function SettingsScreen() {
   return (
     <ListScreen title={t.settings}>
       {CAN_BUY && !plus && (
-        <Touch accessibilityLabel={`folyo+, ${t.plusShort}`} onPress={() => router.push('/plus')} style={[styles.plus, continuous]}>
+        <Touch accessibilityLabel={`Folyo+, ${t.plusShort}`} onPress={() => router.push('/plus')} style={[styles.plus, continuous]}>
           <FoilFill />
           <Text maxFontSizeMultiplier={1.1} style={styles.plusWord}>folyo+</Text>
           <Text maxFontSizeMultiplier={1.2} style={styles.plusBody}>{t.plusShort}</Text>
@@ -80,7 +80,7 @@ export function SettingsScreen() {
         <Row icon="trash" danger title={t.deleteAccountRow} onPress={() => router.push('/settings/delete-account')} />
       </Rows>
       {__DEV__ && <Rows title="Geliştirme"><Row icon="undo" title="Karşılamayı baştan gör" onPress={() => useSession.getState().replayOnboarding()} /></Rows>}
-      <Text style={[text.small, { textAlign: 'center' }]}>folyo {Application.nativeApplicationVersion}</Text>
+      <Text style={[text.small, { textAlign: 'center' }]}>Folyo {Application.nativeApplicationVersion}</Text>
     </ListScreen>
   );
 }

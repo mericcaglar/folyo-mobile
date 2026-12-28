@@ -8,11 +8,12 @@ type Reply = { userId: string; isNew: boolean; needsUsername: boolean; accessTok
 
 /** Vazgeçilirse null döner. */
 export async function signInWithApple(): Promise<Reply | null> {
-  // Aynı değer Apple'ın imzaladığı kimliğe yazılır; sunucu ikisini karşılaştırır.
+  // Apple'a özeti, sunucuya aslı gider: imzalı kimliği ele geçiren, aslını bilmeden giremez.
   const nonce = Crypto.randomUUID();
+  const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, nonce);
   let credential: Apple.AppleAuthenticationCredential;
   try {
-    credential = await Apple.signInAsync({ nonce });
+    credential = await Apple.signInAsync({ nonce: hashed });
   } catch (error) {
     if ((error as { code?: string }).code === 'ERR_REQUEST_CANCELED') return null;
     throw error;

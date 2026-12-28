@@ -12,7 +12,7 @@ class MessagesViewController: MSMessagesAppViewController, MSStickerBrowserViewD
     browser.dataSource = self
     empty.text =
       Locale.preferredLanguages.first?.hasPrefix("tr") == true
-      ? "Daha sticker’ın yok.\nfolyo’da yap, burada çıksın." : "No stickers yet.\nMake one in folyo and it shows up here."
+      ? "Daha sticker’ın yok.\nFolyo’da yap, burada çıksın." : "No stickers yet.\nMake one in Folyo and it shows up here."
     empty.numberOfLines = 0
     empty.textAlignment = .center
     empty.textColor = .secondaryLabel
@@ -48,7 +48,7 @@ class MessagesViewController: MSMessagesAppViewController, MSStickerBrowserViewD
     else { return [] }
     let folder = root.appendingPathComponent("stickers", isDirectory: true)
     return names.compactMap {
-      try? MSSticker(contentsOfFileURL: folder.appendingPathComponent($0), localizedDescription: "folyo sticker")
+      try? MSSticker(contentsOfFileURL: folder.appendingPathComponent($0), localizedDescription: "Folyo sticker")
     }
   }
 }

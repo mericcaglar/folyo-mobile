@@ -6,6 +6,7 @@ import { useMe } from '@/features/people/api';
 import { type Face, FaceOptions, saveFace } from '@/features/profile/face-picker';
 import { errorCode } from '@/shared/api/errors';
 import { characterColor } from '@/shared/characters';
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -36,7 +37,7 @@ export function AvatarStep({ top, onDone }: { top: ReactNode; onDone: () => void
       onDone();
     } catch (error) {
       console.warn('Profil resmi konamadı', error);
-      toast(errorCode(error) === 'image_not_allowed' ? t.usernameRude : t.actionFailed);
+      toast(errorCode(error) === 'image_not_allowed' ? t.usernameRude : problemText(error, t));
     } finally {
       setBusy(false);
     }

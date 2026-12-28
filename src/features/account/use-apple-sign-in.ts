@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { errorCode } from '@/shared/api/errors';
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { toast } from '@/shared/ui/toast';
 import { signInWithApple } from './sign-in';
@@ -16,7 +18,7 @@ export function useAppleSignIn(onDone?: () => void) {
       toast(t.signedIn);
     } catch (error) {
       console.warn('Apple ile giriş olmadı', error);
-      toast(t.signInFailed);
+      toast(errorCode(error) === 'banned' ? problemText(error, t) : t.signInFailed);
     } finally {
       setBusy(false);
     }

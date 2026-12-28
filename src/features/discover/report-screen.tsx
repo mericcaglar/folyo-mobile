@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -30,8 +31,8 @@ export function ReportScreen() {
     try {
       await report({ targetType: type, targetId: id, reason, blockOwner: block });
       setSent(true);
-    } catch {
-      toast(t.actionFailed);
+    } catch (error) {
+      toast(problemText(error, t));
     } finally {
       setBusy(false);
     }

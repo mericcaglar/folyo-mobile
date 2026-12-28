@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { api } from '@/shared/api/client';
+import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -26,8 +27,8 @@ export function HelpScreen() {
       });
       setMessage('');
       toast(t.messageSent);
-    } catch {
-      toast(t.actionFailed);
+    } catch (error) {
+      toast(problemText(error, t));
     } finally {
       setBusy(false);
     }

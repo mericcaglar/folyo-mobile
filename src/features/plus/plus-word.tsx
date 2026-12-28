@@ -7,7 +7,7 @@ import { fonts, hologram } from '@/shared/theme';
 export function PlusWord({ size }: { size: number }) {
   const width = size * 4.3;
   return (
-    <View accessible accessibilityRole="header" accessibilityLabel="folyo+">
+    <View accessible accessibilityRole="header" accessibilityLabel="Folyo+">
       <Svg width={width} height={size * 1.25}>
         <Defs>
           <LinearGradient id="plus-word" x1="0" y1="0" x2={width} y2={size * 0.5} gradientUnits="userSpaceOnUse">
