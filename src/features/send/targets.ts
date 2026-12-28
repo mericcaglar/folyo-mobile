@@ -10,8 +10,11 @@ export const targetColors: Record<Target, { background: string; text: string }> 
   other: { background: '#4A4A52', text: '#FFFFFF' },
 };
 
-export const targetsFor = (os: string): Target[] =>
-  os === 'ios' ? ['whatsapp', 'telegram', 'imessage', 'other'] : ['whatsapp', 'telegram', 'other'];
+/** Yüklü olmayan uygulama gizlenir. */
+export const targetsFor = (os: string, installed: (app: 'whatsapp' | 'telegram') => boolean): Target[] => {
+  const apps: Target[] = (['whatsapp', 'telegram'] as const).filter((app) => installed(app));
+  return os === 'ios' ? [...apps, 'imessage', 'other'] : [...apps, 'other'];
+};
 
 /** Telegram, iMessage ve düz resim hareketli WebP'yi almaz. */
 export function stickersFor(target: Target, pack: Pack): Sticker[] {

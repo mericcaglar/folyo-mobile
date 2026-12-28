@@ -73,7 +73,31 @@
       "expo-font",
       "expo-asset",
       "@bacons/apple-targets",
-      "expo-sharing",
+      "./plugins/share-extension-name.js",
+      [
+        "expo-sharing",
+        {
+          "ios": {
+            "enabled": true,
+            "extensionBundleIdentifier": "com.pixel.folyosticker.share",
+            "appGroupId": "group.com.pixel.folyosticker",
+            "activationRule": {
+              "supportsImageWithMaxCount": 10,
+              "supportsMovieWithMaxCount": 1
+            }
+          },
+          "android": {
+            "enabled": true,
+            "singleShareMimeTypes": [
+              "image/*",
+              "video/*"
+            ],
+            "multipleShareMimeTypes": [
+              "image/*"
+            ]
+          }
+        }
+      ],
       "./modules/subject-cutout/app.plugin.js",
       "expo-video",
       "expo-audio",
@@ -155,6 +179,10 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "locales": {
+      "tr": "./locales/tr.json",
+      "en": "./locales/en.json"
     }
   }
 }

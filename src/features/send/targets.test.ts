@@ -16,8 +16,9 @@ test('hareketli sticker yalnız WhatsApp’a gider', () => {
 });
 
 test('iMessage yalnız iPhone’da çıkar', () => {
-  expect(targetsFor('ios')).toContain('imessage');
-  expect(targetsFor('android')).not.toContain('imessage');
+  expect(targetsFor('ios', () => true)).toEqual(['whatsapp', 'telegram', 'imessage', 'other']);
+  expect(targetsFor('android', () => true)).not.toContain('imessage');
+  expect(targetsFor('ios', (app) => app === 'telegram')).toEqual(['telegram', 'imessage', 'other']);
 });
 
 test('WhatsApp’taki kopyayla fark eklenen ve silinenleri sayar', () => {

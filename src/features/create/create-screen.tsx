@@ -15,6 +15,7 @@ import { useStrings } from '@/shared/i18n';
 import { useCharacterAccess } from '@/features/characters/access';
 import { pickPhoto } from './pick-photo';
 import { pickVideo } from '@/features/video/make';
+import { useShareTip } from '@/features/incoming/share-tip';
 import { startDraft } from '@/features/draft/store';
 import { colors, continuous, fonts, gutter } from '@/shared/theme';
 
@@ -22,6 +23,7 @@ export function CreateScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
+  useShareTip();
 
   const fromPhoto = async () => {
     setBusy(true);

@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "So you can pick the photo you want to turn into a sticker.",
+    "NSPhotoLibraryAddUsageDescription": "To save your sticker and share card to your photos.",
+    "NSUserTrackingUsageDescription": "If you allow it, the ads you see will be more relevant. If not, everything still works the same."
+  }
+}

@@ -826,5 +826,26 @@
   "rewardTitle": "Hakkın geldi",
   "rewardBody": "1 AI sticker çizebilirsin.",
   "drawNow": "Hemen çiz",
-  "openAgain": "Paketi yeniden aç"
+  "openAgain": "Paketi yeniden aç",
+  "incomingFailed": "Paylaştığın açılamadı, başka birini dene.",
+  "incomingCut": "Sticker’ın kesildi",
+  "decorate": "Süsle",
+  "addPlain": "Düz haliyle pakete koy",
+  "whichPack": "Hangi pakete?",
+  "cuttingMany": "Kesiliyor, {n} / {total}",
+  "cutMany_one": "1 tanesi kesildi",
+  "cutMany_other": "{n} tanesi kesildi",
+  "cutManyBody": "İstemediğine dokun, çıksın.",
+  "makePackOf_one": "1 sticker’la paket yap",
+  "makePackOf_other": "{n} sticker’la paket yap",
+  "toExisting": "Var olan pakete koy",
+  "stickerNumber": "{number}. sticker",
+  "shareTipTitle": "Fotoğraflardan da olur",
+  "shareTipBody": "Bir fotoğrafta Paylaş’a bas, folyo’yu seç. Burayı açmana gerek yok.",
+  "shareTipSteps": [
+    "Paylaş’ta en sağa kaydır, Diğer’e bas",
+    "Düzenle’ye bas, folyo’yu ekle",
+    "En üste sürükle, hep önde dursun"
+  ],
+  "ok": "Tamam"
 }

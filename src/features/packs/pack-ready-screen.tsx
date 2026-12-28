@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
+import { useNotifyAgain } from '@/features/onboarding/use-notify-again';
 import { usePlusIntro } from '@/features/plus/prompts';
 import { useStrings } from '@/shared/i18n';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
@@ -13,7 +14,8 @@ import { usePacks } from './store';
 export function PackReadyScreen() {
   const t = useStrings();
   const introducing = usePlusIntro();
-  useSignInPrompt(!introducing);
+  const askingNotify = useNotifyAgain(!introducing);
+  useSignInPrompt(!introducing && !askingNotify);
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
   const { width, height } = useWindowDimensions();

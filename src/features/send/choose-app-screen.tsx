@@ -15,6 +15,7 @@ import { Icon, type IconName } from '@/shared/ui/icon';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { lastTarget, rememberTarget } from './last-target';
 import { stickersFor, type Target, targetColors, targetsFor } from './targets';
 
 const ICONS: Record<Target, IconName> = { whatsapp: 'chat', telegram: 'telegram', imessage: 'chat', other: 'share' };
@@ -25,7 +26,11 @@ export function ChooseAppScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
-  const [target, setTarget] = useState<Target>('whatsapp');
+  const [targets] = useState(() => targetsFor(Platform.OS, chatShare.isInstalled));
+  const [target, setTarget] = useState<Target>(() => {
+    const last = lastTarget();
+    return last && targets.includes(last) ? last : targets[0];
+  });
   if (!pack) return null;
 
   const sounds = pack.stickers.filter((s) => s.sound).length;
@@ -39,6 +44,7 @@ export function ChooseAppScreen() {
   async function go() {
     const stickers = stickersFor(target, pack!);
     if (stickers.length === 0) return toast(t.nothingToSend);
+    rememberTarget(target);
     if (target !== 'other') return router.push({ pathname: '/send/[target]', params: { target, id } });
     try {
       await chatShare.shareImages(stickers.map((s) => stickerUri(s.file)));
@@ -77,7 +83,7 @@ export function ChooseAppScreen() {
           })}
         </View>
         <View accessibilityRole="radiogroup" style={{ gap: 3, marginTop: 14, marginBottom: 16 }}>
-          {targetsFor(Platform.OS).map((option) => {
+          {targets.map((option) => {
             const selected = option === target;
             return (
               <Touch

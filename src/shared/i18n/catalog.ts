@@ -9,6 +9,7 @@ const PARAMS = {
   interestsSome: ['n'], stickers: ['n'], missing: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
   deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
   liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
+  cuttingMany: ['n', 'total'], cutMany: ['n'], makePackOf: ['n'], stickerNumber: ['number'],
   videoFrom: ['start'], seconds: ['length'], rateStar: ['n'],
   aiPacksLeft: ['n'], aiStickersFree: ['n'], selfieFaces: ['n'], selfieMake: ['n'], aiDrawingName: ['name'], aiKeep: ['n'], aiUsedAll: ['n'], aiRenews: ['date', 'n'],
   tryAiPacks: ['n'], dayNumber: ['day'], cheaper: ['percent'], perkAi: ['n'], perkAiWeekly: ['n'], aMonth: ['price'], aiPackCount: ['n'], tryFree: ['days'],

@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSPhotoLibraryUsageDescription": "Sticker yapacağın fotoğrafı seçmen için galerine bakıyoruz.",
+    "NSPhotoLibraryAddUsageDescription": "Sticker’ını ve paylaşım kartını galerine kaydetmek için.",
+    "NSUserTrackingUsageDescription": "İzin verirsen sana daha alakalı reklam çıkar. Vermezsen her şey aynen çalışır."
+  }
+}

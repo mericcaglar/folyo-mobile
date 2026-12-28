@@ -14,6 +14,8 @@ type Session = {
   /** Uygulama silinince gider; Keychain'deki kimlikle birlikte "yeniden kuruldu mu"yu söyler. */
   launchedBefore: boolean;
   onboarded: boolean;
+  /** Bildirime "Şimdi değil" dedi; 3. paketten sonra bir kez daha sorulur. */
+  askNotifyLater: boolean;
   interests: InterestId[];
   guest: Guest | null;
   guestFailed: boolean;
@@ -23,6 +25,7 @@ type Session = {
   /** Sunucu hesabı sildikten sonra çağrılır; telefon yeni bir misafirle açılır. */
   startOver: () => Promise<void>;
   setInterests: (interests: InterestId[]) => void;
+  setAskNotifyLater: (askNotifyLater: boolean) => void;
   finishOnboarding: () => void;
 };
 
@@ -31,6 +34,7 @@ export const useSession = create<Session>()(
     (set, get) => ({
       launchedBefore: false,
       onboarded: false,
+      askNotifyLater: false,
       interests: [],
       guest: null,
       guestFailed: false,
@@ -56,13 +60,14 @@ export const useSession = create<Session>()(
         await get().startGuest();
       },
       setInterests: (interests) => set({ interests }),
+      setAskNotifyLater: (askNotifyLater) => set({ askNotifyLater }),
       finishOnboarding: () => set({ onboarded: true }),
     }),
     {
       name: 'session',
       storage,
       // Misafir anahtarı buraya yazılmaz, yalnız SecureStore'da durur.
-      partialize: ({ launchedBefore, onboarded, interests }) => ({ launchedBefore, onboarded, interests }),
+      partialize: ({ launchedBefore, onboarded, askNotifyLater, interests }) => ({ launchedBefore, onboarded, askNotifyLater, interests }),
     },
   ),
 );

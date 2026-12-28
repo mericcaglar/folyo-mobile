@@ -826,5 +826,26 @@
   "rewardTitle": "You got it",
   "rewardBody": "You can draw 1 AI sticker.",
   "drawNow": "Draw it now",
-  "openAgain": "Open the pack again"
+  "openAgain": "Open the pack again",
+  "incomingFailed": "Couldn’t open what you shared. Try another one.",
+  "incomingCut": "Your sticker is cut",
+  "decorate": "Decorate it",
+  "addPlain": "Add to a pack as is",
+  "whichPack": "Which pack?",
+  "cuttingMany": "Cutting, {n} / {total}",
+  "cutMany_one": "1 is cut",
+  "cutMany_other": "{n} are cut",
+  "cutManyBody": "Tap the ones you don’t want.",
+  "makePackOf_one": "Make a pack with 1 sticker",
+  "makePackOf_other": "Make a pack with {n} stickers",
+  "toExisting": "Add to an existing pack",
+  "stickerNumber": "Sticker {number}",
+  "shareTipTitle": "Works from your photos too",
+  "shareTipBody": "Tap Share on any photo and pick folyo. No need to come here first.",
+  "shareTipSteps": [
+    "In Share, swipe to the end, tap More",
+    "Tap Edit and add folyo",
+    "Drag it to the top so it stays first"
+  ],
+  "ok": "OK"
 }

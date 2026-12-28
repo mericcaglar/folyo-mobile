@@ -23,6 +23,9 @@ import { colors } from '@/shared/theme';
 
 SplashScreen.preventAutoHideAsync();
 
+/** Bağlantıdan açılınca da altında sekmeler durur; geri dönecek yer olsun. */
+export const unstable_settings = { anchor: '(tabs)' };
+
 const sheet = {
   presentation: 'formSheet',
   sheetAllowedDetents: 'fitToContents',
@@ -87,6 +90,9 @@ export default function RootLayout() {
           <Stack.Screen name="cut" options={{ gestureEnabled: false }} />
           <Stack.Screen name="editor" options={{ gestureEnabled: false }} />
           <Stack.Screen name="video" />
+          <Stack.Screen name="incoming" options={{ animation: 'fade' }} />
+          <Stack.Screen name="share-tip" options={sheet} />
+          <Stack.Screen name="notify" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="clip/index" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="clip/mark" options={sheet} />
           <Stack.Screen name="leave" options={sheet} />

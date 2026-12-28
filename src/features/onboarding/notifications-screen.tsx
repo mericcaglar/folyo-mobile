@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -8,6 +9,7 @@ import { Screen } from '@/shared/ui/screen';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
+import { registerDevice } from '@/features/people/use-push';
 import { useSession } from '@/features/session/store';
 import { dropIn } from '@/shared/motion';
 import { colors, continuous } from '@/shared/theme';
@@ -29,14 +31,21 @@ function Sample({ character, face, color, name, time, body }: {
   );
 }
 
+/** Karşılamanın son adımı; "Şimdi değil" diyene 3. paketinden sonra `/notify` olarak bir kez daha gelir. */
 export function NotificationsScreen() {
   const t = useStrings();
-  const finish = useSession((s) => s.finishOnboarding);
+  const { onboarded, finishOnboarding, setAskNotifyLater } = useSession();
   const [asking, setAsking] = useState(false);
+  const finish = () => (onboarded ? router.back() : finishOnboarding());
   const allow = async () => {
     setAsking(true);
-    // Reddetse de, sistem hata verse de karşılama biter.
+    // Reddetse de, sistem hata verse de ekran kapanır.
     await Notifications.requestPermissionsAsync().catch(() => null);
+    if (onboarded) registerDevice().catch((error) => console.warn('Bildirim kaydı olmadı', error));
+    finish();
+  };
+  const later = () => {
+    if (!onboarded) setAskNotifyLater(true);
     finish();
   };
   return (
@@ -54,7 +63,7 @@ export function NotificationsScreen() {
       <Title size={34}>{t.notifyTitle}</Title>
       <Body style={{ marginTop: 10, marginBottom: 22 }}>{t.notifyBody}</Body>
       <Button icon="bell" label={t.notifyOn} disabled={asking} onPress={allow} />
-      <Button tone="plain" label={t.notNow} disabled={asking} onPress={finish} />
+      <Button tone="plain" label={t.notNow} disabled={asking} onPress={later} />
     </Screen>
   );
 }
