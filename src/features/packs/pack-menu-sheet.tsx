@@ -7,7 +7,7 @@ import { FoilBag } from '@/shared/ui/foil-bag';
 import { text } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { SheetBody } from '@/shared/ui/screen';
-import { isOwn, MIN_STICKERS, usePacks } from './store';
+import { hasOthers, isOwn, MIN_STICKERS, usePacks } from './store';
 
 export function PackMenuSheet() {
   const t = useStrings();
@@ -29,9 +29,9 @@ export function PackMenuSheet() {
         {missing <= 0 && <Row icon="chat" title={t.addToChat} onPress={() => router.replace({ pathname: '/send', params: { id } })} />}
         <Row icon="brush" title={isOwn(pack) ? t.edit : t.lookInside} onPress={() => router.replace({ pathname: '/pack/[id]', params: { id } })} />
         {pack.stickers.length > 0 && !pack.singles && <Row icon="share" title={t.share} onPress={() => router.replace({ pathname: '/share', params: { id } })} />}
-        {isOwn(pack) && missing <= 0 && (
+        {isOwn(pack) && missing <= 0 && (hasOthers(pack) && !pack.published ? <Row icon="globe" title={t.postIt} detail={t.hasOthers} /> : (
           <Row icon="globe" title={pack.published ? t.discoverStatus : t.postIt} detail={t.anyoneCanGet} onPress={() => router.replace({ pathname: '/publish/[id]', params: { id } })} />
-        )}
+        ))}
       </Rows>
       <Rows sheet><Row icon="trash" danger title={t.deletePack} onPress={() => router.replace({ pathname: '/pack/delete', params: { id } })} /></Rows>
     </SheetBody>

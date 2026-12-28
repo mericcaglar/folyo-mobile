@@ -1,4 +1,4 @@
-import { isOwn, MAX_STICKERS, newSticker, usePacks } from './store';
+import { isOwn, MAX_STICKERS, MAX_WITH_TAKEN, newSticker, roomForTaken, usePacks } from './store';
 
 jest.mock('@/shared/storage', () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } }));
 jest.mock('@/shared/files', () => ({ deleteStickerFile: jest.fn() }));
@@ -32,4 +32,16 @@ test('paketsiz paylaşılan sticker yerini kendi üstünde saklar', () => {
   const after = usePacks.getState().packs[0];
   expect(after.stickers[0].published).toEqual(published);
   expect(after.updatedAt).toBe(before.updatedAt);
+});
+
+test('tek tek alınan sticker 10 dolmamış kendi paketine girer', () => {
+  usePacks.setState({ packs: [] });
+  const fill = (n: number) => Array.from({ length: n }, () => newSticker('a.webp', ['😂']));
+  const { createPack, saveTaken } = usePacks.getState();
+  createPack('Dolu', '#fff', fill(MAX_WITH_TAKEN));
+  createPack('Eski', '#fff', fill(12));
+  const open = createPack('Yerli', '#fff', fill(9));
+  saveTaken({ name: 'Başkasının', color: '#fff', stickers: fill(2), from: { packId: 'x', username: null } });
+  add();
+  expect(roomForTaken(usePacks.getState().packs).map((p) => p.id)).toEqual([open]);
 });

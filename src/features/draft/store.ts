@@ -7,7 +7,7 @@ import { deleteStickerFile } from '@/shared/files';
 export type LocalImage = { uri: string; width: number; height: number };
 
 export type Motion = { frames: string[]; frameMs: number; sound: string | null };
-type ResultKind = { animated?: boolean; sound?: string; ai?: boolean; origin?: string };
+type ResultKind = { animated?: boolean; sound?: string; ai?: boolean; origin?: string; /** Belliyse emoji sorulmaz. */ emojis?: string[] };
 
 /** Yapılmakta olan sticker. Ekranlar arasında taşınır, diske kaydedilmez. */
 type Draft = {

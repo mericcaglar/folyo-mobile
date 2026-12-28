@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useIsPlus } from '@/features/plus/use-plus';
-import { useDraft } from '@/features/draft/store';
+import { releaseResult, useDraft } from '@/features/draft/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
@@ -14,9 +14,11 @@ import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
+import { toastAdded } from './added-toast';
 import { nextPack } from './next-pack';
 import { CheckMark, packRow, PackRow } from './pack-row';
-import { FREE_PACKS, isOwn, MAX_STICKERS, usePacks } from './store';
+import { saveStickers } from './save-sticker';
+import { FREE_PACKS, isOwn, MAX_STICKERS, MAX_WITH_TAKEN, newSticker, usePacks } from './store';
 
 const NEW = 'new';
 const SINGLE = 'single';
@@ -29,15 +31,25 @@ export function ChoosePackScreen() {
   const result = useDraft((s) => s.result);
   // Başkasının sticker'ı kendi adına paylaşılamaz.
   const taken = useDraft((s) => Boolean(s.resultKind.origin));
-  const available = packs.find((p) => p.stickers.length < MAX_STICKERS);
+  const limit = taken ? MAX_WITH_TAKEN : MAX_STICKERS;
+  const available = packs.find((p) => p.stickers.length < limit);
   const [choice, setChoice] = useState(() => {
     const wanted = packs.find((p) => p.id === nextPack());
-    return (wanted && wanted.stickers.length < MAX_STICKERS ? wanted : available)?.id ?? NEW;
+    return (wanted && wanted.stickers.length < limit ? wanted : available)?.id ?? NEW;
   });
   const limited = !useIsPlus() && packs.length >= FREE_PACKS;
   const [name, setName] = useState('');
 
   const next = () => {
+    const { resultKind, color } = useDraft.getState();
+    const { emojis, ...kind } = resultKind;
+    // Keşfet'ten alınanın emojisi bellidir; kişi baktığı yere döner.
+    if (result && emojis && choice !== SINGLE && !(choice === NEW && limited)) {
+      const id = saveStickers([{ ...newSticker(result, emojis), ...kind }], choice === NEW ? { name: name.trim() || t.packDefault, color } : { packId: choice });
+      releaseResult();
+      router.back();
+      return toastAdded(id, t);
+    }
     if (choice === SINGLE) router.push({ pathname: '/pack/emoji', params: { single: '1' } });
     else if (choice !== NEW) router.push({ pathname: '/pack/emoji', params: { packId: choice } });
     else if (limited) router.push('/pack/limit');
@@ -50,7 +62,7 @@ export function ChoosePackScreen() {
         <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={t.addToPack} />
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 10, paddingVertical: 12 }}>
           {result && <Image source={{ uri: stickerUri(result) }} contentFit="contain" style={styles.preview} />}
-          {packs.map((pack) => <PackRow key={pack.id} pack={pack} selected={choice === pack.id} onPress={() => setChoice(pack.id)} />)}
+          {packs.map((pack) => <PackRow key={pack.id} pack={pack} selected={choice === pack.id} limit={limit} onPress={() => setChoice(pack.id)} />)}
           <Touch
             feedback="select" onPress={() => setChoice(NEW)}
             accessibilityRole="radio" accessibilityState={{ checked: choice === NEW }}

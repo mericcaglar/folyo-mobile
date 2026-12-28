@@ -132,7 +132,7 @@
   "packDefault": "My pack",
   "missing_one": "{n} sticker short",
   "missing_other": "{n} stickers short",
-  "packFull": "Full, 30 at most",
+  "packFull": "Full, {max} at most",
   "emojiTitle": "What does it say?",
   "emojiBody": "Up to 3 emoji. Type one in a chat and your sticker shows up.",
   "emojiDone": "OK, add to pack",
@@ -885,9 +885,12 @@
   "shareSingle": "Post without a pack",
   "shareSingleHint": "Shows up on its own on Explore",
   "singlesPack": "Singles",
-  "singlesPackHint": "Stickers you got or made one by one",
+  "singlesPackHint": "Your stickers without a pack",
   "singleTitle": "Single",
-  "savedToSinglesMissing_one": "Added to Singles. Get {n} more for WhatsApp.",
-  "savedToSinglesMissing_other": "Added to Singles. Get {n} more for WhatsApp.",
-  "openPack": "See its pack"
+  "openPack": "See its pack",
+  "addedToPack": "Added to “{name}”",
+  "addedToPackMissing_one": "Added to “{name}”. Add {n} more for WhatsApp.",
+  "addedToPackMissing_other": "Added to “{name}”. Add {n} more for WhatsApp.",
+  "alreadyInPack": "Already in “{name}”",
+  "hasOthers": "Has someone else’s sticker, can’t be posted"
 }

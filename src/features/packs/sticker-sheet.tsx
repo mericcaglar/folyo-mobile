@@ -23,7 +23,8 @@ import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { type Shown, StickerCarousel } from './sticker-carousel';
-import { canEdit, MIN_STICKERS, usePacks } from './store';
+import { toastAdded } from './added-toast';
+import { canEdit, isOwn, roomForTaken, type Sticker, usePacks } from './store';
 
 /** Tek sticker'a yakından bakma: Keşfet'teki pakette ya da telefondakinde. */
 export function StickerSheet() {
@@ -86,27 +87,23 @@ export function StickerSheet() {
     toast(saved ? t.savedToPhotos : t.photosBlocked);
   }));
   const send = () => run(() => withFile((file) => chatShare.shareImages([file])));
-  const keep = () => run(async () => {
-    const file = await downloadSticker(far!.url, 'webp');
-    startDraft({ color: shared?.color ?? undefined });
-    setResult(file, { ai: shared?.aiGenerated, origin: far!.id });
-    recordStickerTake(far!.id);
-    router.replace('/pack/choose');
-  });
-  /** "Tekliler"e koyar; sohbet uygulamasının istediği sayıya ulaşıldıysa oradan devam edilir. */
+  /** Yeri olan tek paket varsa doğrudan ona girer; birden çoksa ya da hiç yoksa paket ekranı açılır. */
   const take = () => run(async () => {
-    const find = () => usePacks.getState().packs.find((p) => p.singles && p.stickers.some((s) => s.origin === far!.id));
-    if (!find()) {
-      const sticker = await takeSticker(far!);
-      usePacks.getState().addSingle({ ...sticker, ai: shared?.aiGenerated, origin: far!.id }, t.singlesPack);
-      recordStickerTake(far!.id);
+    const { packs, addSticker } = usePacks.getState();
+    const already = packs.find((p) => isOwn(p) && p.stickers.some((s) => s.origin === far!.id));
+    if (already) return toast(t.alreadyInPack(already.name));
+    const sticker: Sticker = { ...(await takeSticker(far!)), ai: shared?.aiGenerated, origin: far!.id };
+    recordStickerTake(far!.id);
+    const open = roomForTaken(packs);
+    if (open.length === 1 && sticker.emojis.length) {
+      addSticker(open[0].id, sticker);
+      router.back();
+      return toastAdded(open[0].id, t);
     }
-    const box = find()!;
-    const missing = MIN_STICKERS - box.stickers.length;
-    if (missing <= 0) return router.replace({ pathname: '/send', params: { id: box.id } });
-    haptic.success();
-    router.back();
-    toast(t.savedToSinglesMissing(missing));
+    const { file, emojis, animated: moves, sound: voice, ai, origin } = sticker;
+    startDraft({ color: shared?.color ?? undefined });
+    setResult(file, { animated: moves, sound: voice, ai, origin, emojis: emojis.length ? emojis : undefined });
+    router.replace('/pack/choose');
   });
 
   if (!uri) {
@@ -125,8 +122,6 @@ export function StickerSheet() {
     : (alone ? [far!] : shared?.stickers ?? []).map((s) => ({ id: s.id, uri: s.url, label: s.label ?? s.emojis.join(' ') }));
   const animated = local?.animated ?? far?.animated ?? false;
   const tiles: { icon: IconName; label: string; press: () => void }[] = [
-    // Hareketli sticker durağan pakete giremez; o "Tekliler"e konur.
-    ...(far && !animated ? [{ icon: 'plus' as const, label: t.toMyPack, press: keep }] : []),
     ...(animated ? [] : [{ icon: 'download' as const, label: t.savePhoto, press: save }]),
     ...(local && pack && canEdit(pack) && !local.origin ? [{
       icon: 'globe' as const, label: local.published ? t.discoverStatus : t.shareSingle,
@@ -180,7 +175,7 @@ export function StickerSheet() {
         ))}
       </View>}
       {local && pack && <Button tone="secondary" icon="play" label={t.shareAsVideo} disabled={busy} onPress={() => router.replace({ pathname: '/clip', params: { packId: pack.id, sticker: local.id } })} style={{ marginTop: 8 }} />}
-      {far && <Button icon="chat" label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={take} style={{ marginTop: 8 }} />}
+      {far && <Button icon="plus" label={busy ? t.downloading : t.toMyPack} disabled={busy} onPress={take} style={{ marginTop: 8 }} />}
       {!animated && <Button tone={far ? 'secondary' : 'primary'} label={t.sendOne} disabled={busy} onPress={send} />}
     </SheetBody>
   );

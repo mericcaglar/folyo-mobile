@@ -10,9 +10,9 @@ import { Touch } from '@/shared/ui/touch';
 import { MAX_STICKERS, type Pack } from './store';
 
 /** `adding`: pakete girecek sticker sayısı; sığmıyorsa paket seçilemez. */
-export function PackRow({ pack, selected, adding = 1, onPress }: { pack: Pack; selected: boolean; adding?: number; onPress: () => void }) {
+export function PackRow({ pack, selected, adding = 1, limit = MAX_STICKERS, onPress }: { pack: Pack; selected: boolean; adding?: number; limit?: number; onPress: () => void }) {
   const t = useStrings();
-  const full = pack.stickers.length + adding > MAX_STICKERS;
+  const full = pack.stickers.length + adding > limit;
   return (
     <Touch
       feedback="select" disabled={full} onPress={onPress}
@@ -21,7 +21,7 @@ export function PackRow({ pack, selected, adding = 1, onPress }: { pack: Pack; s
       <FoilBag width={48} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
       <View style={{ flex: 1 }}>
         <Text numberOfLines={1} style={text.strong}>{pack.name}</Text>
-        <Text style={text.small}>{full ? t.packFull : t.stickers(pack.stickers.length)}</Text>
+        <Text style={text.small}>{full ? t.packFull(limit) : t.stickers(pack.stickers.length)}</Text>
       </View>
       <CheckMark on={selected} />
     </Touch>

@@ -12,7 +12,7 @@ import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives'
 import { Screen } from '@/shared/ui/screen';
 import { addNextTo } from './next-pack';
 import { PackOpening, STAGE } from './pack-opening';
-import { MIN_STICKERS, usePacks } from './store';
+import { hasOthers, MIN_STICKERS, usePacks } from './store';
 
 export function PackReadyScreen() {
   const t = useStrings();
@@ -55,7 +55,7 @@ export function PackReadyScreen() {
         ) : <Button label={t.addToChat} onPress={() => router.push({ pathname: '/send', params: { id } })} />}
         <View style={{ flexDirection: 'row', gap: 9 }}>
           <Button tone="secondary" icon="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />
-          {missing <= 0 && <Button tone="secondary" icon="globe" label={t.postIt} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />}
+          {pack && missing <= 0 && !hasOthers(pack) && <Button tone="secondary" icon="globe" label={t.postIt} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />}
         </View>
       </View>
     </Screen>

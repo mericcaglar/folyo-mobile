@@ -132,7 +132,7 @@
   "packDefault": "Benim paketim",
   "missing_one": "{n} sticker eksik",
   "missing_other": "{n} sticker eksik",
-  "packFull": "Doldu, en çok 30",
+  "packFull": "Doldu, en çok {max}",
   "emojiTitle": "Ne anlatıyor?",
   "emojiBody": "En çok 3 emoji. Sohbette bu emojiyi yazınca sticker’ın çıkar.",
   "emojiDone": "Tamam, pakete koy",
@@ -885,9 +885,12 @@
   "shareSingle": "Paketsiz paylaş",
   "shareSingleHint": "Keşfet’te tek başına çıkar",
   "singlesPack": "Tekliler",
-  "singlesPackHint": "Tek tek aldıkların ve paketsizlerin",
+  "singlesPackHint": "Paketsiz sticker’ların",
   "singleTitle": "Tekli",
-  "savedToSinglesMissing_one": "Tekliler’e eklendi. WhatsApp için {n} tane daha al.",
-  "savedToSinglesMissing_other": "Tekliler’e eklendi. WhatsApp için {n} tane daha al.",
-  "openPack": "Paketine bak"
+  "openPack": "Paketine bak",
+  "addedToPack": "“{name}” paketine eklendi",
+  "addedToPackMissing_one": "“{name}” paketine eklendi. WhatsApp için {n} tane daha ekle.",
+  "addedToPackMissing_other": "“{name}” paketine eklendi. WhatsApp için {n} tane daha ekle.",
+  "alreadyInPack": "Zaten “{name}” paketinde",
+  "hasOthers": "İçinde başkasının sticker’ı var, konamaz"
 }
