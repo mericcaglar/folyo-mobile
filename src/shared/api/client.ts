@@ -8,7 +8,7 @@ const EARLY = 60_000;
 
 type TokenReply = { accessToken: string; refreshToken: string; expiresIn: number };
 type Guest = { secret: string; locale: 'tr' | 'en' };
-type Options = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: object | FormData; signal?: AbortSignal };
+type Options = { method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'; body?: object | FormData; signal?: AbortSignal; timeout?: number };
 
 let guest: Guest | null = null;
 let tokens: Tokens | null | undefined;
@@ -19,9 +19,9 @@ export function setGuest(next: Guest) {
   guest = next;
 }
 
-async function send(path: string, { method = 'GET', body, signal }: Options, accessToken?: string) {
+async function send(path: string, { method = 'GET', body, signal, timeout: limit = TIMEOUT }: Options, accessToken?: string) {
   const timeout = new AbortController();
-  const timer = setTimeout(() => timeout.abort(), TIMEOUT);
+  const timer = setTimeout(() => timeout.abort(), limit);
   const cancel = () => timeout.abort();
   signal?.addEventListener('abort', cancel);
   const form = body instanceof FormData;

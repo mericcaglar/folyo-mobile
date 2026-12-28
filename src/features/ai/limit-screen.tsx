@@ -1,0 +1,28 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+
+import { useLanguage, useStrings } from '@/shared/i18n';
+import { Character } from '@/shared/ui/character';
+import { Glow } from '@/shared/ui/glow';
+import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
+import { Screen } from '@/shared/ui/screen';
+import { useQuota } from './api';
+
+export function AiLimitScreen() {
+  const t = useStrings();
+  const language = useLanguage();
+  const subscription = useQuota().data?.subscription;
+  const date = subscription && new Date(subscription.renewsAt).toLocaleDateString(language, { day: 'numeric', month: 'long' });
+  return (
+    <Screen>
+      <Glow color="#FF6A2B" opacity={0.27} y="30%" />
+      <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <Character id="avokado" face="hasta" size={220} />
+        <Title size={28} style={{ textAlign: 'center', marginTop: 8 }}>{subscription ? t.aiUsedAll(subscription.limit) : t.aiFreeUsed}</Title>
+        <Body style={{ textAlign: 'center', marginTop: 10 }}>{subscription && date ? t.aiRenews(date, subscription.limit) : t.aiFreeUsedBody}</Body>
+      </View>
+      <Button label={t.aiMyself} onPress={() => router.dismissTo('/create')} />
+    </Screen>
+  );
+}

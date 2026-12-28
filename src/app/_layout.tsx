@@ -84,6 +84,11 @@ export default function RootLayout() {
           <Stack.Screen name="characters/index" />
           <Stack.Screen name="characters/[id]" />
           <Stack.Screen name="characters/locked" options={sheet} />
+          <Stack.Screen name="ai/index" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="ai/photo" />
+          <Stack.Screen name="ai/consent" />
+          <Stack.Screen name="ai/[id]" options={{ animation: 'fade' }} />
+          <Stack.Screen name="ai/limit" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="send/index" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="send/[target]" />
           <Stack.Screen name="p/[id]" />

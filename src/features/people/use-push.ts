@@ -16,7 +16,7 @@ Notifications.setNotificationHandler({
 });
 
 /** İzin zaten verildiyse cihazı sunucuya tanıtır; burada izin istenmez. */
-async function register() {
+export async function registerDevice() {
   const projectId = Constants.expoConfig?.extra?.eas?.projectId;
   if (!Device.isDevice || !projectId) return;
   if (Platform.OS === 'android') {
@@ -28,7 +28,7 @@ async function register() {
 }
 
 function open(response: Notifications.NotificationResponse) {
-  const data = response.notification.request.content.data as { type?: string; packId?: string; username?: string };
+  const data = response.notification.request.content.data as { type?: string; packId?: string; username?: string; jobId?: string };
   const target = data.type ? notificationTarget({ ...data, type: data.type }) : null;
   if (target) router.push(target);
 }
@@ -37,7 +37,7 @@ export function usePush() {
   const active = useSession((s) => s.onboarded && s.guest !== null);
   useEffect(() => {
     if (!active) return;
-    register().catch((error) => console.warn('Bildirim kaydı olmadı', error));
+    registerDevice().catch((error) => console.warn('Bildirim kaydı olmadı', error));
     const last = Notifications.getLastNotificationResponse();
     if (last) {
       Notifications.clearLastNotificationResponse();

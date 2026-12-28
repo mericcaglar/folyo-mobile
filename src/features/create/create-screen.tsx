@@ -63,12 +63,12 @@ export function CreateScreen() {
         </LinearGradient>
       </Touch>
       <View style={{ flexDirection: 'row', gap: 12 }}>
-        <Touch onPress={soon} style={[styles.small, continuous]}>
+        <Touch onPress={() => router.push('/ai')} style={[styles.small, continuous]}>
           <Text style={styles.smallTitle}>{t.aiCard}</Text>
           <Text style={text.small}>{t.aiCardBody}</Text>
           <Character id="beyin" face="gulen" size={64} style={styles.smallArt} />
         </Touch>
-        <Touch onPress={soon} style={[styles.small, continuous]}>
+        <Touch onPress={() => router.push('/ai/photo')} style={[styles.small, continuous]}>
           <Text style={styles.smallTitle}>{t.ai3d}</Text>
           <Text style={text.small}>{t.ai3dBody}</Text>
           <Character id="uzayli" face="havali" size={64} style={styles.smallArt} />
