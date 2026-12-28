@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 
+import { HAS_REWARDED } from '@/features/ads/start';
 import { CAN_BUY } from '@/features/plus/store';
 import { useBuy } from '@/features/plus/use-buy';
 import { useAiPacks } from '@/features/plus/use-plus';
@@ -15,7 +16,9 @@ import { useQuota } from './api';
 export function AiLimitScreen() {
   const t = useStrings();
   const language = useLanguage();
-  const subscription = useQuota().data?.subscription;
+  const quota = useQuota().data;
+  const subscription = quota?.subscription;
+  const canWatch = HAS_REWARDED && !subscription && quota?.rewardAvailable === true;
   const { data: aiPacks } = useAiPacks(Boolean(subscription));
   const { busy, buy } = useBuy();
   const date = subscription && new Date(subscription.renewsAt).toLocaleDateString(language, { day: 'numeric', month: 'long' });
@@ -38,7 +41,8 @@ export function AiLimitScreen() {
           }}
         />
       ) : CAN_BUY && <Button label={t.moreWithPlus} style={{ marginBottom: 8 }} onPress={() => router.replace('/plus')} />}
-      <Button tone={aiPacks || (CAN_BUY && !subscription) ? 'plain' : 'primary'} label={t.aiMyself} onPress={() => router.dismissTo('/create')} />
+      {canWatch && <Button tone={CAN_BUY ? 'secondary' : 'primary'} icon="play" label={t.adForStickerShort} style={{ marginBottom: 8 }} onPress={() => router.push('/ai/reward')} />}
+      <Button tone={aiPacks || canWatch || (CAN_BUY && !subscription) ? 'plain' : 'primary'} label={t.aiMyself} onPress={() => router.dismissTo('/create')} />
     </Screen>
   );
 }

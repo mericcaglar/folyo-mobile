@@ -1,30 +1,19 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 
-import { grantWatermark } from '@/features/characters/access';
+import { useEarn } from '@/features/ads/use-earn';
 import { CAN_BUY } from '@/features/plus/store';
-import { errorCode } from '@/shared/api/errors';
-import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
 import { grantMarkPass } from './mark-pass';
 
 export function MarkSheet() {
   const t = useStrings();
-  const [busy, setBusy] = useState(false);
+  const { busy, start } = useEarn('watermark');
   async function once() {
-    setBusy(true);
-    try {
-      await grantWatermark();
-      grantMarkPass();
-      haptic.success();
-      router.back();
-    } catch (error) {
-      toast(errorCode(error) === 'daily_limit' ? t.unlockLimit : t.actionFailed);
-      setBusy(false);
-    }
+    if (!(await start())) return;
+    grantMarkPass();
+    router.back();
   }
   return (
     <SheetBody>

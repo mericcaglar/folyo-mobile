@@ -1,0 +1,41 @@
+import { Platform } from 'react-native';
+
+export type AdLib = typeof import('react-native-google-mobile-ads');
+type Format = 'NATIVE' | 'REWARDED' | 'INTERSTITIAL';
+
+const UNITS: Record<Format, string | undefined> = Platform.OS === 'ios'
+  ? { NATIVE: process.env.EXPO_PUBLIC_ADMOB_IOS_NATIVE, REWARDED: process.env.EXPO_PUBLIC_ADMOB_IOS_REWARDED, INTERSTITIAL: process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL }
+  : { NATIVE: process.env.EXPO_PUBLIC_ADMOB_ANDROID_NATIVE, REWARDED: process.env.EXPO_PUBLIC_ADMOB_ANDROID_REWARDED, INTERSTITIAL: process.env.EXPO_PUBLIC_ADMOB_ANDROID_INTERSTITIAL };
+
+/** Geliştirirken hep Google'ın deneme reklamı gösterilir; yayında kimliği girilmemiş reklam hiç istenmez. */
+export const adUnit = (lib: AdLib, format: Format) => (__DEV__ ? lib.TestIds[format] : UNITS[format]);
+export const HAS_ADS = __DEV__ || Object.values(UNITS).some(Boolean);
+export const HAS_REWARDED = __DEV__ || Boolean(UNITS.REWARDED);
+
+let started: Promise<AdLib | null> | null = null;
+
+/** Önce onay formu, sonra SDK. Üyede hiç çağrılmaz. Reklam istenemiyorsa null döner. */
+export function startAds(): Promise<AdLib | null> {
+  started ??= begin().catch((error) => {
+    console.warn('Reklam başlatılamadı', error);
+    // Ağ geldiğinde yeniden denensin.
+    started = null;
+    return null;
+  });
+  return started;
+}
+
+async function begin() {
+  if (!HAS_ADS) return null;
+  const lib = await import('react-native-google-mobile-ads');
+  // Form alınamasa da önceki onay geçerli olabilir; kararı `canRequestAds` verir.
+  await lib.AdsConsent.gatherConsent().catch((error) => console.warn('Reklam onayı alınamadı', error));
+  if (!(await lib.AdsConsent.getConsentInfo()).canRequestAds) {
+    started = null;
+    return null;
+  }
+  const ads = lib.default();
+  await ads.initialize();
+  ads.setAppMuted(true);
+  return lib;
+}

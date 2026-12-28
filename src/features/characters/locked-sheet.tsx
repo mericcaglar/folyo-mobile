@@ -1,35 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useEarn } from '@/features/ads/use-earn';
 import { CAN_BUY } from '@/features/plus/store';
-import { errorCode } from '@/shared/api/errors';
 import type { CharacterId } from '@/shared/characters';
-import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
-import { unlockCharacters } from './access';
 
 export function LockedSheet() {
   const t = useStrings();
   const { id } = useLocalSearchParams<{ id: CharacterId }>();
-  const [busy, setBusy] = useState(false);
+  const { busy, start } = useEarn('character_unlock');
 
   async function unlock() {
-    if (busy) return;
-    setBusy(true);
-    try {
-      await unlockCharacters();
-      haptic.success();
-      router.replace({ pathname: '/characters/[id]', params: { id } });
-      toast(t.unlockedForDay);
-    } catch (error) {
-      toast(errorCode(error) === 'daily_limit' ? t.unlockLimit : t.actionFailed);
-      setBusy(false);
-    }
+    if (!(await start())) return;
+    router.replace({ pathname: '/characters/[id]', params: { id } });
+    toast(t.unlockedForDay);
   }
 
   return (

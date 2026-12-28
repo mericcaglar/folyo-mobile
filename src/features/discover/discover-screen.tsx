@@ -5,6 +5,13 @@ import { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { FeedAd } from '@/features/ads/feed-ad';
+import { AD_DEFAULTS, feedRows } from '@/features/ads/rules';
+import { HAS_ADS } from '@/features/ads/start';
+import { useTrackingAsk } from '@/features/ads/tracking';
+import { useSubscription } from '@/features/plus/subscription';
+import { useIsPlus } from '@/features/plus/use-plus';
+import { useConfig } from '@/shared/api/config';
 import { queryClient } from '@/shared/api/query';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { haptic } from '@/shared/haptics';
@@ -45,6 +52,12 @@ export function DiscoverScreen() {
   const following = useFollowingFeed(tab === 'following');
   const list = { packs, singles, following }[tab];
   const items: (PackCard | SingleSticker)[] = list.data?.pages.flatMap((page): (PackCard | SingleSticker)[] => page.items) ?? [];
+  // Üyelik belli olmadan reklam yeri açılmaz; üyede SDK hiç başlamaz.
+  const { data: subscription } = useSubscription();
+  const plus = useIsPlus();
+  const { data: config } = useConfig();
+  useTrackingAsk();
+  const rows = feedRows(items, HAS_ADS && tab === 'packs' && subscription && !plus ? config?.ads ?? AD_DEFAULTS : null);
   const column = (width - gutter * 2 - 12) / 2;
 
   async function refresh() {
@@ -98,14 +111,12 @@ export function DiscoverScreen() {
 
   return (
     <FlatList
-      data={items}
-      numColumns={2}
-      keyExtractor={(item) => item.id}
+      data={rows}
+      keyExtractor={(row) => row.key}
       style={{ backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
-      columnWrapperStyle={{ gap: 12, marginBottom: 16 }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color={colors.textSecondary} /> : undefined}
@@ -114,7 +125,13 @@ export function DiscoverScreen() {
       onEndReached={() => {
         if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage();
       }}
-      renderItem={({ item }) => 'covers' in item ? <PublicPackCard pack={item} width={column} /> : <Single sticker={item} size={column} />}
+      renderItem={({ item: row }) => row.kind === 'ad' ? <FeedAd slot={row.slot} /> : (
+        <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
+          {row.items.map((item) => 'covers' in item
+            ? <PublicPackCard key={item.id} pack={item} width={column} />
+            : <Single key={item.id} sticker={item} size={column} />)}
+        </View>
+      )}
     />
   );
 }

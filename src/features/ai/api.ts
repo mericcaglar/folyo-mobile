@@ -17,6 +17,7 @@ type Quota = {
   next: { source: 'subscription' | 'credit' | 'free' | 'reward'; stickers: number } | null;
   subscription: { limit: number; used: number; remaining: number; renewsAt: string } | null;
   credits: number;
+  rewardAvailable?: boolean;
 };
 
 const QUOTA = ['ai', 'quota'];

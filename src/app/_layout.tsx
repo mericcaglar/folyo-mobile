@@ -108,6 +108,9 @@ export default function RootLayout() {
           <Stack.Screen name="plus/welcome" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="plus/manage" />
           <Stack.Screen name="plus/change" options={sheet} />
+          <Stack.Screen name="plus/no-ads" options={sheet} />
+          <Stack.Screen name="tracking" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="ai/reward" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="plus/yearly" options={sheet} />
           <Stack.Screen name="send/index" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="send/[target]" />

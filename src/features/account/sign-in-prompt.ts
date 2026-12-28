@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { justSawAd } from '@/features/ads/history';
 import { useMe } from '@/features/people/api';
 import { useConfig } from '@/shared/api/config';
 import { storage } from '@/shared/storage';
@@ -29,7 +30,7 @@ export function useSignInPrompt(active = true) {
       const timer = setTimeout(() => {
         const { times } = useShown.getState();
         const now = Date.now();
-        if (!canPrompt(times, now, { perDay, minHoursBetween })) return;
+        if (justSawAd(now) || !canPrompt(times, now, { perDay, minHoursBetween })) return;
         useShown.setState({ times: [...times, now].slice(-20) });
         router.push('/sign-in');
       }, DELAY);

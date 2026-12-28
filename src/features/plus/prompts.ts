@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { justSawAd } from '@/features/ads/history';
 import { useConfig } from '@/shared/api/config';
 import { storage } from '@/shared/storage';
 import { shouldOfferYearly } from './plans';
@@ -51,6 +52,7 @@ export function useYearlyOffer() {
     useCallback(() => {
       if (!paid?.active) return;
       const timer = setTimeout(() => {
+        if (justSawAd()) return;
         const now = Date.now();
         if (!shouldOfferYearly(plan, paid.firstPaid, paid.lastPaid, now, useShown.getState().yearlyAt, snooze)) return;
         useShown.setState({ yearlyAt: now });

@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
+import { useFullScreenAd } from '@/features/ads/full-screen';
 import { usePacks } from '@/features/packs/store';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { stickerUri } from '@/shared/files';
@@ -29,6 +30,11 @@ export function SendScreen() {
   const { id, target } = useLocalSearchParams<{ id: string; target: ChatApp }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
   const send = useSend(target, pack);
+  const showAd = useFullScreenAd(send.step === 'done');
+  const leave = () => {
+    router.back();
+    showAd();
+  };
   const short = useWindowDimensions().height < 720;
   if (!pack) return null;
   const { background, text } = targetColors[target];
@@ -39,7 +45,7 @@ export function SendScreen() {
   return (
     <Screen>
       <Glow color={background} opacity={0.27} />
-      <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
+      <TopBar left={<IconButton name="close" label={t.close} onPress={leave} />} />
       {send.step === 'ready' && (
         <>
           <View style={styles.hero}>

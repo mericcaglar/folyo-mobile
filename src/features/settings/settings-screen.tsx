@@ -4,6 +4,8 @@ import { Linking, Text } from 'react-native';
 
 import { CAN_SIGN_IN } from '@/features/account/availability';
 import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
+import { openAdPrivacy } from '@/features/ads/privacy';
+import { HAS_ADS } from '@/features/ads/start';
 import { updateMe, useMe } from '@/features/people/api';
 import { CAN_BUY } from '@/features/plus/store';
 import { useSubscription } from '@/features/plus/subscription';
@@ -58,6 +60,7 @@ export function SettingsScreen() {
       <Rows title={t.account}>
         {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
+        {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
         {legalUrl ? <Row icon="flag" title={t.legal} onPress={() => Linking.openURL(legalUrl)} /> : null}
         {me && !me.isGuest ? (
           <Row
