@@ -87,7 +87,7 @@ export function ShareCardScreen() {
   const draw = () => exportCard(style, content!, assets!.fonts);
 
   const actions: { icon: IconName; label: string; background: string; ink?: string; press: () => void; link?: boolean }[] = [
-    { icon: 'chat', label: t.chatApps.whatsapp, background: '#25D366', ink: '#06240F', link: true, press: () => Linking.openURL(`whatsapp://send?text=${encodeURIComponent(url ?? '')}`).catch(() => toast(t.appMissing.whatsapp)) },
+    { icon: 'whatsapp', label: t.chatApps.whatsapp, background: '#25D366', ink: '#06240F', link: true, press: () => Linking.openURL(`whatsapp://send?text=${encodeURIComponent(url ?? '')}`).catch(() => toast(t.appMissing.whatsapp)) },
     { icon: 'link', label: t.link, background: colors.surface3, link: true, press: () => run(async () => {
       await Clipboard.setStringAsync(url ?? '');
       haptic.success();

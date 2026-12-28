@@ -109,7 +109,7 @@ export function PackScreen() {
       <View style={{ paddingHorizontal: gutter, paddingTop: 8, gap: 9 }}>
         {stale ? (
           <Button
-            icon="chat" background="#25D366" color="#06240F" label={t.whatsAppAgain} disabled={missing > 0}
+            icon="whatsapp" background="#25D366" color="#06240F" label={t.whatsAppAgain} disabled={missing > 0}
             onPress={() => router.push({ pathname: '/send/[target]', params: { target: 'whatsapp', id } })}
           />
         ) : (

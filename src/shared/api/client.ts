@@ -2,6 +2,8 @@ import { ApiError, OfflineError } from './errors';
 import { clearTokens, readTokens, type Tokens, writeTokens } from './tokens';
 
 const BASE = process.env.EXPO_PUBLIC_API_URL ?? '';
+// Oturum anahtarı şifresiz yoldan gitmesin.
+if (!__DEV__ && !BASE.startsWith('https://')) throw new Error('Yayın sürümünde sunucu adresi https olmalı');
 const TIMEOUT = 20_000;
 /** Saat farkı ve yoldaki süre için pay. */
 const EARLY = 60_000;

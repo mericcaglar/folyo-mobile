@@ -11,6 +11,8 @@ export type JobSticker = { position: number; caption: string; emoji: string; url
 export type Job = {
   id: string; kind: 'text' | 'photo'; prompt: string | null; style: Style; status: 'queued' | 'running' | 'done' | 'failed';
   errorCode: string | null; title: string | null; stickerCount: number; notify: boolean; createdAt: string; stickers: JobSticker[];
+  /** Bu pakete hak harcamadan daha kaç sticker çizdirilebilir. */
+  moreLeft?: number;
 };
 type Quota = {
   /** Sıradaki çizimin hakkı; bittiyse null. */
@@ -58,6 +60,11 @@ export async function createJob(order: Order) {
     queryClient.invalidateQueries({ queryKey: QUOTA });
     queryClient.invalidateQueries({ queryKey: JOBS });
   }
+}
+
+/** Aynı karakterle bir sticker daha. İş yeniden sıraya girer, eski sticker'lar durur. */
+export async function drawOneMore(id: string) {
+  queryClient.setQueryData(jobKey(id), await api<Job>(`/ai/jobs/${id}/more`, { method: 'POST' }));
 }
 
 export async function notifyWhenDone(id: string) {

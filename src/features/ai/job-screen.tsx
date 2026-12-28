@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useIsPlus } from '@/features/plus/use-plus';
 import { LoadState } from '@/features/discover/load-state';
 import { FREE_PACKS, isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
+import { errorCode } from '@/shared/api/errors';
 import { haptic } from '@/shared/haptics';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -16,7 +17,7 @@ import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives'
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
-import { isDrawing, type Job, useJob } from './api';
+import { drawOneMore, isDrawing, type Job, useJob } from './api';
 import { saveJob } from './save';
 import { Waiting } from './waiting';
 
@@ -36,6 +37,32 @@ function Result({ job }: { job: Job }) {
   const chosen = job.stickers.filter((s) => !left.has(s.position));
   const open = packs.filter((p) => p.stickers.length + chosen.length <= MAX_STICKERS);
   const target = picked ?? (limited && open[0] ? open[0].id : NEW);
+
+  const [asking, setAsking] = useState(false);
+  const adding = asking || isDrawing(job);
+  const count = useRef(job.stickers.length);
+  const waiting = useRef(false);
+  useEffect(() => {
+    if (isDrawing(job)) {
+      waiting.current = true;
+    } else if (waiting.current) {
+      waiting.current = false;
+      if (job.stickers.length > count.current) haptic.success();
+      else toast(t.aiFailed);
+      count.current = job.stickers.length;
+    }
+  }, [job, t]);
+  async function more() {
+    if (adding) return;
+    setAsking(true);
+    try {
+      await drawOneMore(job.id);
+    } catch (error) {
+      toast(errorCode(error)?.startsWith('ai_') ? t.aiClosed : t.actionFailed);
+    } finally {
+      setAsking(false);
+    }
+  }
 
   /** Aynı istek yeniden açılır; bu sonuç son çizimlerde durur. */
   const again = () => router.push(job.kind === 'photo' ? '/ai/photo' : { pathname: '/ai', params: { prompt: job.prompt ?? '' } });
@@ -86,10 +113,12 @@ function Result({ job }: { job: Job }) {
               </Touch>
             );
           })}
-          <Touch disabled={busy !== null} onPress={again} style={[styles.more, continuous, { width: cell }]}>
-            <Icon name="plus" size={28} />
-            <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.caption, { textAlign: 'center' }]}>{t.aiOneMore}</Text>
-          </Touch>
+          {(adding || (job.moreLeft ?? 0) > 0) && (
+            <Touch disabled={busy !== null || adding} accessibilityState={{ busy: adding }} onPress={more} style={[styles.more, continuous, { width: cell }]}>
+              {adding ? <ActivityIndicator color={colors.text} /> : <Icon name="plus" size={28} />}
+              <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.caption, { textAlign: 'center' }]}>{adding ? t.aiDrawing : t.aiOneMore}</Text>
+            </Touch>
+          )}
         </ScrollView>
       </Animated.View>
       {open.length > 0 && (
@@ -118,13 +147,19 @@ export function AiJobScreen() {
   const waited = useRef(false);
   const done = job?.status === 'done';
   const drawing = job ? isDrawing(job) : false;
+  // İlk çizim bir kez bittiyse sonraki çizim yalnız eklenen sticker'dır; eldekiler ekranda kalır.
+  const [finished, setFinished] = useState(false);
+  if (done && !finished) setFinished(true);
   useEffect(() => {
+    if (finished) return;
     if (drawing) waited.current = true;
-    else if (done && waited.current) haptic.success();
-  }, [drawing, done]);
+  }, [drawing, finished]);
+  useEffect(() => {
+    if (finished && waited.current) haptic.success();
+  }, [finished]);
 
+  if (job && (done || (drawing && finished)) && job.stickers.length > 0) return <Result job={job} />;
   if (job && drawing) return <Waiting job={job} />;
-  if (job && done && job.stickers.length > 0) return <Result job={job} />;
   const bar = <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />;
   if (!job) return <Screen>{bar}<View style={styles.center}><LoadState error={error} retry={refetch} /></View></Screen>;
   const refused = REFUSED.has(job.errorCode ?? '');

@@ -59,7 +59,7 @@ export function InviteScreen() {
       </View>
       <View style={{ gap: 9 }}>
         <Button
-          icon="chat" background={targetColors.whatsapp.background} color={targetColors.whatsapp.text} label={t.inviteWhatsApp}
+          icon="whatsapp" background={targetColors.whatsapp.background} color={targetColors.whatsapp.text} label={t.inviteWhatsApp}
           onPress={() => Linking.openURL(`whatsapp://send?text=${encodeURIComponent(inviteUrl)}`).catch(() => toast(t.appMissing.whatsapp))}
         />
         <Button tone="secondary" label={t.inviteOther} onPress={() => Share.share({ message: inviteUrl }).catch(() => {})} />

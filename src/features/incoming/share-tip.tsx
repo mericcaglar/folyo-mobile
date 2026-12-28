@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { usePacks } from '@/features/packs/store';
+import { AppTile } from '@/features/send/app-tile';
 import { useStrings } from '@/shared/i18n';
 import { storage } from '@/shared/storage';
 import { colors, continuous } from '@/shared/theme';
@@ -37,7 +38,7 @@ export function ShareTipSheet() {
   return (
     <SheetBody>
       <View style={styles.apps} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <View style={[styles.app, continuous]}><Icon name="chat" size={30} color={colors.textSecondary} /></View>
+        <AppTile target="whatsapp" size={74} />
         <Floating><Image source={require('@/assets/images/icon.png')} style={[styles.folyo, continuous]} /></Floating>
         <View style={[styles.app, continuous]}><Icon name="more" size={30} color={colors.textSecondary} /></View>
       </View>

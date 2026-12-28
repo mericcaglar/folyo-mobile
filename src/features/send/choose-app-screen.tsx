@@ -11,14 +11,14 @@ import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
-import { Icon, type IconName } from '@/shared/ui/icon';
+import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { AppTile } from './app-tile';
 import { lastTarget, rememberTarget } from './last-target';
-import { stickersFor, type Target, targetColors, targetsFor } from './targets';
+import { stickersFor, type Target, targetsFor } from './targets';
 
-const ICONS: Record<Target, IconName> = { whatsapp: 'chat', telegram: 'telegram', imessage: 'chat', other: 'share' };
 const PREVIEW = 9;
 
 export function ChooseAppScreen() {
@@ -94,9 +94,7 @@ export function ChooseAppScreen() {
                 accessibilityLabel={`${t.chatApps[option]}, ${describe(option)}`}
                 onPress={() => setTarget(option)}
                 style={[styles.row, continuous, selected && { backgroundColor: colors.surface3 }]}>
-                <View style={[styles.app, continuous, { backgroundColor: targetColors[option].background }]}>
-                  <Icon name={ICONS[option]} size={27} color="#FFFFFF" />
-                </View>
+                <AppTile target={option} size={48} />
                 <View style={{ flex: 1 }}>
                   <Text maxFontSizeMultiplier={1.3} style={styles.name}>{t.chatApps[option]}</Text>
                   <Text maxFontSizeMultiplier={1.3} style={styles.detail}>{describe(option)}</Text>
@@ -120,7 +118,6 @@ const styles = StyleSheet.create({
   preview: { flexDirection: 'row', gap: 6, marginTop: 16, marginHorizontal: 8 },
   badge: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   row: { minHeight: 68, borderRadius: 24, paddingVertical: 9, paddingLeft: 12, paddingRight: 16, flexDirection: 'row', alignItems: 'center', gap: 13 },
-  app: { width: 48, height: 48, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   name: { color: colors.text, fontSize: 17, fontWeight: '700' },
   detail: { color: colors.textSecondary, fontSize: 14 },
   radio: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: '#5A5A63', alignItems: 'center', justifyContent: 'center' },

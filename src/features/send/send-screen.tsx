@@ -10,14 +10,14 @@ import type { CharacterId, FaceId } from '@/shared/characters';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { appear } from '@/shared/motion';
-import { colors, continuous } from '@/shared/theme';
+import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
-import { Icon } from '@/shared/ui/icon';
 import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
+import { AppTile } from './app-tile';
 import { type ChatApp, stickersFor, targetColors } from './targets';
 import { useSend } from './use-send';
 
@@ -53,9 +53,7 @@ export function SendScreen() {
             <View style={{ transform: [{ rotate: '-7deg' }], zIndex: 1 }}>
               <FoilBag width={short ? 130 : 176} color={pack.color} title={pack.name} subtitle={t.stickers(sent.length)} image={{ uri: stickerUri(cover.file) }} />
             </View>
-            <View style={[styles.app, continuous, { backgroundColor: background }]}>
-              <Icon name={target === 'telegram' ? 'telegram' : 'chat'} size={60} weight={1.9} color={text} />
-            </View>
+            <AppTile target={target} size={104} style={styles.app} />
           </View>
           <Title size={32}>{t.sendTitle[target]}</Title>
           <View style={{ marginTop: 14, marginBottom: 12 }}>
@@ -88,7 +86,7 @@ export function SendScreen() {
       )}
       {send.step === 'done' && (
         <Message character="kedi" face="kahkaha" title={t.goSend} body={t.goSendBody[target]}>
-          <Button icon="chat" label={t.goToChat} onPress={send.openChat} background={background} color={text} />
+          <Button icon={target} label={t.goToChat} onPress={send.openChat} background={background} color={text} />
           <Button tone="secondary" label={t.addElsewhere} onPress={() => router.back()} />
         </Message>
       )}
@@ -116,7 +114,7 @@ function Message({ character, face, title, body, children }: {
 
 const styles = StyleSheet.create({
   hero: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  app: { width: 104, height: 104, borderRadius: 30, marginLeft: -10, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '9deg' }] },
+  app: { marginLeft: -10, transform: [{ rotate: '9deg' }] },
   step: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 14 },
   number: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surface3, alignItems: 'center', justifyContent: 'center' },
   numberText: { color: colors.text, fontSize: 17, fontWeight: '800' },
