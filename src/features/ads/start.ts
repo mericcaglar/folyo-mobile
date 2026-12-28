@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { Platform, TurboModuleRegistry } from 'react-native';
 
 export type AdLib = typeof import('react-native-google-mobile-ads');
 type Format = 'NATIVE' | 'REWARDED' | 'INTERSTITIAL';
@@ -26,7 +26,8 @@ export function startAds(): Promise<AdLib | null> {
 }
 
 async function begin() {
-  if (!HAS_ADS) return null;
+  // Paketi içermeyen eski derlemede yüklemeye kalkmak uygulamayı hata ekranına düşürür.
+  if (!HAS_ADS || !TurboModuleRegistry.get('RNGoogleMobileAdsModule')) return null;
   const lib = await import('react-native-google-mobile-ads');
   // Form alınamasa da önceki onay geçerli olabilir; kararı `canRequestAds` verir.
   await lib.AdsConsent.gatherConsent().catch((error) => console.warn('Reklam onayı alınamadı', error));

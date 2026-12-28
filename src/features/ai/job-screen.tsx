@@ -63,7 +63,10 @@ function Result({ job }: { job: Job }) {
 
   return (
     <Screen>
-      <TopBar left={<IconButton name="close" label={t.close} disabled={busy !== null} onPress={() => router.back()} />} />
+      <TopBar
+        left={<IconButton name="close" label={t.close} disabled={busy !== null} onPress={() => router.back()} />}
+        right={<IconButton name="undo" label={t.aiAgain} disabled={busy !== null} onPress={() => router.replace(job.kind === 'photo' ? '/ai/photo' : '/ai')} />}
+      />
       <Animated.View entering={FadeIn.duration(220)} style={{ flex: 1 }}>
         <Title size={28}>{job.title ?? t.packReady}</Title>
         <Body style={{ marginTop: 5 }}>{t.dropUnwanted}</Body>

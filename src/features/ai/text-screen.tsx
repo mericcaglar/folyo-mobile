@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -7,9 +6,10 @@ import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, 
 import type { CharacterId } from '@/shared/characters';
 import { useConfig } from '@/shared/api/config';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { colors, continuous, gutter, hologram } from '@/shared/theme';
+import { colors, continuous, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { FoilFill, Floating } from '@/shared/ui/living';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
@@ -30,9 +30,10 @@ export function QuotaBadge() {
     : next.source === 'credit' ? t.aiPacksLeft(quota.credits)
     : t.aiStickersFree(next.stickers);
   return (
-    <LinearGradient colors={hologram} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
+    <View style={styles.badge}>
+      <FoilFill />
       <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.badgeText}>{label}</Text>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -53,7 +54,7 @@ export function AiTextScreen() {
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={styles.page}>
           <View style={styles.head}>
             <Title size={34} style={{ flex: 1 }}>{t.aiTitle}</Title>
-            <Character id="avokado" face="kizgin" size={118} style={{ transform: [{ rotate: '8deg' }], marginBottom: -14 }} />
+            <Floating style={{ marginBottom: -14 }}><Character id="avokado" face="kizgin" size={118} style={{ transform: [{ rotate: '8deg' }] }} /></Floating>
           </View>
           <View style={[styles.box, continuous]}>
             <TextInput
@@ -100,7 +101,7 @@ export function AiTextScreen() {
 }
 
 const styles = StyleSheet.create({
-  badge: { borderRadius: 9, paddingHorizontal: 11, paddingVertical: 5 },
+  badge: { borderRadius: 9, overflow: 'hidden', paddingHorizontal: 11, paddingVertical: 5 },
   badgeText: { color: colors.background, fontSize: 13, fontWeight: '800' },
   page: { paddingHorizontal: gutter, paddingBottom: 20 },
   head: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4 },

@@ -863,5 +863,12 @@
     "older": "Earlier"
   },
   "restorePurchase": "Restore purchase",
-  "restored": "folyo+ is back"
+  "restored": "folyo+ is back",
+  "notFoundTitle": "I couldn’t find\nwho to cut",
+  "notFoundBody": "A close, well-lit photo works better.",
+  "otherPhoto": "Pick another photo",
+  "drawMyself": "I’ll draw it myself",
+  "keepAsIs": "Keep it as it is",
+  "fiveAiPacks": "5 AI packs",
+  "fiveAiPacksBody": "One-time, never expires"
 }

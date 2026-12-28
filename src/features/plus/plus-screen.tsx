@@ -4,44 +4,19 @@ import { type ReactNode, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { legalUrl, termsUrl } from '@/shared/links';
 import { colors, continuous, gutter, hologram } from '@/shared/theme';
-import { Character } from '@/shared/ui/character';
-import { FoilBag } from '@/shared/ui/foil-bag';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Body, Button, IconButton } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
 import { aiPacksOf, type Plan, type PlanId, savings } from './plans';
+import { BagWall } from './bag-wall';
 import { PlusWord } from './plus-word';
 import { REMIND_BEFORE } from './trial-reminder';
 import { useBuy } from './use-buy';
 import { usePlans } from './use-plus';
-
-const WALL: [CharacterId, FaceId, string][][] = [
-  [['avokado', 'kizgin', '#1FA36B'], ['penguen', 'hasta', '#2F7BFF'], ['ayi', 'asik', '#FF5C8A'], ['robot', 'havali', '#7A5CFF'], ['limon', 'kahkaha', '#FF9F1C']],
-  [['panda', 'havali', '#FF6A2B'], ['horoz', 'kizgin', '#E5484D'], ['tavsan', 'gulen', '#7C7CFF'], ['burger', 'aglayan', '#1FA36B'], ['uzayli', 'kahkaha', '#FF5C8A']],
-];
-
-function Wall() {
-  const t = useStrings();
-  return (
-    <View style={styles.wall} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {WALL.map((row, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 12, marginLeft: i ? -60 : -10 }}>
-          {row.map(([id, face, color]) => (
-            <FoilBag key={id} width={112} color={color} title={t.characterNames[id]}>
-              <Character id={id} face={face} size={83} />
-            </FoilBag>
-          ))}
-        </View>
-      ))}
-      <LinearGradient colors={['rgba(15,15,17,0.25)', 'rgba(15,15,17,0)', 'rgba(15,15,17,0.72)', colors.background]} locations={[0, 0.3, 0.72, 1]} style={styles.shade} />
-    </View>
-  );
-}
 
 function Perk({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
@@ -113,7 +88,7 @@ export function PlusScreen() {
 
   return (
     <Screen style={{ paddingTop: 0 }}>
-      <Wall />
+      <BagWall />
       <View style={[styles.top, { top: insets.top + 6 }]}>
         <IconButton name="close" label={t.close} disabled={busy} background="rgba(20,20,22,0.92)" onPress={() => router.back()} />
         <Touch disabled={busy} onPress={async () => { if (await restore()) welcome(null, 0); }} style={[styles.restore, { opacity: busy ? 0.4 : 1 }]}>
@@ -152,13 +127,12 @@ export function PlusScreen() {
           </View>
         )}
       </ScrollView>
-      <LinearGradient colors={hologram} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.cta, continuous, { opacity: plan && !busy ? 1 : 0.4 }]}>
+      <View style={[styles.cta, continuous]}>
         <Button
-          background="transparent" color={colors.background} disabled={!plan || busy} style={{ opacity: 1 }}
-          label={plan?.trialDays ? t.tryFree(plan.trialDays) : t.buyPlus}
+          tone="foil" disabled={!plan || busy} label={plan?.trialDays ? t.tryFree(plan.trialDays) : t.buyPlus}
           onPress={async () => { if (plan && (await buy(plan.pkg))) welcome(plan.id, plan.trialDays); }}
         />
-      </LinearGradient>
+      </View>
       {plan && (
         <Text maxFontSizeMultiplier={1.3} style={styles.terms}>
           {plan.trialDays ? t.termsTrial(plan.trialDays, plan.price, t.per[plan.id]) : t.termsPlain(plan.price, t.per[plan.id])} {t.autoRenews(store)}
@@ -173,8 +147,6 @@ export function PlusScreen() {
 }
 
 const styles = StyleSheet.create({
-  wall: { position: 'absolute', left: -60, right: -60, top: -34, height: 370, gap: 12, transform: [{ rotate: '-9deg' }] },
-  shade: { position: 'absolute', left: -40, right: -40, top: 0, height: 420, transform: [{ rotate: '9deg' }] },
   top: { position: 'absolute', zIndex: 2, left: gutter, right: gutter, flexDirection: 'row', justifyContent: 'space-between' },
   restore: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: 'center', backgroundColor: 'rgba(20,20,22,0.92)' },
   restoreText: { color: colors.text, fontSize: 14, fontWeight: '600' },
@@ -193,6 +165,6 @@ const styles = StyleSheet.create({
   stopTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
   stopBody: { color: colors.textSecondary, fontSize: 13 },
   waiting: { minHeight: 150, justifyContent: 'center', gap: 12 },
-  cta: { borderRadius: 28 },
+  cta: { borderRadius: 28, boxShadow: '0 0 34px rgba(187,213,255,0.32)' },
   terms: { color: colors.textSecondary, fontSize: 13, lineHeight: 17, textAlign: 'center', marginTop: 9 },
 });

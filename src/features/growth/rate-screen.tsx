@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import type { FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
@@ -10,6 +9,7 @@ import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
 import { Icon } from '@/shared/ui/icon';
+import { Swap } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -26,9 +26,9 @@ export function RateScreen() {
       <Glow color="#FFC02E" opacity={0.29} y="34%" />
       <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        <Animated.View key={stars} entering={FadeIn.duration(160)} exiting={FadeOut.duration(120)} style={{ position: 'absolute' }}>
+        <Swap on={stars} style={{ position: 'absolute' }}>
           <Character id="kedi" face={FACES[stars - 1]} size={270} />
-        </Animated.View>
+        </Swap>
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={t.rateStars} style={styles.stars}>
         {FACES.map((face, i) => {

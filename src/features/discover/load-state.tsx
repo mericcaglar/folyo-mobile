@@ -14,7 +14,7 @@ export function LoadState({ error, retry }: { error: Error | null; retry: () => 
   const offline = error instanceof OfflineError;
   return (
     <Empty
-      character={offline ? 'dunya' : 'robot'} face={offline ? 'uykulu' : 'saskin'} style={{ paddingVertical: 24 }}
+      character={offline ? 'bulut' : 'robot'} face={offline ? 'uykulu' : 'saskin'} style={{ paddingVertical: 24 }}
       title={offline ? t.offline : t.serverError} body={offline ? t.offlineBody : t.serverErrorBody}>
       {offline && <Button label={t.makeSticker} onPress={() => router.navigate('/create')} />}
       <Button tone="secondary" label={t.retry} onPress={retry} />

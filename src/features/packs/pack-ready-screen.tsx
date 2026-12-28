@@ -6,10 +6,11 @@ import { useSignInPrompt } from '@/features/account/sign-in-prompt';
 import { useNotifyAgain } from '@/features/onboarding/use-notify-again';
 import { usePlusIntro } from '@/features/plus/prompts';
 import { useStrings } from '@/shared/i18n';
+import { gutter } from '@/shared/theme';
 import { Glow } from '@/shared/ui/glow';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { PackOpening } from './pack-opening';
+import { PackOpening, STAGE } from './pack-opening';
 import { usePacks } from './store';
 
 export function PackReadyScreen() {
@@ -20,7 +21,8 @@ export function PackReadyScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
   const { width, height } = useWindowDimensions();
-  const area = Math.min(width, height * 0.5);
+  // Kısa telefonda sahne küçülür; başlık ve düğmeler hep sığar.
+  const scale = Math.min((width - gutter * 2) / STAGE.width, (height - 380) / STAGE.height, 1.1);
   const [run, setRun] = useState(0);
 
   return (
@@ -33,7 +35,7 @@ export function PackReadyScreen() {
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
         {pack && (
           <Pressable accessibilityRole="button" accessibilityLabel={t.openAgain} onPress={() => setRun((n) => n + 1)}>
-            <PackOpening key={run} pack={pack} area={area} />
+            <PackOpening key={run} pack={pack} scale={scale} />
           </Pressable>
         )}
       </View>

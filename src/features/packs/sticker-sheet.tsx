@@ -1,5 +1,4 @@
 import { useAudioPlayer } from 'expo-audio';
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -18,17 +17,19 @@ import { Button } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { type Shown, StickerCarousel } from './sticker-carousel';
 import { isOwn, usePacks } from './store';
 
 /** Tek sticker'a yakından bakma: Keşfet'teki pakette ya da telefondakinde. */
 export function StickerSheet() {
   const t = useStrings();
-  const { sticker: stickerId, packId, remote } = useLocalSearchParams<{ sticker: string; packId?: string; remote?: string }>();
+  const { sticker: first, packId, remote } = useLocalSearchParams<{ sticker: string; packId?: string; remote?: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === packId));
   const removeSticker = usePacks((s) => s.removeSticker);
   const shared = usePublicPack(remote ?? '', Boolean(remote)).data;
   const { autoplaySound } = useSettings();
   const [busy, setBusy] = useState(false);
+  const [stickerId, setStickerId] = useState(first);
 
   const local = pack?.stickers.find((s) => s.id === stickerId);
   const far = shared?.stickers.find((s) => s.id === stickerId);
@@ -82,7 +83,9 @@ export function StickerSheet() {
   });
 
   if (!uri) return null;
-  const label = local ? local.emojis.join(' ') : (far?.label ?? far?.emojis.join(' '));
+  const items: Shown[] = pack
+    ? pack.stickers.map((s) => ({ id: s.id, uri: stickerUri(s.file), label: s.emojis.join(' ') }))
+    : (shared?.stickers ?? []).map((s) => ({ id: s.id, uri: s.url, label: s.label ?? s.emojis.join(' ') }));
   const animated = local?.animated ?? far?.animated ?? false;
   const tiles: { icon: IconName; label: string; press: () => void }[] = [
     // Hareketli sticker durağan pakete giremez; paketi bütün olarak almak gerekir.
@@ -97,7 +100,7 @@ export function StickerSheet() {
   return (
     <SheetBody>
       <View style={styles.stage}>
-        <Image source={{ uri }} accessibilityLabel={label ?? undefined} contentFit="contain" transition={120} style={{ width: 262, height: 262 }} />
+        <StickerCarousel items={items} current={stickerId} onChange={setStickerId} />
         {sound && (
           <Touch onPress={play} style={styles.sound}>
             <Icon name="sound" size={17} />
@@ -120,7 +123,7 @@ export function StickerSheet() {
 }
 
 const styles = StyleSheet.create({
-  stage: { height: 280, alignItems: 'center', justifyContent: 'center' },
+  stage: { height: 280, justifyContent: 'center' },
   sound: { position: 'absolute', right: 0, top: 0, minHeight: 44, borderRadius: 22, paddingHorizontal: 15, backgroundColor: colors.surface3, flexDirection: 'row', alignItems: 'center', gap: 6 },
   soundText: { color: colors.text, fontSize: 13, fontWeight: '700' },
   tile: { flex: 1, minHeight: 72, borderRadius: 22, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },

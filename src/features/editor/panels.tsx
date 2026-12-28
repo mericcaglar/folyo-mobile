@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { useCharacterAccess } from '@/features/characters/access';
 import { CHARACTERS, type CharacterId, FACE_IDS } from '@/shared/characters';
@@ -19,6 +19,33 @@ export function ToolButton({ icon, label, onPress }: { icon: IconName; label: st
       <Icon name={icon} />
       <Text numberOfLines={1} adjustsFontSizeToFit style={styles.toolText}>{label}</Text>
     </Touch>
+  );
+}
+
+function Chip({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  return (
+    <Touch onPress={onPress} style={styles.chip}>
+      <Icon name={icon} size={18} />
+      <Text maxFontSizeMultiplier={1.3} style={styles.chipText}>{label}</Text>
+    </Touch>
+  );
+}
+
+/** Yan yana seçenek düğmeleri; seçili olan beyaz. */
+function Choices({ options, value, onChange }: { options: readonly string[]; value: number; onChange: (index: number) => void }) {
+  return (
+    <View style={{ flexDirection: 'row', gap: 7 }}>
+      {options.map((option, i) => {
+        const on = i === value;
+        return (
+          <Touch
+            key={option} feedback="select" accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(i)}
+            style={[styles.choice, on && { backgroundColor: colors.text }]}>
+            <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2} style={[styles.chipText, on && { color: colors.background }]}>{option}</Text>
+          </Touch>
+        );
+      })}
+    </View>
   );
 }
 
@@ -81,8 +108,8 @@ function TextPanel({ layer, onChange }: { layer: TextLayer; onChange: Patch }) {
           </Touch>
         ))}
       </View>
-      <Segments options={t.textFonts} value={layer.font} onChange={(i) => onChange({ font: i as TextLayer['font'] })} />
-      <Segments options={t.textStyles} value={layer.style} onChange={(i) => onChange({ style: i as TextLayer['style'] })} />
+      <Choices options={t.textFonts} value={layer.font} onChange={(i) => onChange({ font: i as TextLayer['font'] })} />
+      <Choices options={t.textStyles} value={layer.style} onChange={(i) => onChange({ style: i as TextLayer['style'] })} />
     </View>
   );
 }
@@ -92,12 +119,12 @@ export function LayerPanel({ layer, editor }: { layer: Layer; editor: Editor }) 
   const onChange: Patch = (next) => editor.patch(layer.id, next);
   return (
     <View style={{ gap: 12 }}>
-      <View style={styles.row}>
-        <ToolButton icon="trash" label={t.remove} onPress={() => editor.remove(layer.id)} />
-        <ToolButton icon="duplicate" label={t.duplicate} onPress={() => editor.duplicate(layer)} />
-        <ToolButton icon="forward" label={t.forward} onPress={() => editor.toFront(layer.id)} />
-        <ToolButton icon="mirror" label={t.mirror} onPress={() => onChange({ flipped: !layer.flipped })} />
-      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.wide} contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}>
+        <Chip icon="trash" label={t.remove} onPress={() => editor.remove(layer.id)} />
+        <Chip icon="duplicate" label={t.duplicate} onPress={() => editor.duplicate(layer)} />
+        <Chip icon="forward" label={t.forward} onPress={() => editor.toFront(layer.id)} />
+        <Chip icon="mirror" label={t.mirror} onPress={() => onChange({ flipped: !layer.flipped })} />
+      </ScrollView>
       {layer.type === 'photo' && <PhotoPanel layer={layer} onChange={onChange} />}
       {layer.type === 'character' && <CharacterPanel layer={layer} onChange={onChange} />}
       {layer.type === 'text' && <TextPanel layer={layer} onChange={onChange} />}
@@ -128,8 +155,11 @@ export function CharacterPicker({ onPick }: { onPick: (id: CharacterId) => void 
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8 },
-  tool: { flex: 1, minHeight: 60, borderRadius: 20, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
+  wide: { marginHorizontal: -gutter, flexGrow: 0 },
+  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, backgroundColor: colors.surface2, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  chipText: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  choice: { flex: 1, minHeight: 44, borderRadius: 22, paddingHorizontal: 8, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
+  tool: { flex: 1, minHeight: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
   toolText: { color: colors.text, fontSize: 13, fontWeight: '600' },
   label: { color: colors.textSecondary, fontSize: 14, fontWeight: '600' },
   faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },

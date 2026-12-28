@@ -15,6 +15,7 @@ import { Character } from '@/shared/ui/character';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
 import { Icon } from '@/shared/ui/icon';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { type ChatApp, stickersFor, targetColors } from './targets';
@@ -79,9 +80,10 @@ export function SendScreen() {
         </Message>
       )}
       {send.step === 'old' && (
-        <Message character="robot" face="uykulu" title={t.oldWhatsApp} body={t.oldWhatsAppBody}>
-          <Button label={t.openStore} onPress={() => STORE && Linking.openURL(STORE).catch(() => {})} />
+        <Message character="uzayli" face="uykulu" title={t.oldWhatsApp} body={t.oldWhatsAppBody}>
+          <Button background={background} color={text} label={t.openStore} onPress={() => STORE && Linking.openURL(STORE).catch(() => {})} />
           <Button tone="secondary" label={t.retry} onPress={send.retry} />
+          <Button tone="plain" label={t.writeToUs} onPress={() => router.push('/settings/help')} />
         </Message>
       )}
       {send.step === 'done' && (
@@ -102,7 +104,7 @@ function Message({ character, face, title, body, children }: {
     <>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <Animated.View entering={still ? undefined : appear()}>
-          <Character id={character} face={face} size={250} />
+          <Floating><Character id={character} face={face} size={250} /></Floating>
         </Animated.View>
         <Title size={34} style={{ textAlign: 'center' }}>{title}</Title>
         <Body style={{ textAlign: 'center', marginTop: 10 }}>{body}</Body>

@@ -7,6 +7,7 @@ import { api } from '@/shared/api/client';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
@@ -35,7 +36,7 @@ export function DeleteAccountScreen() {
     <Screen>
       <Glow color="#4C9BE8" opacity={0.27} y="26%" />
       <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
-      <View style={{ alignItems: 'center' }}><Character id="dunya" face="aglayan" size={190} /></View>
+      <View style={{ alignItems: 'center' }}><Floating><Character id="kopek" face="aglayan" size={200} /></Floating></View>
       <Title size={31} style={{ textAlign: 'center' }}>{t.leavingUs}</Title>
       <Body style={{ textAlign: 'center', marginTop: 10, marginBottom: 22 }}>{t.leavingUsBody}</Body>
       <Rows>

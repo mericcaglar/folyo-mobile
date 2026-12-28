@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 
+import { pickPhoto } from '@/features/create/pick-photo';
 import { useDraft } from '@/features/draft/store';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
@@ -14,10 +15,11 @@ import { exportCut } from './art';
 import { CutStage } from './cut-stage';
 import { BrushSize, CutToolbar } from './cut-toolbar';
 import { contain } from './mask';
+import { NotFound } from './not-found';
 import { useCut } from './use-cut';
 
 /** Sahnenin dışında kalan her şeyin yüksekliği. */
-const CHROME = 420;
+const CHROME = 360;
 
 export function CutScreen() {
   const t = useStrings();
@@ -35,11 +37,11 @@ export function CutScreen() {
   const busy = saving || cut.cutting;
   const drawing = cut.tool === 'auto' ? null : cut.tool;
 
-  const finish = async () => {
+  const finish = async (steps = cut.steps) => {
     if (!photo) return;
     setSaving(true);
     try {
-      const cutout = await exportCut(photo, frame, cut.steps);
+      const cutout = await exportCut(photo, frame, steps);
       if (!cutout) {
         haptic.warning();
         toast(t.cutHints.lasso);
@@ -56,16 +58,37 @@ export function CutScreen() {
     }
   };
 
+  /** Fotoğrafın tamamı kesilmiş sayılır. */
+  const keepWhole = () => {
+    const { x, y, width: w, height: h } = frame;
+    return finish([{ kind: 'lasso', path: `M${x} ${y}h${w}v${h}h${-w}Z`, size: 1 }]);
+  };
+  const pickOther = async () => {
+    try {
+      const next = await pickPhoto();
+      if (!next) return;
+      cut.reset();
+      useDraft.setState({ photo: next });
+    } catch {
+      toast(t.photoFailed);
+    }
+  };
+
+  if (cut.hint === 'notFound') {
+    return <NotFound busy={saving || !photo} onBack={() => router.back()} onPick={pickOther} onDraw={() => cut.choose('lasso')} onKeep={keepWhole} />;
+  }
+
   return (
     <Screen>
       <TopBar
         left={<IconButton name="close" label={t.close} onPress={() => router.back()} />}
-        right={(cut.canUndo || cut.canRedo) && (
+        middle={(
           <>
             <IconButton name="undo" label={t.undo} disabled={!cut.canUndo || busy} onPress={cut.undo} />
             <IconButton name="redo" label={t.redo} disabled={!cut.canRedo || busy} onPress={cut.redo} />
           </>
         )}
+        right={<Button label={t.next} disabled={!cut.canUndo || busy} onPress={() => finish()} style={styles.next} />}
       />
       <CutStage
         photo={photo} frame={frame} width={width} height={height} steps={cut.steps}
@@ -86,8 +109,9 @@ export function CutScreen() {
         ) : (
           <Button tone="secondary" icon="lasso" label={t.markMyself} onPress={() => cut.choose('lasso')} />
         )}
-        <Button label={t.next} disabled={!cut.canUndo || busy} onPress={finish} />
       </View>
     </Screen>
   );
 }
+
+const styles = { next: { minHeight: 44, paddingHorizontal: 20 } } as const;

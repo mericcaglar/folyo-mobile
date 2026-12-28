@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { continuous } from '@/shared/theme';
 import { Checkerboard } from '@/shared/ui/checkerboard';
+import { Ripple } from '@/shared/ui/living';
 import { CutArt, CutOutline } from './art';
 import type { Bounds, CutStep, Stroke } from './mask';
 
@@ -77,11 +78,19 @@ export function CutStage({ photo, frame, width, height, steps, drawing, brush, d
             </Path>
           )}
         </Canvas>
+        {photo && drawing === null && steps.length === 0 && !disabled && (
+          <View pointerEvents="none" style={styles.hint}>
+            <Ripple size={92} color="#FFFFFF" />
+            <View style={styles.finger} />
+          </View>
+        )}
       </View>
     </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
+  hint: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  finger: { width: 62, height: 62, borderRadius: 31, borderWidth: 3, borderColor: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.28)' },
   stage: { alignSelf: 'center', marginTop: 14, borderRadius: 34, overflow: 'hidden' },
 });

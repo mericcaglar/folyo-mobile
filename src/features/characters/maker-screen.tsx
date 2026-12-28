@@ -15,6 +15,7 @@ import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter, mix } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Swap } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -125,9 +126,9 @@ export function MakerScreen() {
         />
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 14 }}>
           <View style={[styles.stage, continuous, { backgroundColor: mix(color, '#1A1A1D', 0.45) }]}>
-            <Animated.View key={`${id}-${face}`} entering={FadeIn.duration(140)} style={{ marginTop: -26 }}>
+            <Swap on={`${id}-${face}`} style={{ marginTop: -26 }}>
               <Character id={id} face={face} size={270} />
-            </Animated.View>
+            </Swap>
             <View style={styles.word}><WordArt text={word} width={width - gutter * 2} height={64} /></View>
           </View>
           <View style={styles.faces}>

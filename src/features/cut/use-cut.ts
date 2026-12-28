@@ -67,8 +67,15 @@ export function useCut(source: LocalImage | null) {
     setSteps([...steps, last]);
   };
 
+  const reset = () => {
+    setSteps([]);
+    setUndone([]);
+    choose('auto');
+    setHint('idle');
+  };
+
   return {
-    steps, tool, hint, choose, addStroke, autoCut, undo, redo,
+    reset, steps, tool, hint, choose, addStroke, autoCut, undo, redo,
     cutting: hint === 'cutting',
     canUndo: steps.length > 0,
     canRedo: undone.length > 0,

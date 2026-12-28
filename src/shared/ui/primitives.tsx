@@ -76,11 +76,11 @@ export function IconButton({
   );
 }
 
-export function TopBar({ left, title, right }: { left?: ReactNode; title?: string; right?: ReactNode }) {
+export function TopBar({ left, title, middle, right }: { left?: ReactNode; title?: string; /** Başlığın yerine düğme koymak için. */ middle?: ReactNode; right?: ReactNode }) {
   return (
     <View style={styles.topBar}>
       <View style={styles.topSide}>{left}</View>
-      <Text numberOfLines={1} style={styles.topTitle}>{title}</Text>
+      {middle ? <View style={{ flexDirection: 'row', gap: 8 }}>{middle}</View> : <Text numberOfLines={1} style={styles.topTitle}>{title}</Text>}
       <View style={[styles.topSide, { justifyContent: 'flex-end' }]}>{right}</View>
     </View>
   );

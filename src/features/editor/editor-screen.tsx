@@ -7,7 +7,7 @@ import { setResult, useDraft } from '@/features/draft/store';
 import { copySound } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
-import { gutter } from '@/shared/theme';
+import { colors, gutter } from '@/shared/theme';
 import { Body, Button, IconButton, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -98,9 +98,9 @@ export function EditorScreen() {
     <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === 'android'} style={{ flex: 1 }}>
       <Screen>
         <TopBar
-          left={(
+          left={<IconButton name="back" label={t.back} onPress={leave} />}
+          middle={(
             <>
-              <IconButton name="back" label={t.back} onPress={leave} />
               <IconButton name="undo" label={t.undo} disabled={!editor.canUndo} onPress={editor.undo} />
               <IconButton name="redo" label={t.redo} disabled={!editor.canRedo} onPress={editor.redo} />
             </>
@@ -135,7 +135,7 @@ export function EditorScreen() {
             <Body style={{ textAlign: 'center' }}>{t.editorHint}</Body>
           )}
         </ScrollView>
-        <View style={{ flexDirection: 'row', gap: 8 }}>
+        <View style={{ flexDirection: 'row', borderRadius: 26, backgroundColor: colors.surface, padding: 4 }}>
           <ToolButton icon="text" label={t.addText} onPress={() => editor.addText(t.newText)} />
           <ToolButton icon="face" label={t.addCharacter} onPress={() => setPicking(!picking)} />
           <ToolButton icon="photo" label={t.addPhoto} onPress={addFromGallery} />

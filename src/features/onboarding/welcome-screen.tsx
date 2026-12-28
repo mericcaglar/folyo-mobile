@@ -44,9 +44,9 @@ export function WelcomeScreen() {
 
   return (
     <Screen style={{ overflow: 'hidden' }}>
-      <View style={{ alignItems: 'center', marginTop: 24 * k, gap: 6 }}>
+      <View style={{ alignItems: 'flex-start', marginTop: 32 * k, gap: 6 }}>
         <Logo size={70 * k} />
-        <Text style={{ color: colors.text, fontSize: 19, lineHeight: 25, fontWeight: '600', textAlign: 'center' }}>{t.welcomeLine}</Text>
+        <Text style={{ color: colors.text, fontSize: 19, lineHeight: 25, fontWeight: '600' }}>{t.welcomeLine}</Text>
       </View>
       {PILE.map((item, i) => (
         <Animated.View

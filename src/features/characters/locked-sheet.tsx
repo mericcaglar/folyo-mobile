@@ -6,6 +6,7 @@ import { CAN_BUY } from '@/features/plus/store';
 import type { CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -25,7 +26,7 @@ export function LockedSheet() {
     <SheetBody>
       <View style={styles.row}>
         <Character id={id} face="asik" size={104} style={{ transform: [{ rotate: '-10deg' }], marginRight: -18 }} />
-        <Character id={id} face="kahkaha" size={176} style={{ zIndex: 1 }} />
+        <Floating style={{ zIndex: 1 }}><Character id={id} face="kahkaha" size={176} /></Floating>
         <Character id={id} face="havali" size={104} style={{ transform: [{ rotate: '10deg' }], marginLeft: -18 }} />
       </View>
       <Title size={28} style={{ textAlign: 'center' }}>{t.characterNames[id]}</Title>

@@ -239,7 +239,7 @@
   "oldWhatsApp": "WhatsApp’ın\nbiraz eski",
   "oldWhatsAppBody": "Bu sürümde sesli sticker’lar sessiz kalır. Güncelle, düzelir.",
   "openStore": "Mağazayı aç",
-  "emptyPacks": "Daha paketin yok",
+  "emptyPacks": "Burası çok sessiz",
   "emptyPacksBody": "İlk sticker’ını yap, paketi biz kuralım.",
   "makeSticker": "Sticker yap",
   "deletePack": "Paketi sil",
@@ -863,5 +863,12 @@
     "older": "Daha önce"
   },
   "restorePurchase": "Satın alımı geri yükle",
-  "restored": "folyo+ geri geldi"
+  "restored": "folyo+ geri geldi",
+  "notFoundTitle": "Kimi keseceğimi\nbulamadım",
+  "notFoundBody": "Yakından ve aydınlıkta çekilmiş bir fotoğraf daha iyi olur.",
+  "otherPhoto": "Başka fotoğraf seç",
+  "drawMyself": "Parmağımla çizeceğim",
+  "keepAsIs": "Olduğu gibi kalsın",
+  "fiveAiPacks": "5 AI paketi",
+  "fiveAiPacksBody": "Tek seferlik, süresi dolmaz"
 }
