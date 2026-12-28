@@ -36,11 +36,14 @@ type ListProps = {
 };
 
 /** Çektikçe folyo soyulur, altındaki karakter uyanır; kopunca bırakınca yeniler. `children` bir Animated listesi çizer. */
-export function PullRefresh({ top = 0, scroll: outside, onRefresh, children }: {
+export function PullRefresh({ top = 0, scroll: outside, onRefresh, children, pinned }: {
   top?: number;
   /** Kaydırma yeri başka yerde de lazımsa buraya da yazılır. */
   scroll?: SharedValue<number>;
-  onRefresh: () => Promise<unknown>; children: (list: ListProps) => ReactNode }) {
+  onRefresh: () => Promise<unknown>; children: (list: ListProps) => ReactNode;
+  /** Listenin üstünde duran, çekince onunla inen parça. */
+  pinned?: ReactNode;
+}) {
   const still = useReducedMotion();
   const [turn, setTurn] = useState(0);
   const [face, setFace] = useState<FaceId>('uykulu');
@@ -150,17 +153,18 @@ export function PullRefresh({ top = 0, scroll: outside, onRefresh, children }: {
 
   return (
     <View style={{ flex: 1 }}>
-      <Animated.View pointerEvents="none" style={[styles.badge, { top }, badge]}>
-        <Character id={CROWD[turn % CROWD.length]} face={face} size={SIZE} />
-        <Animated.View style={[StyleSheet.absoluteFill, cover]}><Foil pull={pull} /></Animated.View>
-      </Animated.View>
       <GestureDetector gesture={pan}>
         <Animated.View style={[{ flex: 1 }, content]}>
           <GestureDetector gesture={scroll}>
             {children({ ref: list, onScroll, scrollEventThrottle: 16, bounces: false, overScrollMode: 'never' })}
           </GestureDetector>
+          {pinned}
         </Animated.View>
       </GestureDetector>
+      <Animated.View pointerEvents="none" style={[styles.badge, { top }, badge]}>
+        <Character id={CROWD[turn % CROWD.length]} face={face} size={SIZE} />
+        <Animated.View style={[StyleSheet.absoluteFill, cover]}><Foil pull={pull} /></Animated.View>
+      </Animated.View>
     </View>
   );
 }

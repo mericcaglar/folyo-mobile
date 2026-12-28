@@ -13,7 +13,7 @@ import { colors, continuous, gutter } from '@/shared/theme';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, text } from '@/shared/ui/primitives';
-import { ScrollHeader, useScrollHeader } from '@/shared/ui/scroll-header';
+import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { addNextTo } from './next-pack';
 import { isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
@@ -45,6 +45,7 @@ export function PackScreen() {
   const removeSticker = usePacks((s) => s.removeSticker);
   const cell = (useWindowDimensions().width - gutter * 2 - GAP * 2) / 3;
   const header = useScrollHeader();
+  const top = useHeaderHeight();
   const back = <IconButton name="back" label={t.back} onPress={() => router.back()} />;
   if (!pack) return <View style={{ flex: 1, backgroundColor: colors.background }}><ScrollHeader scroll={header.scroll} title="" left={back} /></View>;
 
@@ -55,13 +56,9 @@ export function PackScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, 16) + 4 }}>
-      <ScrollHeader
-        always scroll={header.scroll} title={own ? t.edit : pack.name} left={back}
-        right={<IconButton name="more" label={t.packMenu} onPress={() => router.push({ pathname: '/pack/menu', params: { id } })} />}
-      />
       <Animated.ScrollView
         onScroll={header.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
-        automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 10, paddingBottom: 24 }}>
+        automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: top + 8, paddingBottom: 24 }}>
         <View style={styles.head}>
           <View style={{ transform: [{ rotate: '-5deg' }] }}>
             <FoilBag width={104} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
@@ -103,10 +100,13 @@ export function PackScreen() {
         </View>
         {stale && <Text style={[styles.notice, continuous]}>{added > 0 ? t.whatsAppBehind(added) : t.whatsAppStale}</Text>}
       </Animated.ScrollView>
-      <View style={{ paddingHorizontal: gutter, paddingTop: 8 }}>
-        {own && (
-          <Button tone="plain" label={pack.published ? t.discoverStatus : t.postIt} disabled={missing > 0} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} />
-        )}
+      <ScrollHeader
+        always scroll={header.scroll} title={own ? t.edit : pack.name} left={back}
+        right={pack.stickers.length > 0
+          ? <IconButton name="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} />
+          : undefined}
+      />
+      <View style={{ paddingHorizontal: gutter, paddingTop: 8, gap: 9 }}>
         {stale ? (
           <Button
             icon="chat" background="#25D366" color="#06240F" label={t.whatsAppAgain} disabled={missing > 0}
@@ -115,6 +115,7 @@ export function PackScreen() {
         ) : (
           <Button icon="chat" label={t.addToChat} disabled={missing > 0} onPress={() => router.push({ pathname: '/send', params: { id } })} />
         )}
+        <Button tone="danger" label={t.deletePack} onPress={() => router.push({ pathname: '/pack/delete', params: { id } })} />
       </View>
     </View>
   );

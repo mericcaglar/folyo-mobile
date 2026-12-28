@@ -113,7 +113,7 @@ export function ClosetScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollHeader
-        scroll={header.scroll} title={t.characters}
+        inline scroll={header.scroll} title={t.characters}
         left={<IconButton name="back" label={t.back} onPress={() => router.back()} />}
       />
       <Animated.FlatList

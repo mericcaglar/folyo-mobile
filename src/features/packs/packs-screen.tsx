@@ -1,11 +1,14 @@
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Character } from '@/shared/ui/character';
 import { BAG_RATIO, FoilBag } from '@/shared/ui/foil-bag';
 import { Touch } from '@/shared/ui/touch';
-import { Body, Button, Title } from '@/shared/ui/primitives';
+import { Body, Button, IconButton, Title } from '@/shared/ui/primitives';
+import { Floating } from '@/shared/ui/living';
+import { ScrollHeader, Shrinking, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { useStrings } from '@/shared/i18n';
 import { stickerUri } from '@/shared/files';
 import { MIN_STICKERS, type Pack, usePacks } from '@/features/packs/store';
@@ -20,6 +23,8 @@ export function PacksScreen() {
   const t = useStrings();
   useYearlyOffer();
   const insets = useSafeAreaInsets();
+  const top = useHeaderHeight();
+  const { scroll, onScroll } = useScrollHeader();
   const { width } = useWindowDimensions();
   const packs = usePacks((s) => s.packs);
   /** Paketin altında tek şey yazar: önce eksik, sonra WhatsApp'taki hali. */
@@ -32,14 +37,15 @@ export function PacksScreen() {
   }
   const column = (width - gutter * 2 - 12) / 2;
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <Animated.ScrollView
+      onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
       contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 10, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}>
-      <Title size={32}>{t.myPacks}</Title>
+      contentContainerStyle={{ flexGrow: 1, paddingTop: top, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}>
+      <Shrinking scroll={scroll}><Title size={32}>{t.myPacks}</Title></Shrinking>
       {packs.length === 0 ? (
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-          <Character id="robot" face="saskin" size={170} />
+          <Floating><Character id="koala" face="uykulu" size={230} /></Floating>
           <Title size={24} style={{ textAlign: 'center' }}>{t.emptyPacks}</Title>
           <Body style={{ textAlign: 'center', marginBottom: 12 }}>{t.emptyPacksBody}</Body>
           <Button icon="plus" label={t.makeSticker} onPress={() => router.navigate('/create')} style={{ alignSelf: 'stretch' }} />
@@ -69,7 +75,13 @@ export function PacksScreen() {
           </Touch>
         </View>
       )}
-    </ScrollView>
+    </Animated.ScrollView>
+    <ScrollHeader
+      scroll={scroll} title={t.myPacks}
+      left={<IconButton name="search" label={t.search} onPress={() => router.push('/search')} />}
+      right={<IconButton name="sliders" label={t.settings} onPress={() => router.push('/settings')} />}
+    />
+    </View>
   );
 }
 

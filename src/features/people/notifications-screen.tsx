@@ -13,7 +13,7 @@ import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
 import { IconButton, text, Title } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
-import { ScrollHeader, useScrollHeader } from '@/shared/ui/scroll-header';
+import { ScrollHeader, Shrinking, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { markNotificationsRead, type Notification, useNotifications } from './api';
 import { Avatar } from './avatar';
@@ -29,28 +29,26 @@ export function NotificationsScreen() {
   }, [loaded]);
 
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
+  // Gün başlıkları da satırdır; liste onları üstte tutar.
+  const rows = items.flatMap((item, i) => {
+    const group = dayGroup(item.createdAt);
+    return i === 0 || dayGroup(items[i - 1].createdAt) !== group ? [group, item] : [item];
+  });
   const { scroll } = useScrollHeader();
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <ScrollHeader scroll={scroll} title={t.whatHappened} left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
+      <ScrollHeader inline scroll={scroll} title={t.whatHappened} left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
       <PullRefresh scroll={scroll} onRefresh={() => list.refetch()}>{(pull) => (
       <Animated.FlatList
         {...pull}
-        data={items}
-        keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 40, flexGrow: 1 }}
-        ListHeaderComponent={<Title size={32} style={{ marginVertical: 8 }}>{t.whatHappened}</Title>}
-        renderItem={({ item, index }) => {
-          const group = dayGroup(item.createdAt);
-          const first = index === 0 || dayGroup(items[index - 1].createdAt) !== group;
-          return (
-            <>
-              {first && <Text accessibilityRole="header" style={styles.group}>{t.dayGroups[group]}</Text>}
-              <NotificationRow item={item} />
-            </>
-          );
-        }}
+        data={rows} stickyHeaderIndices={rows.flatMap((row, i) => (typeof row === 'string' ? [i + 1] : []))}
+        keyExtractor={(row) => (typeof row === 'string' ? row : row.id)} showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 40, flexGrow: 1 }}
+        ListHeaderComponent={<Shrinking scroll={scroll}><Title size={32} style={{ paddingHorizontal: gutter, marginVertical: 8 }}>{t.whatHappened}</Title></Shrinking>}
+        renderItem={({ item: row }) => (typeof row === 'string'
+          ? <Text accessibilityRole="header" style={styles.group}>{t.dayGroups[row]}</Text>
+          : <View style={{ paddingHorizontal: gutter }}><NotificationRow item={row} /></View>)}
         onEndReached={() => {
           if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage();
         }}
@@ -91,7 +89,7 @@ function NotificationRow({ item }: { item: Notification }) {
 }
 
 const styles = StyleSheet.create({
-  group: { color: '#C9C9D0', fontSize: 16, fontWeight: '700', paddingVertical: 10 },
+  group: { color: '#C9C9D0', fontSize: 16, fontWeight: '700', paddingVertical: 10, paddingHorizontal: gutter, backgroundColor: colors.background },
   row: { borderRadius: 24, backgroundColor: colors.surface, padding: 11, paddingRight: 14, marginBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 13 },
   icon: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#FF3B5C' },

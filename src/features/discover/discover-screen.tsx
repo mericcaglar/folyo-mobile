@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FeedAd } from '@/features/ads/feed-ad';
@@ -24,6 +24,7 @@ import { Floating } from '@/shared/ui/living';
 import { Logo } from '@/shared/ui/logo';
 import { Button, IconButton, Segments } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
+import { Pinned, ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { type Mood, type PackCard, type SingleSticker, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
 import { LoadState } from './load-state';
@@ -39,6 +40,7 @@ const MOODS = [
   { id: 'cool', value: 'havali', colors: ['#E8B357', '#97691A'], character: 'aslan', face: 'havali' },
 ] as const satisfies readonly { id: string; value: Mood; colors: readonly [string, string]; character: CharacterId; face: FaceId }[];
 
+const TABS_HEIGHT = 66;
 const TABS = ['packs', 'singles', 'following'] as const;
 
 export function DiscoverScreen() {
@@ -47,6 +49,10 @@ export function DiscoverScreen() {
   const { width } = useWindowDimensions();
   const [mood, setMood] = useState<Mood | null>(null);
   const [tabIndex, setTab] = useState(0);
+  const top = useHeaderHeight();
+  const { scroll } = useScrollHeader();
+  const [tabsAt, setTabsAt] = useState<number | null>(null);
+  const logo = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(scroll.get(), [0, 60], [1, 0.8], 'clamp') }] }));
   const tab = TABS[tabIndex];
   const daily = useDailyPack();
   const packs = usePackFeed(mood, tab === 'packs');
@@ -64,13 +70,6 @@ export function DiscoverScreen() {
 
   const header = (
     <View>
-      <View style={styles.top}>
-        <Logo size={30} />
-        <View style={{ flexDirection: 'row', gap: 8 }}>
-          <IconButton name="search" label={t.search} onPress={() => router.push('/search')} />
-          <BellButton />
-        </View>
-      </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.moods} contentContainerStyle={styles.moodsContent}>
         {MOODS.map((item) => {
           const on = mood === item.value;
@@ -91,9 +90,8 @@ export function DiscoverScreen() {
         })}
       </ScrollView>
       {!mood && daily.data?.pack && <DailyPack pack={daily.data.pack} />}
-      <View style={{ marginVertical: 16 }}>
-        <Segments options={[t.packs, t.singles, t.following]} value={tabIndex} onChange={setTab} />
-      </View>
+      {/* Sekmelerin yeri; kendisi üstte sabit durabilsin diye listenin dışında çizilir. */}
+      <View onLayout={(event) => setTabsAt(event.nativeEvent.layout.y + top)} style={{ height: TABS_HEIGHT, marginTop: 8, marginBottom: 8 }} />
     </View>
   );
 
@@ -108,14 +106,24 @@ export function DiscoverScreen() {
   ) : <LoadState error={list.error} retry={() => list.refetch()} />;
 
   return (
-    <PullRefresh top={insets.top} onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed'] })}>{(pull) => (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <PullRefresh
+      top={top} scroll={scroll}
+      pinned={
+        <Pinned scroll={scroll} at={tabsAt}>
+          <View style={{ height: TABS_HEIGHT, paddingHorizontal: gutter, justifyContent: 'center' }}>
+            <Segments options={[t.packs, t.singles, t.following]} value={tabIndex} onChange={setTab} />
+          </View>
+        </Pinned>
+      }
+      onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed'] })}>{(pull) => (
     <Animated.FlatList
       {...pull}
       data={rows}
       keyExtractor={(row) => row.key}
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
+      contentContainerStyle={{ paddingTop: top, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
       ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color={colors.textSecondary} /> : undefined}
@@ -132,6 +140,16 @@ export function DiscoverScreen() {
       )}
     />
     )}</PullRefresh>
+    <ScrollHeader
+      scroll={scroll} title="" left={<Animated.View style={[{ transformOrigin: '0% 50%' }, logo]}><Logo size={30} /></Animated.View>}
+      right={(
+        <>
+          <IconButton name="search" label={t.search} onPress={() => router.push('/search')} />
+          <BellButton />
+        </>
+      )}
+    />
+    </View>
   );
 }
 
@@ -167,7 +185,6 @@ function Single({ sticker, size }: { sticker: SingleSticker; size: number }) {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   moods: { marginHorizontal: -gutter, marginTop: 10, marginBottom: 16, flexGrow: 0 },
   moodsContent: { paddingHorizontal: gutter, gap: 12 },
   mood: { width: 72, alignItems: 'center', gap: 5 },

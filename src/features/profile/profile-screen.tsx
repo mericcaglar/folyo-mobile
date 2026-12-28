@@ -17,13 +17,16 @@ import { colors, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
+import { ScrollHeader, Shrinking, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Body, Button, IconButton, Title } from '@/shared/ui/primitives';
 
 export function ProfileScreen() {
   const t = useStrings();
   useSignInPrompt();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  const top = useHeaderHeight();
+  const { scroll } = useScrollHeader();
   const { data: me } = useMe();
   const packs = usePacks((s) => s.packs);
   const username = me?.username ?? null;
@@ -32,14 +35,13 @@ export function ProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Glow color="#7A5CFF" opacity={0.4} y="16%" />
-      <PullRefresh top={insets.top} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
+      <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
       <Animated.FlatList
         {...pull}
         data={published.data?.pages.flatMap((page) => page.items) ?? []}
         numColumns={2} keyExtractor={(pack) => pack.id} showsVerticalScrollIndicator={false}
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
+        contentContainerStyle={{ paddingTop: top, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
         columnWrapperStyle={{ gap: 12, marginBottom: 16 }}
         renderItem={({ item }) => <PublicPackCard pack={item} width={(width - gutter * 2 - 12) / 2} />}
         onEndReached={() => {
@@ -47,10 +49,8 @@ export function ProfileScreen() {
         }}
         ListHeaderComponent={
           <View style={{ paddingBottom: 22 }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <BellButton />
-              <IconButton name="sliders" label={t.settings} onPress={() => router.push('/settings')} />
-            </View>
+            <View pointerEvents="none" style={{ position: 'absolute', left: -gutter, right: -gutter, top: -top, height }}><Glow color="#7A5CFF" opacity={0.4} y="16%" /></View>
+            <Shrinking scroll={scroll}>
             <View style={{ alignItems: 'center', gap: 5, marginTop: -30 }}>
               {username
                 ? <Avatar url={me!.avatarUrl} name={username} size={124} />
@@ -58,6 +58,7 @@ export function ProfileScreen() {
               <Title size={23} style={{ marginTop: 6 }}>{username ? `@${username}` : t.guest}</Title>
               <Body style={{ textAlign: 'center' }}>{username ? me!.bio ?? t.stickers(stickerCount) : t.guestBody}</Body>
             </View>
+            </Shrinking>
             <Stats items={username
               ? [{ value: me!.takeCount, label: t.statTaken }, { value: me!.followerCount, label: t.statFollowers }, { value: me!.followingCount, label: t.statFollowing }]
               : [{ value: stickerCount, label: t.statStickers }, { value: packs.length, label: t.statPacks }, { value: me?.followingCount ?? 0, label: t.statFollowing }]}
@@ -72,6 +73,11 @@ export function ProfileScreen() {
         }
       />
       )}</PullRefresh>
+      <ScrollHeader
+        scroll={scroll} title={username ? `@${username}` : t.guest} left={<BellButton />}
+        icon={username ? <Avatar url={me!.avatarUrl} name={username} size={34} /> : <Character id="uzayli" face="havali" size={34} />}
+        right={<IconButton name="sliders" label={t.settings} onPress={() => router.push('/settings')} />}
+      />
     </View>
   );
 }

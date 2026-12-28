@@ -5,7 +5,9 @@ import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { api } from '@/shared/api/client';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
+import { Character } from '@/shared/ui/character';
 import { ListScreen } from '@/shared/ui/list-screen';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, text, Title } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 
@@ -31,8 +33,11 @@ export function HelpScreen() {
     }
   }
   return (
-    <ListScreen title="">
-      <Title size={30}>{t.listening}</Title>
+    <ListScreen late title={t.listening}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Title size={30}>{t.listening}</Title>
+        <Floating><Character id="cay" face="havali" size={96} /></Floating>
+      </View>
       {Object.values(t.questions).map(([question, answer]) => (
         <View key={question} style={[styles.card, continuous]}>
           <Text style={text.strong}>{question}</Text>
