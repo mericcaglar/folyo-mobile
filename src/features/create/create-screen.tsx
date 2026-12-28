@@ -1,0 +1,108 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Character } from '@/shared/ui/character';
+import { Icon } from '@/shared/ui/icon';
+import { toast } from '@/shared/ui/toast';
+import { Touch } from '@/shared/ui/touch';
+import { text, Title } from '@/shared/ui/primitives';
+import { characterColor, CHARACTERS, type CharacterId } from '@/shared/characters';
+import { useStrings } from '@/shared/i18n';
+import { pickPhoto } from './pick-photo';
+import { startDraft } from '@/features/draft/store';
+import { colors, continuous, fonts, gutter } from '@/shared/theme';
+
+export function CreateScreen() {
+  const t = useStrings();
+  const insets = useSafeAreaInsets();
+  const [busy, setBusy] = useState(false);
+  const soon = () => toast(t.soon);
+
+  const fromPhoto = async () => {
+    setBusy(true);
+    try {
+      const photo = await pickPhoto();
+      if (photo) {
+        startDraft({ photo });
+        router.push('/cut');
+      }
+    } catch {
+      toast(t.photoFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const fromCharacter = (character: CharacterId) => {
+    startDraft({ character, color: characterColor(character) });
+    router.push('/editor');
+  };
+
+  return (
+    <ScrollView
+      style={{ backgroundColor: colors.background }}
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90, gap: 12 }}>
+      <Title size={32} style={{ marginBottom: 8 }}>{t.createTitle}</Title>
+      <Touch disabled={busy} onPress={fromPhoto} style={[styles.card, continuous, { height: 172, backgroundColor: colors.text }]}>
+        <Text style={[styles.cardTitle, { color: colors.background }]}>{t.photoCard}</Text>
+        <View style={styles.pill}>
+          <Icon name="photo" size={18} />
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t.gallery}</Text>
+        </View>
+        <Image source={require('@/assets/foto/kedi.webp')} contentFit="contain" style={styles.photoArt} />
+      </Touch>
+      <Touch onPress={soon}>
+        <LinearGradient colors={['#5B3FD9', '#A08BFF']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.card, continuous, { height: 136 }]}>
+          <Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 23 }]}>{t.videoCard}</Text>
+          <Text style={styles.cardBody}>{t.videoCardBody}</Text>
+          <Image source={require('@/assets/foto/kopek.webp')} contentFit="contain" style={styles.videoArt} />
+        </LinearGradient>
+      </Touch>
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        <Touch onPress={soon} style={[styles.small, continuous]}>
+          <Text style={styles.smallTitle}>{t.aiCard}</Text>
+          <Text style={text.small}>{t.aiCardBody}</Text>
+          <Character id="beyin" face="gulen" size={64} style={styles.smallArt} />
+        </Touch>
+        <Touch onPress={soon} style={[styles.small, continuous]}>
+          <Text style={styles.smallTitle}>{t.ai3d}</Text>
+          <Text style={text.small}>{t.ai3dBody}</Text>
+          <Character id="uzayli" face="havali" size={64} style={styles.smallArt} />
+        </Touch>
+      </View>
+      <Text style={[text.strong, { marginTop: 8 }]}>{t.characters}</Text>
+      <FlatList
+        horizontal
+        data={CHARACTERS}
+        keyExtractor={(c) => c.id}
+        initialNumToRender={6}
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -gutter }}
+        contentContainerStyle={{ paddingHorizontal: gutter, gap: 10 }}
+        renderItem={({ item }) => (
+          <Touch hop accessibilityLabel={item.name} onPress={() => fromCharacter(item.id)} style={[styles.character, continuous]}>
+            <Character id={item.id} face="gulen" size={74} />
+          </Touch>
+        )}
+      />
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { borderRadius: 32, overflow: 'hidden', padding: 20, justifyContent: 'space-between' },
+  cardTitle: { fontFamily: fonts.heading, color: '#FFFFFF', fontSize: 23, lineHeight: 28, letterSpacing: -1 },
+  cardBody: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, width: '58%' },
+  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.background, borderRadius: 20, paddingHorizontal: 15, height: 40 },
+  photoArt: { position: 'absolute', right: -14, bottom: -12, width: 156, height: 156 },
+  videoArt: { position: 'absolute', right: -10, bottom: -14, width: 138, height: 138 },
+  small: { flex: 1, height: 108, borderRadius: 26, backgroundColor: colors.surface2, padding: 14, overflow: 'hidden' },
+  smallTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  smallArt: { position: 'absolute', right: 0, bottom: -4 },
+  character: { width: 88, height: 88, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+});

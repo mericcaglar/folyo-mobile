@@ -1,0 +1,70 @@
+import * as Notifications from 'expo-notifications';
+import { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInUp } from 'react-native-reanimated';
+
+import { Character } from '@/shared/ui/character';
+import { Screen } from '@/shared/ui/screen';
+import { Body, Button, Title } from '@/shared/ui/primitives';
+import type { CharacterId, FaceId } from '@/shared/characters';
+import { useStrings } from '@/shared/i18n';
+import { useSession } from '@/features/session/store';
+import { colors, continuous } from '@/shared/theme';
+
+function Sample({ character, face, color, name, time, body }: {
+  character: CharacterId; face: FaceId; color: string; name: string; time: string; body: string;
+}) {
+  return (
+    <View style={[styles.sample, continuous]}>
+      <View style={[styles.avatar, continuous, { backgroundColor: color }]}><Character id={character} face={face} size={42} /></View>
+      <View style={{ flex: 1 }}>
+        <View style={styles.row}>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.time}>{time}</Text>
+        </View>
+        <Text style={styles.sampleBody}>{body}</Text>
+      </View>
+    </View>
+  );
+}
+
+export function NotificationsScreen() {
+  const t = useStrings();
+  const finish = useSession((s) => s.finishOnboarding);
+  const [asking, setAsking] = useState(false);
+  const allow = async () => {
+    setAsking(true);
+    // Reddetse de, sistem hata verse de karşılama biter.
+    await Notifications.requestPermissionsAsync().catch(() => null);
+    finish();
+  };
+  return (
+    <Screen style={{ overflow: 'hidden' }}>
+      <Animated.View entering={FadeInUp.delay(150).springify()}>
+        <Sample character="terlik" face="kizgin" color="#295CB7" name={t.sampleMom} time={t.now} body={t.sampleMomBody} />
+      </Animated.View>
+      <Animated.View entering={FadeInUp.delay(320).springify()} style={{ marginHorizontal: 12, marginTop: 9 }}>
+        <Sample character="kalp" face="asik" color="#C31D36" name="@ornek.uzay" time={t.twoMinutes} body={t.sampleUserBody} />
+      </Animated.View>
+      <View style={styles.stage}>
+        <View style={styles.ring} />
+        <Character id="tavsan" face="saskin" size={190} style={{ transform: [{ rotate: '-7deg' }] }} />
+      </View>
+      <Title size={34}>{t.notifyTitle}</Title>
+      <Body style={{ marginTop: 10, marginBottom: 22 }}>{t.notifyBody}</Body>
+      <Button icon="bell" label={t.notifyOn} disabled={asking} onPress={allow} />
+      <Button tone="plain" label={t.notNow} disabled={asking} onPress={finish} />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  sample: { borderRadius: 24, backgroundColor: colors.surface3, padding: 11, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 11 },
+  avatar: { width: 46, height: 46, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
+  name: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  time: { color: colors.textSecondary, fontSize: 13 },
+  sampleBody: { color: '#DADAE0', fontSize: 14, lineHeight: 19 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', width: 250, height: 250, borderRadius: 125, borderWidth: 3, borderColor: '#FFC02E', opacity: 0.25 },
+});

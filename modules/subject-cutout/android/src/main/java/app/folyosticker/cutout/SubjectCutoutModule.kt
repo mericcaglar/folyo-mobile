@@ -1,0 +1,83 @@
+package app.folyosticker.cutout
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import com.google.mlkit.common.MlKitException
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
+import expo.modules.kotlin.Promise
+import expo.modules.kotlin.exception.Exceptions
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.File
+import java.io.FileOutputStream
+import java.nio.FloatBuffer
+import java.util.UUID
+import java.util.concurrent.Executors
+
+class SubjectCutoutModule : Module() {
+  private val context: Context
+    get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
+
+  private val worker = Executors.newSingleThreadExecutor()
+
+  private val segmenter by lazy {
+    SubjectSegmentation.getClient(
+      SubjectSegmenterOptions.Builder().enableForegroundConfidenceMask().build()
+    )
+  }
+
+  override fun definition() = ModuleDefinition {
+    Name("SubjectCutout")
+
+    // ML Kit tek ön plan maskesi verir; x ve y yalnız iOS'ta nesne seçmek için kullanılır.
+    AsyncFunction("createMaskAsync") { uri: String, _: Double, _: Double, promise: Promise ->
+      val image = InputImage.fromFilePath(context, Uri.parse(uri))
+      segmenter.process(image)
+        .addOnSuccessListener(worker) { result ->
+          try {
+            val mask = result.foregroundConfidenceMask
+            val bitmap = mask?.let { toAlphaBitmap(it, image.width, image.height) }
+            if (bitmap == null) {
+              promise.reject("ERR_NO_SUBJECT", "No subject found", null)
+            } else {
+              val file = File(context.cacheDir, "mask-${UUID.randomUUID()}.png")
+              FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+              bitmap.recycle()
+              promise.resolve(
+                mapOf(
+                  "uri" to Uri.fromFile(file).toString(),
+                  "width" to image.width,
+                  "height" to image.height
+                )
+              )
+            }
+          } catch (error: Exception) {
+            promise.reject("ERR_CUTOUT_FAILED", error.message, error)
+          }
+        }
+        .addOnFailureListener { error ->
+          val unavailable = (error as? MlKitException)?.errorCode == MlKitException.UNAVAILABLE
+          val code = if (unavailable) "ERR_CUTOUT_UNAVAILABLE" else "ERR_CUTOUT_FAILED"
+          promise.reject(code, error.message, error)
+        }
+    }
+
+    OnDestroy { worker.shutdown() }
+  }
+
+  /** Nesne yoksa null döner. */
+  private fun toAlphaBitmap(mask: FloatBuffer, width: Int, height: Int): Bitmap? {
+    mask.rewind()
+    var covered = 0
+    val pixels = IntArray(width * height) {
+      val confidence = mask.get()
+      if (confidence > 0.5f) covered++
+      ((confidence * 255).toInt().coerceIn(0, 255) shl 24) or 0xFFFFFF
+    }
+    if (covered < pixels.size / 500) return null
+    return Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+  }
+}
