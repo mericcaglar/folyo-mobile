@@ -7,6 +7,8 @@ export type Mood = 'iyiyim' | 'koptum' | 'sinirliyim' | 'asik' | 'uykum_var' | '
 export type Owner = { id: string; username: string | null; avatarUrl: string | null };
 export type PackCard = {
   id: string; title: string; color: string | null; aiGenerated: boolean; hasAudio: boolean;
+  /** Paketsiz paylaşılan tek sticker. */
+  single: boolean;
   stickerCount: number; takeCount: number; likeCount: number; owner: Owner;
   covers: { id: string; url: string; animated: boolean }[];
 };
@@ -21,8 +23,6 @@ export type SingleSticker = RemoteSticker & {
   /** Paketsiz paylaşılmış; `pack` yalnız taşıyıcısıdır. */
   single: boolean; owner: { id: string; username: string | null };
 };
-/** Yayındaki paket en az 3 sticker ister; 1 taneyse paketsiz paylaşılmıştır. */
-export const isSingle = (pack: PackCard) => pack.stickerCount === 1;
 export type Person = { id: string; username: string; avatarUrl: string | null; takeCount: number };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 type Target = 'whatsapp' | 'telegram' | 'imessage' | 'other';

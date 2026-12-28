@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { isSingle, knownSticker, recordStickerTake, usePublicPack } from '@/features/discover/api';
+import { knownSticker, recordStickerTake, usePublicPack } from '@/features/discover/api';
 import { LoadState } from '@/features/discover/load-state';
 import { takeSticker } from '@/features/discover/take-pack';
 import { setResult, startDraft } from '@/features/draft/store';
@@ -43,7 +43,7 @@ export function StickerSheet() {
   const local = pack?.stickers.find((s) => s.id === stickerId);
   const far = shared?.stickers.find((s) => s.id === stickerId) ?? known;
   const owner = shared?.owner ?? known?.owner;
-  const inPack = shared ? !isSingle(shared) : known && !known.single;
+  const inPack = shared ? !shared.single : known && !known.single;
   const uri = local ? stickerUri(local.file) : far?.url;
   const sound = local?.sound ? stickerUri(local.sound) : (far?.audioUrl ?? null);
   const player = useAudioPlayer(sound);
@@ -128,7 +128,6 @@ export function StickerSheet() {
     // Hareketli sticker durağan pakete giremez; o "Tekliler"e konur.
     ...(far && !animated ? [{ icon: 'plus' as const, label: t.toMyPack, press: keep }] : []),
     ...(animated ? [] : [{ icon: 'download' as const, label: t.savePhoto, press: save }]),
-    ...(far && owner && owner.id !== me?.id ? [{ icon: 'flag' as const, label: t.reportShort, press: () => router.replace({ pathname: '/report', params: { type: 'pack', id: remote!, ownerId: owner!.id, username: owner!.username ?? '' } }) }] : []),
     ...(local && pack && canEdit(pack) && !local.origin ? [{
       icon: 'globe' as const, label: local.published ? t.discoverStatus : t.shareSingle,
       press: () => router.replace({ pathname: '/publish/[id]', params: { id: pack.id, sticker: local.id } }),
@@ -162,16 +161,24 @@ export function StickerSheet() {
               <Icon name="next" size={14} />
             </Touch>
           )}
+          {owner.id !== me?.id && (
+            <Touch
+              onPress={() => router.replace({ pathname: '/report', params: { type: 'pack', id: remote!, ownerId: owner.id, username: owner.username ?? '' } })}
+              style={[styles.link, { marginLeft: 'auto' }]}>
+              <Icon name="flag" size={16} color={colors.textSecondary} />
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.linkText, { color: colors.textSecondary }]}>{t.reportShort}</Text>
+            </Touch>
+          )}
         </View>
       )}
-      <View style={{ flexDirection: 'row', gap: 8 }}>
+      {tiles.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>
         {tiles.map(({ icon, label: title, press }) => (
           <Touch key={title} disabled={busy} onPress={press} style={[styles.tile, continuous]}>
             <Icon name={icon} size={22} />
             <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.tileText}>{title}</Text>
           </Touch>
         ))}
-      </View>
+      </View>}
       {local && pack && <Button tone="secondary" icon="play" label={t.shareAsVideo} disabled={busy} onPress={() => router.replace({ pathname: '/clip', params: { packId: pack.id, sticker: local.id } })} style={{ marginTop: 8 }} />}
       {far && <Button icon="chat" label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={take} style={{ marginTop: 8 }} />}
       {!animated && <Button tone={far ? 'secondary' : 'primary'} label={t.sendOne} disabled={busy} onPress={send} />}
@@ -183,7 +190,7 @@ const styles = StyleSheet.create({
   stage: { height: 280, justifyContent: 'center' },
   sound: { position: 'absolute', right: 0, top: 0, minHeight: 44, borderRadius: 22, paddingHorizontal: 15, backgroundColor: colors.surface3, flexDirection: 'row', alignItems: 'center', gap: 6 },
   soundText: { color: colors.text, fontSize: 13, fontWeight: '700' },
-  owner: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  owner: { flexDirection: 'row', gap: 16 },
   link: { minHeight: 44, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
   linkText: { color: colors.textSoft, fontSize: 15, fontWeight: '600' },
   tile: { flex: 1, minHeight: 72, borderRadius: 22, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },

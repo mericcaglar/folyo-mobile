@@ -20,7 +20,7 @@ import { ScrollHeader, Shrinking, useHeaderHeight, useScrollHeader } from '@/sha
 import { Icon } from '@/shared/ui/icon';
 import { Touch } from '@/shared/ui/touch';
 import { toast } from '@/shared/ui/toast';
-import { isSingle, likePack, usePublicPack } from './api';
+import { likePack, usePublicPack } from './api';
 import { LoadState } from './load-state';
 import { FALLBACK_COLOR, PublicPackCard } from './pack-card';
 import { takePack } from './take-pack';
@@ -56,7 +56,7 @@ export function PublicPackScreen() {
   }
 
   // Paylaşılan bağlantı ya da bildirim paketsiz bir sticker'a götürebilir.
-  if (pack && isSingle(pack)) return <Redirect href={{ pathname: '/sticker', params: { sticker: pack.stickers[0].id, remote: id, alone: '1' } }} />;
+  if (pack?.single) return <Redirect href={{ pathname: '/sticker', params: { sticker: pack.stickers[0].id, remote: id, alone: '1' } }} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
