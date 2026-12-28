@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
@@ -14,6 +14,8 @@ import { Empty } from '@/shared/ui/empty';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
+import { Icon } from '@/shared/ui/icon';
+import { Touch } from '@/shared/ui/touch';
 import { toast } from '@/shared/ui/toast';
 import { likePack, usePublicPack } from './api';
 import { LoadState } from './load-state';
@@ -60,7 +62,7 @@ export function PublicPackScreen() {
                 name="heart" label={pack.liked ? t.unlike : t.like} color={pack.liked ? '#FF3B5C' : colors.text} filled={pack.liked}
                 onPress={() => likePack(id, !pack.liked).catch(() => toast(t.actionFailed))}
               />
-              <IconButton name="share" label={t.share} onPress={() => Share.share({ message: pack.shareUrl }).catch(() => {})} />
+              <IconButton name="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id, remote: id } })} />
               <IconButton name="flag" label={t.reportLabel} onPress={() => router.push({ pathname: '/report', params: { type: 'pack', id, ownerId: pack.owner.id, username: pack.owner.username ?? '' } })} />
             </>
           )}
@@ -97,10 +99,13 @@ export function PublicPackScreen() {
             </View>
             <View style={styles.grid}>
               {pack.stickers.map((s) => (
-                <View key={s.id} accessible accessibilityRole="image" accessibilityLabel={s.label ?? s.emojis.join(' ')} style={[styles.cell, continuous, { width: cell, minHeight: cell }]}>
+                <Touch
+                  key={s.id} accessibilityLabel={s.label ?? s.emojis.join(' ')} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, remote: id } })}
+                  style={[styles.cell, continuous, { width: cell, minHeight: cell }]}>
                   <Image source={{ uri: s.url }} contentFit="contain" transition={120} style={{ width: cell * 0.84, height: cell * 0.84 }} />
                   {s.label && <Text numberOfLines={1} style={styles.label}>{s.label}</Text>}
-                </View>
+                  {s.audioUrl && <View style={styles.sound}><Icon name="sound" size={14} /></View>}
+                </Touch>
               ))}
             </View>
             {pack.similar.length > 0 && (
@@ -127,6 +132,7 @@ const styles = StyleSheet.create({
   meta: { color: colors.textSoft, fontSize: 14, lineHeight: 19 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 22 },
   cell: { borderRadius: 26, backgroundColor: 'rgba(38,38,42,0.86)', alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
+  sound: { position: 'absolute', right: 8, top: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(15,15,17,0.72)', alignItems: 'center', justifyContent: 'center' },
   label: { color: colors.text, fontSize: 13, fontWeight: '700', paddingHorizontal: 8 },
   heading: { color: colors.text, fontSize: 20, fontWeight: '800', marginTop: 28, marginBottom: 12 },
 });

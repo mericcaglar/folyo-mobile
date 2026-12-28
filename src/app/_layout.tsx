@@ -79,6 +79,11 @@ export default function RootLayout() {
           <Stack.Screen name="pack/emoji" options={sheet} />
           <Stack.Screen name="pack/limit" options={sheet} />
           <Stack.Screen name="pack/delete" options={sheet} />
+          <Stack.Screen name="pack/menu" options={sheet} />
+          <Stack.Screen name="sticker" options={sheet} />
+          <Stack.Screen name="share" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="invite" />
+          <Stack.Screen name="rate" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="pack/ready" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="pack/[id]" />
           <Stack.Screen name="characters/index" />

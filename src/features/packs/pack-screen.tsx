@@ -57,7 +57,7 @@ export function PackScreen() {
     <View style={{ flex: 1, backgroundColor: colors.background, paddingBottom: Math.max(insets.bottom, 16) + 4 }}>
       <ScrollHeader
         always scroll={header.scroll} title={own ? t.edit : pack.name} left={back}
-        right={<IconButton name="trash" label={t.deletePack} onPress={() => router.push({ pathname: '/pack/delete', params: { id } })} />}
+        right={<IconButton name="more" label={t.packMenu} onPress={() => router.push({ pathname: '/pack/menu', params: { id } })} />}
       />
       <Animated.ScrollView
         onScroll={header.onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled"
@@ -78,7 +78,9 @@ export function PackScreen() {
         <View style={styles.grid}>
           {pack.stickers.map((s) => (
             <Animated.View key={s.id} layout={reflow} exiting={FadeOut.duration(140)} style={[styles.cell, continuous, { width: cell, height: cell }]}>
-              <Image source={{ uri: stickerUri(s.file) }} accessibilityLabel={s.emojis.join(' ')} contentFit="contain" style={{ flex: 1 }} />
+              <Touch accessibilityLabel={s.emojis.join(' ')} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, packId: id } })} style={{ flex: 1 }}>
+                <Image source={{ uri: stickerUri(s.file) }} contentFit="contain" style={{ flex: 1 }} />
+              </Touch>
               {own && (
                 <Touch accessibilityLabel={`${t.remove} ${s.emojis.join(' ')}`} onPress={() => removeSticker(id, s.id)} style={styles.remove}>
                   <View style={styles.removeDot}><Icon name="close" size={13} weight={3} /></View>

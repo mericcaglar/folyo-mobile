@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { chatShare } from '@/modules/chat-share';
+import { askForReview } from '@/features/growth/review-prompt';
 import { type Pack, usePacks } from '@/features/packs/store';
 import { stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
@@ -39,6 +40,7 @@ export function useSend(target: ChatApp, pack: Pack | undefined) {
     if (target === 'whatsapp' && pack) markInWhatsApp(pack.id);
     haptic.success();
     setStep('done');
+    askForReview();
   }
 
   async function open() {

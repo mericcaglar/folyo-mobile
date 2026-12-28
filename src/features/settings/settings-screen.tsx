@@ -1,13 +1,13 @@
 import * as Application from 'expo-application';
 import { router } from 'expo-router';
-import { Linking, Share, Text } from 'react-native';
+import { Linking, Text } from 'react-native';
 
 import { CAN_SIGN_IN } from '@/features/account/availability';
 import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
 import { updateMe, useMe } from '@/features/people/api';
 import { useSession } from '@/features/session/store';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { inviteUrl, legalUrl } from '@/shared/links';
+import { inviteUrl, legalUrl, rateUrl } from '@/shared/links';
 import { updateSettings, useSettings } from '@/shared/settings';
 import { ListScreen } from '@/shared/ui/list-screen';
 import { Segments, text } from '@/shared/ui/primitives';
@@ -39,7 +39,8 @@ export function SettingsScreen() {
         <Row icon="bell" title={t.notifications} detail={t.notificationsBody} onPress={() => Linking.openSettings()} />
       </Rows>
       <Rows title={t.loveFolyo}>
-        {inviteUrl ? <Row icon="share" title={t.inviteFriends} onPress={() => Share.share({ message: inviteUrl }).catch(() => {})} /> : null}
+        {inviteUrl ? <Row icon="share" title={t.inviteFriends} onPress={() => router.push('/invite')} /> : null}
+        {rateUrl ? <Row icon="star" title={t.rateUs} onPress={() => router.push('/rate')} /> : null}
         <Row icon="mail" title={t.writeToUs} detail={t.writeToUsBody} onPress={() => router.push('/settings/help')} />
       </Rows>
       <Rows title={t.account}>

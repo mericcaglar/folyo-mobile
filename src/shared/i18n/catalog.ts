@@ -9,6 +9,7 @@ const PARAMS = {
   interestsSome: ['n'], stickers: ['n'], missing: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
   deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
   liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
+  rateStar: ['n'],
   aiPacksLeft: ['n'], aiStickersFree: ['n'], selfieFaces: ['n'], selfieMake: ['n'], aiDrawingName: ['name'], aiKeep: ['n'], aiUsedAll: ['n'], aiRenews: ['date', 'n'],
 } as const;
 

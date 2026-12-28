@@ -45,8 +45,8 @@ export const useFollowingFeed = (enabled: boolean) => usePages<PackCard>(['feed'
 export const useDailyPack = () =>
   useQuery({ queryKey: ['feed', 'daily'], queryFn: ({ signal }) => api<{ pack: PackCard | null }>('/feed/daily', { signal }) });
 
-export const usePublicPack = (id: string) =>
-  useQuery({ queryKey: ['pack', id], queryFn: ({ signal }) => api<PackDetail>(`/packs/${id}`, { signal }) });
+export const usePublicPack = (id: string, enabled = true) =>
+  useQuery({ enabled, queryKey: ['pack', id], queryFn: ({ signal }) => api<PackDetail>(`/packs/${id}`, { signal }) });
 
 export const useSearch = (q: string) =>
   useQuery({
