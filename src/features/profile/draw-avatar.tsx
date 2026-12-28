@@ -5,7 +5,8 @@ import { characterColor, type CharacterId } from '@/shared/characters';
 import { deleteStickerFile, stickerFile, writeTemporary } from '@/shared/files';
 
 const SIDE = 512;
-const INSET = 40;
+/** Dışa aktarılan karakterin çevresinde boşluk var; eksi değer onu seçim ekranındaki boya getirir. */
+const INSET = -20;
 
 /** Seçilen karakteri kendi renginin üstüne çizer; sunucuya fotoğraf gibi gider. */
 export async function drawAvatar(id: CharacterId) {
