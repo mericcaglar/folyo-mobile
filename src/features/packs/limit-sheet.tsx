@@ -1,18 +1,32 @@
 import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
 import { CAN_BUY } from '@/features/plus/store';
+import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
+import { FoilBag } from '@/shared/ui/foil-bag';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
+import { isOwn, usePacks } from './store';
 
 export function LimitSheet() {
   const t = useStrings();
+  const packs = usePacks((s) => s.packs).filter(isOwn).slice(0, 3);
   return (
     <SheetBody>
-      <Title size={26}>{t.limitTitle}</Title>
-      <Body style={{ marginBottom: 10 }}>{t.limitBody}</Body>
-      {CAN_BUY && <Button label={t.unlimitedPlus} onPress={() => router.replace('/plus')} />}
-      <Button tone={CAN_BUY ? 'plain' : 'primary'} label={t.limitExisting} onPress={() => router.back()} />
+      <View style={styles.bags} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {packs.map((pack, i) => (
+          <View key={pack.id} style={{ marginHorizontal: -7, zIndex: i === 1 ? 1 : 0, transform: [{ rotate: `${(i - 1) * 8}deg` }, { translateY: i === 1 ? -8 : 0 }] }}>
+            <FoilBag width={92} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
+          </View>
+        ))}
+      </View>
+      <Title size={26} style={{ textAlign: 'center' }}>{t.limitTitle}</Title>
+      <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.limitBody}</Body>
+      {CAN_BUY && <Button tone="foil" label={t.unlimitedPlus} onPress={() => router.replace('/plus')} />}
+      <Button tone={CAN_BUY ? 'secondary' : 'primary'} label={t.limitExisting} onPress={() => router.back()} />
     </SheetBody>
   );
 }
+
+const styles = StyleSheet.create({ bags: { flexDirection: 'row', justifyContent: 'center', paddingVertical: 14 } });

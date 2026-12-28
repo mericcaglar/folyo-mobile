@@ -8,12 +8,13 @@ import { useDraft } from '@/features/draft/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
-import { Icon } from '@/shared/ui/icon';
+import { Character } from '@/shared/ui/character';
+import { FoilBag } from '@/shared/ui/foil-bag';
 import { Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
 import { nextPack } from './next-pack';
-import { packRow, PackRow } from './pack-row';
+import { CheckMark, packRow, PackRow } from './pack-row';
 import { FREE_PACKS, isOwn, MAX_STICKERS, usePacks } from './store';
 
 const NEW = 'new';
@@ -49,12 +50,12 @@ export function ChoosePackScreen() {
             feedback="select" onPress={() => setChoice(NEW)}
             accessibilityRole="radio" accessibilityState={{ checked: choice === NEW }}
             style={[packRow.row, continuous, choice === NEW && packRow.selected]}>
-            <View style={[packRow.thumb, continuous, { backgroundColor: colors.surface3 }]}><Icon name="plus" /></View>
+            <FoilBag width={48} color="#5AA9FF" title=""><Character id="bulut" face="gulen" size={35} /></FoilBag>
             <View style={{ flex: 1 }}>
               <Text style={text.strong}>{t.newPack}</Text>
               <Text style={text.small}>{t.newPackHint}</Text>
             </View>
-            {choice === NEW && <Icon name="check" weight={3.2} />}
+            <CheckMark on={choice === NEW} />
           </Touch>
           {choice === NEW && !limited && (
             <TextInput
@@ -70,6 +71,6 @@ export function ChoosePackScreen() {
 }
 
 const styles = StyleSheet.create({
-  preview: { width: 190, height: 190, alignSelf: 'center', marginBottom: 8 },
+  preview: { width: 214, height: 214, transform: [{ rotate: '-3deg' }], alignSelf: 'center', marginBottom: 8 },
   input: { minHeight: 54, borderRadius: 18, backgroundColor: colors.surface2, color: colors.text, fontSize: 17, paddingHorizontal: 18 },
 });

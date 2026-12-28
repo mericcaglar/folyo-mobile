@@ -31,7 +31,7 @@ export function LockedSheet() {
       <Title size={28} style={{ textAlign: 'center' }}>{t.characterNames[id]}</Title>
       <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.lockedBody}</Body>
       <Button icon="play" label={t.unlockDay} disabled={busy} onPress={unlock} />
-      {CAN_BUY && <Button tone="secondary" label={t.allWithPlus} disabled={busy} onPress={() => router.replace('/plus')} />}
+      {CAN_BUY && <Button tone="foil" label={t.allWithPlus} disabled={busy} onPress={() => router.replace('/plus')} />}
       <Button tone="plain" label={t.notNow} onPress={() => router.back()} />
     </SheetBody>
   );

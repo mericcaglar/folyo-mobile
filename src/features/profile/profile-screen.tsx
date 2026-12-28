@@ -4,13 +4,15 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
-import { useMe, useProfilePacks, useUnreadCount } from '@/features/people/api';
+import { useMe, useProfilePacks } from '@/features/people/api';
 import { Avatar } from '@/features/people/avatar';
+import { BellButton } from '@/features/people/bell-button';
 import { Stats } from '@/features/people/stats';
 import { PublicPackCard } from '@/features/discover/pack-card';
 import { usePacks } from '@/features/packs/store';
 import { queryClient } from '@/shared/api/query';
 import { useStrings } from '@/shared/i18n';
+import { inviteUrl } from '@/shared/links';
 import { colors, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
@@ -23,7 +25,6 @@ export function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { data: me } = useMe();
-  const unread = useUnreadCount().data?.count ?? 0;
   const packs = usePacks((s) => s.packs);
   const username = me?.username ?? null;
   const published = useProfilePacks(username ?? '', username !== null);
@@ -31,7 +32,7 @@ export function ProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Glow color="#3A6B2A" opacity={0.5} y="14%" />
+      <Glow color="#7A5CFF" opacity={0.4} y="16%" />
       <PullRefresh top={insets.top} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
       <Animated.FlatList
         {...pull}
@@ -47,26 +48,26 @@ export function ProfileScreen() {
         ListHeaderComponent={
           <View style={{ paddingBottom: 22 }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <View>
-                <IconButton name="bell" label={unread ? t.unreadNotifications(unread) : t.notifications} onPress={() => router.push('/notifications')} />
-                {unread > 0 && <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: '#FF3B5C', borderWidth: 2, borderColor: colors.background }} />}
-              </View>
-              <IconButton name="gear" label={t.settings} onPress={() => router.push('/settings')} />
+              <BellButton />
+              <IconButton name="sliders" label={t.settings} onPress={() => router.push('/settings')} />
             </View>
-            <View style={{ alignItems: 'center', gap: 6 }}>
+            <View style={{ alignItems: 'center', gap: 5, marginTop: -30 }}>
               {username
                 ? <Avatar url={me!.avatarUrl} name={username} size={124} />
-                : <View style={{ width: 124, height: 124, borderRadius: 62, backgroundColor: '#3A6B2A', alignItems: 'center', justifyContent: 'center' }}><Character id="uzayli" face="havali" size={104} /></View>}
-              <Title size={26} style={{ marginTop: 8 }}>{username ? `@${username}` : t.guest}</Title>
+                : <View style={{ width: 124, height: 124, borderRadius: 62, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' }}><Character id="uzayli" face="havali" size={132} /></View>}
+              <Title size={23} style={{ marginTop: 6 }}>{username ? `@${username}` : t.guest}</Title>
               <Body style={{ textAlign: 'center' }}>{username ? me!.bio ?? t.stickers(stickerCount) : t.guestBody}</Body>
             </View>
             <Stats items={username
               ? [{ value: me!.takeCount, label: t.statTaken }, { value: me!.followerCount, label: t.statFollowers }, { value: me!.followingCount, label: t.statFollowing }]
               : [{ value: stickerCount, label: t.statStickers }, { value: packs.length, label: t.statPacks }, { value: me?.followingCount ?? 0, label: t.statFollowing }]}
             />
-            {username
-              ? <Button tone="secondary" label={t.editProfile} onPress={() => router.push('/settings/profile')} />
-              : <Button tone="secondary" icon="user" label={t.pickName} onPress={() => router.push('/account')} />}
+            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 8 }}>
+              {username
+                ? <Button label={t.editProfile} onPress={() => router.push('/settings/profile')} style={styles.pill} />
+                : <Button label={t.pickName} onPress={() => router.push('/account')} style={styles.pill} />}
+              {inviteUrl ? <Button tone="secondary" background={colors.surface3} label={t.inviteFriends} onPress={() => router.push('/invite')} style={styles.pill} /> : null}
+            </View>
           </View>
         }
       />
@@ -74,3 +75,5 @@ export function ProfileScreen() {
     </View>
   );
 }
+
+const styles = { pill: { minHeight: 46, paddingHorizontal: 20 } } as const;

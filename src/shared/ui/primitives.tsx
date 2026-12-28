@@ -3,8 +3,9 @@ import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle,
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { MOVE } from '@/shared/motion';
-import { colors, continuous, fonts } from '@/shared/theme';
+import { colors, continuous, fonts, hologram } from '@/shared/theme';
 import { Icon, type IconName } from './icon';
+import { FoilFill } from './living';
 import { Touch } from './touch';
 
 export function Title({ size = 30, style, ...rest }: TextProps & { size?: number }) {
@@ -25,9 +26,11 @@ export function Body({ style, ...rest }: TextProps) {
   return <Text maxFontSizeMultiplier={1.4} {...rest} style={[styles.body, style]} />;
 }
 
-type ButtonTone = 'primary' | 'secondary' | 'danger' | 'plain';
+type ButtonTone = 'primary' | 'foil' | 'secondary' | 'danger' | 'plain';
 const TONES: Record<ButtonTone, { background: string; text: string }> = {
   primary: { background: colors.text, text: colors.background },
+  /** Yalnız folyo+'ya giden düğme. */
+  foil: { background: hologram[0], text: colors.background },
   secondary: { background: colors.surface2, text: colors.text },
   danger: { background: colors.dangerSurface, text: colors.dangerText },
   plain: { background: 'transparent', text: colors.text },
@@ -48,8 +51,10 @@ export function Button({
       style={[
         styles.button, continuous,
         { backgroundColor: background, minHeight: tone === 'plain' ? 44 : 56, opacity: disabled ? 0.4 : 1 },
+        tone === 'foil' && { overflow: 'hidden' },
         style,
       ]}>
+      {tone === 'foil' && <FoilFill duration={6000} />}
       {icon && <Icon name={icon} size={21} color={text} />}
       <Text maxFontSizeMultiplier={1.3} style={[styles.buttonText, { color: text }]}>{label}</Text>
     </Touch>

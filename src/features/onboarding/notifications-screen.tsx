@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { Character } from '@/shared/ui/character';
+import { Ripple, Swinging } from '@/shared/ui/living';
 import { Screen } from '@/shared/ui/screen';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import type { CharacterId, FaceId } from '@/shared/characters';
@@ -57,8 +58,9 @@ export function NotificationsScreen() {
         <Sample character="kalp" face="asik" color="#C31D36" name="@ornek.uzay" time={t.twoMinutes} body={t.sampleUserBody} />
       </Animated.View>
       <View style={styles.stage}>
-        <View style={styles.ring} />
-        <Character id="tavsan" face="saskin" size={190} style={{ transform: [{ rotate: '-7deg' }] }} />
+        <Ripple size={250} color="#FFC02E" />
+        <Ripple size={250} color="#FFC02E" delay={900} />
+        <Swinging angle={7}><Character id="tavsan" face="saskin" size={190} /></Swinging>
       </View>
       <Title size={34}>{t.notifyTitle}</Title>
       <Body style={{ marginTop: 10, marginBottom: 22 }}>{t.notifyBody}</Body>
@@ -76,5 +78,4 @@ const styles = StyleSheet.create({
   time: { color: colors.textSecondary, fontSize: 13 },
   sampleBody: { color: '#DADAE0', fontSize: 14, lineHeight: 19 },
   stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  ring: { position: 'absolute', width: 250, height: 250, borderRadius: 125, borderWidth: 3, borderColor: '#FFC02E', opacity: 0.25 },
 });

@@ -26,7 +26,7 @@ export function PersonMenuSheet() {
   return (
     <SheetBody>
       <Title size={22} style={{ marginBottom: 6 }}>@{username}</Title>
-      <Rows>
+      <Rows sheet>
         <Row icon="share" title={t.shareProfile} onPress={() => Share.share({ message: profileUrl(username) }).catch(() => {})} />
         <Row
           icon="link" title={t.copyLink}
@@ -38,7 +38,7 @@ export function PersonMenuSheet() {
         />
       </Rows>
       <View style={{ height: 2 }} />
-      <Rows>
+      <Rows sheet>
         <Row icon="lock" danger title={t.block} detail={t.blockBody} onPress={block} />
         <Row icon="flag" danger title={t.reportLabel} onPress={() => router.replace({ pathname: '/report', params: { type: 'user', id, username } })} />
       </Rows>

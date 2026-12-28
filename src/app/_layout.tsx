@@ -136,6 +136,7 @@ export default function RootLayout() {
           <Stack.Screen name="publish/[id]" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="settings/profile" />
+          <Stack.Screen name="settings/language" />
           <Stack.Screen name="settings/blocked" />
           <Stack.Screen name="settings/help" />
           <Stack.Screen name="settings/delete-account" />

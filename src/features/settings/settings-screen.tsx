@@ -1,63 +1,68 @@
 import * as Application from 'expo-application';
 import { router } from 'expo-router';
-import { Linking, Text } from 'react-native';
+import { Linking, Platform, StyleSheet, Text } from 'react-native';
 
 import { CAN_SIGN_IN } from '@/features/account/availability';
 import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
 import { openAdPrivacy } from '@/features/ads/privacy';
 import { HAS_ADS } from '@/features/ads/start';
-import { updateMe, useMe } from '@/features/people/api';
+import { useMe } from '@/features/people/api';
 import { CAN_BUY } from '@/features/plus/store';
 import { useSubscription } from '@/features/plus/subscription';
+import { useBuy } from '@/features/plus/use-buy';
 import { useIsPlus } from '@/features/plus/use-plus';
 import { useSession } from '@/features/session/store';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { inviteUrl, legalUrl, rateUrl } from '@/shared/links';
 import { updateSettings, useSettings } from '@/shared/settings';
+import { colors, continuous, fonts } from '@/shared/theme';
+import { Character } from '@/shared/ui/character';
 import { ListScreen } from '@/shared/ui/list-screen';
-import { Segments, text } from '@/shared/ui/primitives';
+import { FoilFill } from '@/shared/ui/living';
+import { text } from '@/shared/ui/primitives';
 import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
 import { toast } from '@/shared/ui/toast';
+import { Touch } from '@/shared/ui/touch';
+import { useNotificationSwitch } from './use-notification-switch';
+
+const STORE = Platform.OS === 'ios' ? 'App Store' : 'Google Play';
 
 export function SettingsScreen() {
   const t = useStrings();
   const language = useLanguage();
   const { haptics, autoplaySound } = useSettings();
+  const notifications = useNotificationSwitch();
+  const { restore } = useBuy();
   const signOut = useSession((s) => s.signOut);
   const { data: me } = useMe();
   const plus = useIsPlus();
   const { data: subscription } = useSubscription();
   const { signIn } = useAppleSignIn();
 
-  function changeLanguage(index: number) {
-    const next = index === 0 ? 'tr' : 'en';
-    updateSettings({ language: next });
-    // Bildirimler bu dilde gelir; ağ yoksa bir sonraki açılışta eşitlenir.
-    updateMe({ locale: next }).catch(() => {});
-  }
-
   return (
     <ListScreen title={t.settings}>
-      {CAN_BUY && (
-        <Rows>
-          {plus
-            ? <Row icon="star" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : 'folyo+'} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} />
-            : <Row icon="star" title="folyo+" detail={t.plusHeadline} onPress={() => router.push('/plus')} />}
-        </Rows>
+      {CAN_BUY && !plus && (
+        <Touch accessibilityLabel={`folyo+, ${t.plusShort}`} onPress={() => router.push('/plus')} style={[styles.plus, continuous]}>
+          <FoilFill />
+          <Text maxFontSizeMultiplier={1.1} style={styles.plusWord}>folyo+</Text>
+          <Text maxFontSizeMultiplier={1.2} style={styles.plusBody}>{t.plusShort}</Text>
+          <Character id="panda" face="havali" size={120} style={styles.plusCharacter} />
+        </Touch>
       )}
       <Rows title={t.app}>
-        <Row icon="globe" title={t.language} right={null} />
-        <Segments options={['Türkçe', 'English']} value={language === 'tr' ? 0 : 1} onChange={changeLanguage} />
+        <Row icon="globe" title={t.language} detail={language === 'tr' ? 'Türkçe' : 'English'} onPress={() => router.push('/settings/language')} />
         <SwitchRow icon="sound" title={t.autoplaySound} detail={t.autoplaySoundBody} value={autoplaySound} onChange={(on) => updateSettings({ autoplaySound: on })} />
         <SwitchRow icon="vibrate" title={t.haptics} value={haptics} onChange={(on) => updateSettings({ haptics: on })} />
-        <Row icon="bell" title={t.notifications} detail={t.notificationsBody} onPress={() => Linking.openSettings()} />
+        <SwitchRow icon="bell" title={t.notifications} value={notifications.on} onChange={() => notifications.toggle().catch(() => toast(t.actionFailed))} />
       </Rows>
       <Rows title={t.loveFolyo}>
-        {inviteUrl ? <Row icon="share" title={t.inviteFriends} onPress={() => router.push('/invite')} /> : null}
-        {rateUrl ? <Row icon="star" title={t.rateUs} onPress={() => router.push('/rate')} /> : null}
-        <Row icon="mail" title={t.writeToUs} detail={t.writeToUsBody} onPress={() => router.push('/settings/help')} />
+        {rateUrl ? <Row character={{ id: 'kedi', face: 'asik' }} title={t.rateUs} detail={STORE} onPress={() => router.push('/rate')} /> : null}
+        {inviteUrl ? <Row character={{ id: 'kopek', face: 'gulen' }} title={t.inviteFriends} onPress={() => router.push('/invite')} /> : null}
+        <Row character={{ id: 'cay', face: 'saskin' }} title={t.writeToUs} detail={t.writeToUsBody} onPress={() => router.push('/settings/help')} />
       </Rows>
       <Rows title={t.account}>
+        {plus ? <Row icon="card" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : undefined} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} /> : null}
+        {CAN_BUY ? <Row icon="undo" title={t.restorePurchase} onPress={async () => { if (await restore()) toast(t.restored); }} /> : null}
         {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
         {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
@@ -78,3 +83,10 @@ export function SettingsScreen() {
     </ListScreen>
   );
 }
+
+const styles = StyleSheet.create({
+  plus: { height: 108, borderRadius: 28, overflow: 'hidden', paddingLeft: 20, justifyContent: 'center' },
+  plusWord: { fontFamily: fonts.display, fontSize: 27, lineHeight: 34, letterSpacing: -2, color: colors.background },
+  plusBody: { fontSize: 15, fontWeight: '600', color: colors.background },
+  plusCharacter: { position: 'absolute', right: -4, bottom: -24, transform: [{ rotate: '8deg' }] },
+});

@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -7,8 +6,9 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { appear } from '@/shared/motion';
-import { colors, hologram } from '@/shared/theme';
+import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
+import { FoilFill } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { aiPacksOf } from './plans';
@@ -41,7 +41,7 @@ export function PlusWelcomeScreen() {
 
   return (
     <Screen>
-      <LinearGradient colors={hologram} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}><FoilFill duration={5000} /></View>
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 350 * k, height: 390 * k }}>
           {CROWD.map(({ id, face, x, y, size, turn, front }, i) => (

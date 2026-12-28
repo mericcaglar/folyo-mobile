@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FeedAd } from '@/features/ads/feed-ad';
 import { AD_DEFAULTS, feedRows } from '@/features/ads/rules';
 import { HAS_ADS } from '@/features/ads/start';
+import { BellButton } from '@/features/people/bell-button';
 import { useTrackingAsk } from '@/features/ads/tracking';
 import { useSubscription } from '@/features/plus/subscription';
 import { useIsPlus } from '@/features/plus/use-plus';
@@ -19,6 +20,7 @@ import { useStrings } from '@/shared/i18n';
 import { colors, continuous, fonts, gutter, mix } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
+import { Floating } from '@/shared/ui/living';
 import { Logo } from '@/shared/ui/logo';
 import { Button, IconButton, Segments } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
@@ -28,8 +30,8 @@ import { LoadState } from './load-state';
 import { FALLBACK_COLOR, PublicPackCard } from './pack-card';
 
 const MOODS = [
-  { id: 'fine', value: 'iyiyim', colors: ['#8590FF', '#414BAC'], character: 'robot', face: 'gulen' },
-  { id: 'laughing', value: 'koptum', colors: ['#D66B55', '#882B18'], character: 'domuz', face: 'kahkaha' },
+  { id: 'fine', value: 'iyiyim', colors: ['#8590FF', '#414BAC'], character: 'kedi', face: 'gulen' },
+  { id: 'laughing', value: 'koptum', colors: ['#D66B55', '#882B18'], character: 'cay', face: 'kahkaha' },
   { id: 'angry', value: 'sinirliyim', colors: ['#F5C944', '#A37C09'], character: 'civciv', face: 'kizgin' },
   { id: 'love', value: 'asik', colors: ['#C585F4', '#7941A2'], character: 'unicorn', face: 'asik' },
   { id: 'sleepy', value: 'uykum_var', colors: ['#86A8C8', '#42607C'], character: 'koala', face: 'uykulu' },
@@ -64,7 +66,10 @@ export function DiscoverScreen() {
     <View>
       <View style={styles.top}>
         <Logo size={30} />
-        <IconButton name="search" label={t.search} onPress={() => router.push('/search')} />
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <IconButton name="search" label={t.search} onPress={() => router.push('/search')} />
+          <BellButton />
+        </View>
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.moods} contentContainerStyle={styles.moodsContent}>
         {MOODS.map((item) => {
@@ -141,7 +146,7 @@ function DailyPack({ pack }: { pack: PackCard }) {
         colors={[mix(color, '#000000', 0.72), mix(color, '#000000', 0.2), mix(color, '#FFFFFF', 0.35)]}
         start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.hero, continuous]}>
         <View style={styles.badge}><Text style={styles.badgeText}>{t.packOfDay}</Text></View>
-        {pack.covers[0] && <Image source={{ uri: pack.covers[0].url }} contentFit="contain" transition={120} style={styles.heroImage} />}
+        {pack.covers[0] && <Floating style={styles.heroImage}><Image source={{ uri: pack.covers[0].url }} contentFit="contain" transition={120} style={StyleSheet.absoluteFill} /></Floating>}
         <View style={{ width: '48%' }}>
           <Text numberOfLines={3} style={styles.heroTitle}>{pack.title}</Text>
           <Text numberOfLines={2} style={styles.heroMeta}>{pack.owner.username && `@${pack.owner.username}\n`}{t.stickers(pack.stickerCount)}</Text>

@@ -20,7 +20,7 @@ export function MarkSheet() {
       <Title size={26}>{t.markTitle}</Title>
       <Body style={{ marginBottom: 10 }}>{t.markBody}</Body>
       <Button icon="play" label={t.markOnce} disabled={busy} onPress={once} />
-      {CAN_BUY && <Button tone="secondary" label={t.alwaysWithPlus} disabled={busy} onPress={() => router.replace('/plus')} />}
+      {CAN_BUY && <Button tone="foil" label={t.alwaysWithPlus} disabled={busy} onPress={() => router.replace('/plus')} />}
       <Button tone="plain" label={t.cancel} onPress={() => router.back()} />
     </SheetBody>
   );

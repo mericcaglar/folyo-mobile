@@ -847,5 +847,21 @@
     "Tap Edit and add folyo",
     "Drag it to the top so it stays first"
   ],
-  "ok": "OK"
+  "ok": "OK",
+  "plusShort": "No ads, unlimited packs",
+  "phoneLanguage": "Phone language",
+  "phoneLanguageNow": "Now {name}",
+  "languageNames": {
+    "tr": "Turkish",
+    "en": "English"
+  },
+  "nextLanguages": "Coming next",
+  "languageNote": "Changing the language doesn’t change the words on your stickers.",
+  "dayGroups": {
+    "today": "Today",
+    "week": "This week",
+    "older": "Earlier"
+  },
+  "restorePurchase": "Restore purchase",
+  "restored": "folyo+ is back"
 }

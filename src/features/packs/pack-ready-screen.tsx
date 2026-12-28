@@ -6,6 +6,7 @@ import { useSignInPrompt } from '@/features/account/sign-in-prompt';
 import { useNotifyAgain } from '@/features/onboarding/use-notify-again';
 import { usePlusIntro } from '@/features/plus/prompts';
 import { useStrings } from '@/shared/i18n';
+import { Glow } from '@/shared/ui/glow';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { PackOpening } from './pack-opening';
@@ -24,17 +25,26 @@ export function PackReadyScreen() {
 
   return (
     <Screen>
-      <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
-      <Title size={32} style={{ textAlign: 'center', marginTop: 8 }}>{t.packReady}</Title>
-      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 28 }}>
+      {pack && <Glow color={pack.color} opacity={0.47} y="40%" />}
+      <TopBar
+        left={<IconButton name="close" label={t.close} onPress={() => router.back()} />}
+        right={<IconButton name="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} />}
+      />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end' }}>
         {pack && (
           <Pressable accessibilityRole="button" accessibilityLabel={t.openAgain} onPress={() => setRun((n) => n + 1)}>
             <PackOpening key={run} pack={pack} area={area} />
           </Pressable>
         )}
       </View>
-      <Button icon="chat" label={t.addToChat} onPress={() => router.push({ pathname: '/send', params: { id } })} />
-      <Button tone="plain" label={t.toMyPacks} onPress={() => router.back()} />
+      <Title size={28} style={{ textAlign: 'center', marginTop: 18, marginBottom: 24 }}>{t.packReady}</Title>
+      <View style={{ gap: 9 }}>
+        <Button label={t.addToChat} onPress={() => router.push({ pathname: '/send', params: { id } })} />
+        <View style={{ flexDirection: 'row', gap: 9 }}>
+          <Button tone="secondary" icon="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />
+          <Button tone="secondary" icon="globe" label={t.postIt} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />
+        </View>
+      </View>
     </Screen>
   );
 }

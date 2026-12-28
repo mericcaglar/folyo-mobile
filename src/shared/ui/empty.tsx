@@ -5,6 +5,7 @@ import Animated, { useReducedMotion } from 'react-native-reanimated';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { appear } from '@/shared/motion';
 import { Character } from './character';
+import { Floating } from './living';
 import { Body, Title } from './primitives';
 
 /** Boş, hata ve sonuç durumlarının ortak düzeni: karakter, başlık, açıklama, düğmeler. */
@@ -16,7 +17,7 @@ export function Empty({ character, face, title, body, size = 170, titleSize = 24
   return (
     <View style={[{ alignItems: 'center', justifyContent: 'center', gap: 8 }, style]}>
       <Animated.View entering={still ? undefined : appear()}>
-        <Character id={character} face={face} size={size} />
+        <Floating><Character id={character} face={face} size={size} /></Floating>
       </Animated.View>
       <Title size={titleSize} style={{ textAlign: 'center' }}>{title}</Title>
       {body && <Body style={{ textAlign: 'center' }}>{body}</Body>}

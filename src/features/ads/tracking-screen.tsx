@@ -6,6 +6,7 @@ import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
@@ -33,7 +34,7 @@ export function TrackingScreen() {
       <Glow color="#5C6BFF" opacity={0.27} y="36%" />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 300, height: 290, alignItems: 'center', justifyContent: 'center' }}>
-          <Character id="kedi" face="aglayan" size={270} />
+          <Floating><Character id="kedi" face="aglayan" size={270} /></Floating>
           <View style={{ position: 'absolute', left: 0, top: 10, transform: [{ rotate: '-9deg' }] }}><Note color="#FFFFFF">{t.please}</Note></View>
           <View style={{ position: 'absolute', right: 0, bottom: 44, transform: [{ rotate: '8deg' }] }}><Note color="#FFD23F">{t.pleease}</Note></View>
         </View>

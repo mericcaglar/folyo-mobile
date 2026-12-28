@@ -1,9 +1,9 @@
 import { Canvas, Circle, Group, LinearGradient, vec } from '@shopify/react-native-skia';
 import { type ReactNode, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, useNativeGesture, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
-  type AnimatedRef, interpolate, scrollTo, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
+  type AnimatedRef, type SharedValue, interpolate, scrollTo, useAnimatedReaction, useAnimatedRef, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -36,7 +36,11 @@ type ListProps = {
 };
 
 /** Çektikçe folyo soyulur, altındaki karakter uyanır; kopunca bırakınca yeniler. `children` bir Animated listesi çizer. */
-export function PullRefresh({ top = 0, onRefresh, children }: { top?: number; onRefresh: () => Promise<unknown>; children: (list: ListProps) => ReactNode }) {
+export function PullRefresh({ top = 0, scroll: outside, onRefresh, children }: {
+  top?: number;
+  /** Kaydırma yeri başka yerde de lazımsa buraya da yazılır. */
+  scroll?: SharedValue<number>;
+  onRefresh: () => Promise<unknown>; children: (list: ListProps) => ReactNode }) {
   const still = useReducedMotion();
   const [turn, setTurn] = useState(0);
   const [face, setFace] = useState<FaceId>('uykulu');
@@ -49,7 +53,10 @@ export function PullRefresh({ top = 0, onRefresh, children }: { top?: number; on
   const away = useSharedValue(0);
   const arriving = useSharedValue(0);
 
-  const onScroll = useAnimatedScrollHandler((event) => offset.set(event.contentOffset.y));
+  const onScroll = useAnimatedScrollHandler((event) => {
+    offset.set(event.contentOffset.y);
+    outside?.set(event.contentOffset.y);
+  });
 
   async function refresh() {
     setBusy(true);
@@ -77,12 +84,19 @@ export function PullRefresh({ top = 0, onRefresh, children }: { top?: number; on
     setBusy(false);
   }
 
-  const pan = Gesture.Pan()
-    .enabled(!busy)
-    .activeOffsetY([-1000, 8])
-    .failOffsetX([-20, 20])
-    .onBegin(() => origin.set(0))
-    .onUpdate((event) => {
+  // Liste parmağı tek başına kapmasın: ikisi birlikte çalışır, tepedeyken çekme folyoya gider.
+  const scroll = useNativeGesture({});
+  const pan = usePanGesture({
+    enabled: !busy,
+    activeOffsetY: 8,
+    failOffsetX: [-20, 20],
+    simultaneousWith: scroll,
+    onBegin: () => {
+      'worklet';
+      origin.set(0);
+    },
+    onUpdate: (event) => {
+      'worklet';
       if (offset.get() > 0 && pull.get() === 0) {
         origin.set(event.translationY);
         return;
@@ -90,14 +104,16 @@ export function PullRefresh({ top = 0, onRefresh, children }: { top?: number; on
       const distance = event.translationY - origin.get();
       pull.set(distance > 0 ? MAX * (1 - Math.exp(-distance / 170)) : 0);
       if (offset.get() > 0) scrollTo(list, 0, 0, false);
-    })
-    .onFinalize(() => {
+    },
+    onFinalize: () => {
+      'worklet';
       if (pull.get() === 0) return;
       if (torn.get()) {
         pull.set(withTiming(HELD, { duration: 220, easing: EASE_OUT }));
         scheduleOnRN(refresh);
       } else pull.set(withTiming(0, { duration: 240, easing: EASE_OUT }));
-    });
+    },
+  });
 
   // Titreşim ve yüz yalnız eşik geçilince değişir, her karede değil.
   useAnimatedReaction(
@@ -138,9 +154,11 @@ export function PullRefresh({ top = 0, onRefresh, children }: { top?: number; on
         <Character id={CROWD[turn % CROWD.length]} face={face} size={SIZE} />
         <Animated.View style={[StyleSheet.absoluteFill, cover]}><Foil pull={pull} /></Animated.View>
       </Animated.View>
-      <GestureDetector gesture={Gesture.Simultaneous(pan, Gesture.Native())}>
+      <GestureDetector gesture={pan}>
         <Animated.View style={[{ flex: 1 }, content]}>
-          {children({ ref: list, onScroll, scrollEventThrottle: 16, bounces: false, overScrollMode: 'never' })}
+          <GestureDetector gesture={scroll}>
+            {children({ ref: list, onScroll, scrollEventThrottle: 16, bounces: false, overScrollMode: 'never' })}
+          </GestureDetector>
         </Animated.View>
       </GestureDetector>
     </View>

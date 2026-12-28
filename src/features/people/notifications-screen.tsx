@@ -5,14 +5,15 @@ import Animated from 'react-native-reanimated';
 
 import { LoadState } from '@/features/discover/load-state';
 import { FALLBACK_COLOR } from '@/features/discover/pack-card';
-import { ago } from '@/shared/format';
+import { CHARACTERS } from '@/shared/characters';
+import { ago, dayGroup } from '@/shared/format';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { continuous } from '@/shared/theme';
+import { colors, continuous, gutter, mix } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
-import { IconButton, text, TopBar } from '@/shared/ui/primitives';
+import { IconButton, text, Title } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
-import { Screen } from '@/shared/ui/screen';
+import { ScrollHeader, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { markNotificationsRead, type Notification, useNotifications } from './api';
 import { Avatar } from './avatar';
@@ -27,16 +28,29 @@ export function NotificationsScreen() {
     if (loaded) markNotificationsRead().catch(() => {});
   }, [loaded]);
 
+  const items = list.data?.pages.flatMap((page) => page.items) ?? [];
+  const { scroll } = useScrollHeader();
+
   return (
-    <Screen style={{ paddingBottom: 0 }}>
-      <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={t.whatHappened} />
-      <PullRefresh onRefresh={() => list.refetch()}>{(pull) => (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <ScrollHeader scroll={scroll} title={t.whatHappened} left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
+      <PullRefresh scroll={scroll} onRefresh={() => list.refetch()}>{(pull) => (
       <Animated.FlatList
         {...pull}
-        data={list.data?.pages.flatMap((page) => page.items) ?? []}
+        data={items}
         keyExtractor={(item) => item.id} showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingVertical: 14, flexGrow: 1 }}
-        renderItem={({ item }) => <NotificationRow item={item} />}
+        contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 40, flexGrow: 1 }}
+        ListHeaderComponent={<Title size={32} style={{ marginVertical: 8 }}>{t.whatHappened}</Title>}
+        renderItem={({ item, index }) => {
+          const group = dayGroup(item.createdAt);
+          const first = index === 0 || dayGroup(items[index - 1].createdAt) !== group;
+          return (
+            <>
+              {first && <Text accessibilityRole="header" style={styles.group}>{t.dayGroups[group]}</Text>}
+              <NotificationRow item={item} />
+            </>
+          );
+        }}
         onEndReached={() => {
           if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage();
         }}
@@ -45,30 +59,40 @@ export function NotificationsScreen() {
           : <LoadState error={list.error} retry={list.refetch} />}
       />
       )}</PullRefresh>
-    </Screen>
+    </View>
   );
+}
+
+/** Bildirimin kendi yüzü: aynı bildirim hep aynı karakterle gelir. */
+function faceOf({ id, type }: Notification) {
+  if (type === 'ai_done' || type === 'ai_failed') return { id: 'avokado', face: type === 'ai_done' ? 'gulen' : 'aglayan' } as const;
+  const seed = Array.from(id).reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  return { id: CHARACTERS[seed % CHARACTERS.length].id, face: 'asik' } as const;
 }
 
 function NotificationRow({ item }: { item: Notification }) {
   const language = useLanguage();
   const target = notificationTarget({ type: item.type, packId: item.packId, username: item.actor?.username });
   return (
-    <Touch disabled={!target} accessibilityLabel={`${item.title}. ${item.body}`} onPress={() => target && router.push(target)} style={styles.row}>
+    <Touch disabled={!target} accessibilityLabel={`${item.title}. ${item.body}`} onPress={() => target && router.push(target)} style={[styles.row, continuous, !item.read && { backgroundColor: colors.surface2 }]}>
       {item.actor
-        ? <Avatar url={item.actor.avatarUrl} name={item.actor.username} size={50} />
-        : <View style={[styles.icon, continuous, { backgroundColor: item.packColor ?? FALLBACK_COLOR }]}><Character id="kedi" face="gulen" size={42} /></View>}
+        ? <Avatar url={item.actor.avatarUrl} name={item.actor.username} size={58} />
+        : <View style={[styles.icon, continuous, { backgroundColor: mix(item.packColor ?? FALLBACK_COLOR, '#000000', 0.38) }]}><Character {...faceOf(item)} size={52} /></View>}
       <View style={{ flex: 1 }}>
         <Text style={text.strong}>{item.title}</Text>
-        <Text style={text.small}>{item.body}</Text>
+        <Text style={[text.small, { fontSize: 14, marginTop: 2 }]}>{item.body}</Text>
       </View>
-      <Text style={text.small}>{ago(item.createdAt, language)}</Text>
-      {!item.read && <View style={styles.dot} />}
+      <View style={{ alignItems: 'flex-end', gap: 6 }}>
+        <Text style={text.small}>{ago(item.createdAt, language)}</Text>
+        {!item.read && <View style={styles.dot} />}
+      </View>
     </Touch>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: 74, flexDirection: 'row', alignItems: 'center', gap: 13 },
-  icon: { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: '#FF3B5C' },
+  group: { color: '#C9C9D0', fontSize: 16, fontWeight: '700', paddingVertical: 10 },
+  row: { borderRadius: 24, backgroundColor: colors.surface, padding: 11, paddingRight: 14, marginBottom: 9, flexDirection: 'row', alignItems: 'center', gap: 13 },
+  icon: { width: 58, height: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#FF3B5C' },
 });

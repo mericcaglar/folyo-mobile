@@ -21,3 +21,11 @@ export function ago(date: string, language: Language, now = Date.now()) {
   if (passed < 7 * DAY) return `${Math.floor(passed / DAY)}${day}`;
   return new Date(date).toLocaleDateString(language, { day: 'numeric', month: 'short' });
 }
+
+/** Bildirim listesinin başlıkları; takvim gününe göre. */
+export function dayGroup(date: string, now = new Date()): 'today' | 'week' | 'older' {
+  const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const time = new Date(date).getTime();
+  if (time >= midnight) return 'today';
+  return time >= midnight - 6 * 86_400_000 ? 'week' : 'older';
+}

@@ -847,5 +847,21 @@
     "Düzenle’ye bas, folyo’yu ekle",
     "En üste sürükle, hep önde dursun"
   ],
-  "ok": "Tamam"
+  "ok": "Tamam",
+  "plusShort": "Reklamsız, sınırsız paket",
+  "phoneLanguage": "Telefonun dili",
+  "phoneLanguageNow": "Şu an {name}",
+  "languageNames": {
+    "tr": "Turkish",
+    "en": "İngilizce"
+  },
+  "nextLanguages": "Sırada",
+  "languageNote": "Dil değişince sticker’larındaki yazılar değişmez.",
+  "dayGroups": {
+    "today": "Bugün",
+    "week": "Bu hafta",
+    "older": "Daha önce"
+  },
+  "restorePurchase": "Satın alımı geri yükle",
+  "restored": "folyo+ geri geldi"
 }

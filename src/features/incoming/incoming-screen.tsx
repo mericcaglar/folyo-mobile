@@ -5,7 +5,7 @@ import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated';
 
 import { setResult, startDraft } from '@/features/draft/store';
-import { PackRow, packRow } from '@/features/packs/pack-row';
+import { PackRow } from '@/features/packs/pack-row';
 import { saveStickers } from '@/features/packs/save-sticker';
 import { FREE_PACKS, isOwn, newSticker, type Sticker, usePacks } from '@/features/packs/store';
 import { countSticker } from '@/features/plus/prompts';
@@ -139,7 +139,7 @@ function Many({ cuts }: { cuts: CutPhoto[] }) {
             <Touch
               key={cut.photo.uri} feedback="select" disabled={saving} onPress={() => toggle(cut.photo.uri)}
               accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={t.stickerNumber(i + 1)}
-              style={[styles.cell, continuous, { width: side, height: side }, on && packRow.selected]}>
+              style={[styles.cell, continuous, { width: side, height: side }, on && { borderColor: colors.text }]}>
               <Image source={{ uri: cut.cutout!.uri }} contentFit="contain" style={{ flex: 1, alignSelf: 'stretch', opacity: on ? 1 : 0.3 }} />
               {on && <View style={styles.check}><Icon name="check" size={13} weight={3.4} color={colors.background} /></View>}
             </Touch>

@@ -1,11 +1,11 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useQuota } from '@/features/ai/api';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { colors, continuous, fonts, hologram } from '@/shared/theme';
+import { colors, continuous, fonts } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
+import { FoilFill } from '@/shared/ui/living';
 import { Body, Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
@@ -46,14 +46,15 @@ export function ManagePlusScreen() {
     <Screen>
       <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={t.mySubscription} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 14 }}>
-        <LinearGradient colors={hologram} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, continuous]}>
+        <View style={[styles.card, continuous]}>
+          <FoilFill duration={6000} />
           <Text maxFontSizeMultiplier={1.1} style={styles.word}>folyo+</Text>
           <View style={{ paddingRight: 130 }}>
             <Text maxFontSizeMultiplier={1.3} style={styles.plan}>{active ? (plan ? t.planNames[plan] : t.plusActive) : t.plusInactive}</Text>
             {active && state() && <Text maxFontSizeMultiplier={1.3} style={styles.state}>{state()}</Text>}
           </View>
           <Character id="panda" face="havali" size={168} style={styles.panda} />
-        </LinearGradient>
+        </View>
         {quota && (
           <View style={[styles.usage, continuous]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
