@@ -5,12 +5,15 @@ import { AppState } from 'react-native';
 
 import { ApiError } from './errors';
 
+/** Sunucunun kendi cevabıysa yeniden denenmez. `http_404` gibi kodlar ağ geçidinden gelir; sunucu yenilenirken geçicidir. */
+const isFinal = (error: unknown) => error instanceof ApiError && error.status < 500 && !error.code.startsWith('http_');
+
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       staleTime: 60_000,
       // Sunucunun verdiği cevap tekrar sorunca değişmez; yalnız ağ hatası yeniden denenir.
-      retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
+      retry: (count, error) => !isFinal(error) && count < 2,
       // "Bağlantı yok" ekranı hemen çıksın, istek sonsuza dek beklemesin.
       networkMode: 'always',
     },
