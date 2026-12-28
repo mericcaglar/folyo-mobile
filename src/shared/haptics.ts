@@ -12,7 +12,6 @@ export const haptic = {
   select: () => run(() => Haptics.selectionAsync()),
   toggle: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)),
   cut: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)),
-  land: () => run(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft)),
   success: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)),
   warning: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning)),
   error: () => run(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)),

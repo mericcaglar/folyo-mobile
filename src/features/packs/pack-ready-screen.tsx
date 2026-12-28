@@ -2,16 +2,16 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, Keyframe, useReducedMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
 
 import { stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
+import { appear, EASE_OUT } from '@/shared/motion';
 import { hologram } from '@/shared/theme';
 import { BAG_RATIO, FoilBag } from '@/shared/ui/foil-bag';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
 import { usePacks } from './store';
 
 /** Poşetin üstünden çıkan sticker'ların yeri (genişliğe oran) ve açısı. */
@@ -19,8 +19,7 @@ const SPOTS = [
   { x: 0, y: -0.6, turn: 4 }, { x: -0.33, y: -0.46, turn: -10 }, { x: 0.33, y: -0.46, turn: 12 },
   { x: -0.38, y: -0.12, turn: -8 }, { x: 0.38, y: -0.12, turn: 9 },
 ];
-const OPEN_AT = 500;
-const easing = Easing.out(Easing.back(1.4));
+const OPEN_AT = 220;
 
 export function PackReadyScreen() {
   const t = useStrings();
@@ -38,9 +37,9 @@ export function PackReadyScreen() {
 
   const rise = (x: number, y: number) =>
     new Keyframe({
-      0: { opacity: 0, transform: [{ translateX: -x }, { translateY: -y }, { scale: 0.3 }] },
-      20: { opacity: 1, transform: [{ translateX: -x * 0.8 }, { translateY: -y * 0.8 }, { scale: 0.5 }] },
-      100: { opacity: 1, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }], easing },
+      0: { opacity: 0, transform: [{ translateX: -x }, { translateY: -y }, { scale: 0.7 }] },
+      20: { opacity: 1, transform: [{ translateX: -x * 0.8 }, { translateY: -y * 0.8 }, { scale: 0.76 }] },
+      100: { opacity: 1, transform: [{ translateX: 0 }, { translateY: 0 }, { scale: 1 }], easing: EASE_OUT },
     });
 
   return (
@@ -57,7 +56,7 @@ export function PackReadyScreen() {
               return (
                 <Animated.View
                   key={color}
-                  entering={rise(x, y).duration(900).delay(OPEN_AT)}
+                  entering={rise(x, y).duration(620).delay(OPEN_AT)}
                   style={{ position: 'absolute', left: bag.width / 2 + x, top: bag.height / 2 + y }}>
                   <View style={{ width: 9, height: 12, borderRadius: 2, backgroundColor: color, transform: [{ rotate: `${i * 50}deg` }] }} />
                 </Animated.View>
@@ -71,19 +70,19 @@ export function PackReadyScreen() {
               return (
                 <Animated.View
                   key={sticker.id}
-                  entering={still ? undefined : rise(x, y).duration(700).delay(OPEN_AT + i * 80)}
+                  entering={still ? undefined : rise(x, y).duration(520).delay(OPEN_AT + i * 50)}
                   style={{ position: 'absolute', left: bag.width / 2 + x - size / 2, top: bag.height / 2 + y - size / 2 }}>
                   <Image source={{ uri: stickerUri(sticker.file) }} contentFit="contain" style={{ width: size, height: size, transform: [{ rotate: `${spot.turn}deg` }] }} />
                 </Animated.View>
               );
             })}
-            <Animated.View entering={still ? undefined : ZoomIn.springify().damping(14)}>
+            <Animated.View entering={still ? undefined : appear()}>
               <FoilBag width={bag.width} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} image={{ uri: stickerUri(pack.stickers[0].file) }} />
             </Animated.View>
           </View>
         )}
       </View>
-      <Button icon="chat" label={t.addToChat} onPress={() => toast(t.chatSoon)} />
+      <Button icon="chat" label={t.addToChat} onPress={() => router.push({ pathname: '/send', params: { id } })} />
       <Button tone="plain" label={t.toMyPacks} onPress={() => router.back()} />
     </Screen>
   );

@@ -1,0 +1,27 @@
+appId: com.pixel.folyosticker
+---
+# Akıştaki bir paketten sahibine, oradan şikâyete.
+- tapOn: "Keşfet"
+- tapOn: "Ara"
+- waitForAnimationToEnd: { timeout: 1500 }
+- inputText: "kahve"
+- tapOn: "Kahve şart.*"
+- extendedWaitUntil: { visible: "@ornek.kedi", timeout: 8000 }
+- tapOn: "@ornek.kedi"
+- extendedWaitUntil: { visible: "Takipçi", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: p1-person
+- tapOn: "Diğer"
+- extendedWaitUntil: { visible: "Engelle.*", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: p2-menu
+- tapOn: "Bildir"
+- extendedWaitUntil: { visible: "Spam", timeout: 5000 }
+- tapOn: "Spam"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: p3-report
+- tapOn: "Gönder"
+- extendedWaitUntil: { visible: "Sende iş var", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: p4-thanks
+- tapOn: "Keşfet’e dön"

@@ -1,8 +1,11 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { dropSession, setGuest } from '@/shared/api/client';
+import { queryClient } from '@/shared/api/query';
+import { currentLanguage } from '@/shared/i18n';
 import { storage } from '@/shared/storage';
-import { type Guest, loadGuest } from './guest';
+import { forgetGuest, type Guest, loadGuest } from './guest';
 
 export type InterestId =
   | 'cats' | 'office' | 'love' | 'family' | 'sleepy' | 'hungry' | 'cool' | 'romantic';
@@ -15,6 +18,10 @@ type Session = {
   guest: Guest | null;
   guestFailed: boolean;
   startGuest: () => Promise<void>;
+  /** Hesaptan çıkınca bu telefonun misafirine dönülür. */
+  signOut: () => Promise<void>;
+  /** Sunucu hesabı sildikten sonra çağrılır; telefon yeni bir misafirle açılır. */
+  startOver: () => Promise<void>;
   setInterests: (interests: InterestId[]) => void;
   finishOnboarding: () => void;
 };
@@ -31,11 +38,22 @@ export const useSession = create<Session>()(
         set({ guestFailed: false });
         try {
           const guest = await loadGuest(!get().launchedBefore);
+          setGuest({ secret: guest.key, locale: currentLanguage() });
           // Geri gelen misafire karşılama yeniden gösterilmez.
           set({ guest, launchedBefore: true, onboarded: get().onboarded || guest.restored });
         } catch {
           set({ guestFailed: true });
         }
+      },
+      signOut: async () => {
+        await dropSession();
+        queryClient.clear();
+      },
+      startOver: async () => {
+        await dropSession();
+        await forgetGuest();
+        queryClient.clear();
+        await get().startGuest();
       },
       setInterests: (interests) => set({ interests }),
       finishOnboarding: () => set({ onboarded: true }),

@@ -1,0 +1,29 @@
+import NetInfo from '@react-native-community/netinfo';
+import { focusManager, onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { type ReactNode, useEffect } from 'react';
+import { AppState } from 'react-native';
+
+import { ApiError } from './errors';
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      // Sunucunun verdiği cevap tekrar sorunca değişmez; yalnız ağ hatası yeniden denenir.
+      retry: (count, error) => !(error instanceof ApiError && error.status < 500) && count < 2,
+      // "Bağlantı yok" ekranı hemen çıksın, istek sonsuza dek beklemesin.
+      networkMode: 'always',
+    },
+    mutations: { networkMode: 'always' },
+  },
+});
+
+onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)));
+
+export function ApiProvider({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => focusManager.setFocused(state === 'active'));
+    return () => subscription.remove();
+  }, []);
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}

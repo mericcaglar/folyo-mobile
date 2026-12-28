@@ -1,0 +1,71 @@
+import * as Application from 'expo-application';
+import { router } from 'expo-router';
+import { Linking, Share, Text } from 'react-native';
+
+import { CAN_SIGN_IN } from '@/features/account/availability';
+import { signInWithApple } from '@/features/account/sign-in';
+import { updateMe, useMe } from '@/features/people/api';
+import { useSession } from '@/features/session/store';
+import { useLanguage, useStrings } from '@/shared/i18n';
+import { inviteUrl, legalUrl } from '@/shared/links';
+import { updateSettings, useSettings } from '@/shared/settings';
+import { ListScreen } from '@/shared/ui/list-screen';
+import { Segments, text } from '@/shared/ui/primitives';
+import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
+import { toast } from '@/shared/ui/toast';
+
+export function SettingsScreen() {
+  const t = useStrings();
+  const language = useLanguage();
+  const { haptics, autoplaySound } = useSettings();
+  const signOut = useSession((s) => s.signOut);
+  const { data: me } = useMe();
+
+  function changeLanguage(index: number) {
+    const next = index === 0 ? 'tr' : 'en';
+    updateSettings({ language: next });
+    // Bildirimler bu dilde gelir; ağ yoksa bir sonraki açılışta eşitlenir.
+    updateMe({ locale: next }).catch(() => {});
+  }
+
+  async function signIn() {
+    try {
+      await signInWithApple();
+    } catch {
+      toast(t.signInFailed);
+    }
+  }
+
+  return (
+    <ListScreen title={t.settings}>
+      <Rows title={t.app}>
+        <Row icon="globe" title={t.language} right={null} />
+        <Segments options={['Türkçe', 'English']} value={language === 'tr' ? 0 : 1} onChange={changeLanguage} />
+        <SwitchRow icon="sound" title={t.autoplaySound} detail={t.autoplaySoundBody} value={autoplaySound} onChange={(on) => updateSettings({ autoplaySound: on })} />
+        <SwitchRow icon="vibrate" title={t.haptics} value={haptics} onChange={(on) => updateSettings({ haptics: on })} />
+        <Row icon="bell" title={t.notifications} detail={t.notificationsBody} onPress={() => Linking.openSettings()} />
+      </Rows>
+      <Rows title={t.loveFolyo}>
+        {inviteUrl ? <Row icon="share" title={t.inviteFriends} onPress={() => Share.share({ message: inviteUrl }).catch(() => {})} /> : null}
+        <Row icon="mail" title={t.writeToUs} detail={t.writeToUsBody} onPress={() => router.push('/settings/help')} />
+      </Rows>
+      <Rows title={t.account}>
+        {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
+        <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
+        {legalUrl ? <Row icon="flag" title={t.legal} onPress={() => Linking.openURL(legalUrl)} /> : null}
+        {me && !me.isGuest ? (
+          <Row
+            icon="exit" title={t.signOut}
+            onPress={async () => {
+              await signOut();
+              router.back();
+              toast(t.signedOut);
+            }}
+          />
+        ) : null}
+        <Row icon="trash" danger title={t.deleteAccountRow} onPress={() => router.push('/settings/delete-account')} />
+      </Rows>
+      <Text style={[text.small, { textAlign: 'center' }]}>folyo {Application.nativeApplicationVersion}</Text>
+    </ListScreen>
+  );
+}

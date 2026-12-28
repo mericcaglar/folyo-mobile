@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["ChatShareModule"] },
+  "android": { "modules": ["app.folyosticker.chat.ChatShareModule"] }
+}

@@ -1,128 +1,167 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Caption } from '@/shared/ui/caption';
-import { Character } from '@/shared/ui/character';
-import { FoilBag } from '@/shared/ui/foil-bag';
-import { Logo } from '@/shared/ui/logo';
-import { toast } from '@/shared/ui/toast';
-import { Touch } from '@/shared/ui/touch';
-import { Body, Segments, text, Title } from '@/shared/ui/primitives';
+import { queryClient } from '@/shared/api/query';
 import type { CharacterId, FaceId } from '@/shared/characters';
-import { feedSource, type Feed } from './feed';
+import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
-import { useSession } from '@/features/session/store';
-import { colors, continuous, fonts, gutter } from '@/shared/theme';
+import { colors, continuous, fonts, gutter, mix } from '@/shared/theme';
+import { Character } from '@/shared/ui/character';
+import { Empty } from '@/shared/ui/empty';
+import { Logo } from '@/shared/ui/logo';
+import { Button, IconButton, Segments } from '@/shared/ui/primitives';
+import { Touch } from '@/shared/ui/touch';
+import { type Mood, type PackCard, type SingleSticker, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
+import { LoadState } from './load-state';
+import { FALLBACK_COLOR, PublicPackCard } from './pack-card';
 
 const MOODS = [
-  { id: 'fine', colors: ['#8590FF', '#414BAC'], character: 'robot', face: 'gulen' },
-  { id: 'laughing', colors: ['#D66B55', '#882B18'], character: 'domuz', face: 'kahkaha' },
-  { id: 'angry', colors: ['#F5C944', '#A37C09'], character: 'civciv', face: 'kizgin' },
-  { id: 'love', colors: ['#C585F4', '#7941A2'], character: 'unicorn', face: 'asik' },
-  { id: 'sleepy', colors: ['#86A8C8', '#42607C'], character: 'koala', face: 'uykulu' },
-  { id: 'done', colors: ['#F480B4', '#A13C6B'], character: 'kurabiye', face: 'aglayan' },
-  { id: 'cool', colors: ['#E8B357', '#97691A'], character: 'aslan', face: 'havali' },
-] as const satisfies readonly { id: string; colors: readonly [string, string]; character: CharacterId; face: FaceId }[];
+  { id: 'fine', value: 'iyiyim', colors: ['#8590FF', '#414BAC'], character: 'robot', face: 'gulen' },
+  { id: 'laughing', value: 'koptum', colors: ['#D66B55', '#882B18'], character: 'domuz', face: 'kahkaha' },
+  { id: 'angry', value: 'sinirliyim', colors: ['#F5C944', '#A37C09'], character: 'civciv', face: 'kizgin' },
+  { id: 'love', value: 'asik', colors: ['#C585F4', '#7941A2'], character: 'unicorn', face: 'asik' },
+  { id: 'sleepy', value: 'uykum_var', colors: ['#86A8C8', '#42607C'], character: 'koala', face: 'uykulu' },
+  { id: 'done', value: 'bittim', colors: ['#F480B4', '#A13C6B'], character: 'kurabiye', face: 'aglayan' },
+  { id: 'cool', value: 'havali', colors: ['#E8B357', '#97691A'], character: 'aslan', face: 'havali' },
+] as const satisfies readonly { id: string; value: Mood; colors: readonly [string, string]; character: CharacterId; face: FaceId }[];
+
+const TABS = ['packs', 'singles', 'following'] as const;
 
 export function DiscoverScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const interests = useSession((s) => s.interests);
-  const [feed, setFeed] = useState<Feed | null>(null);
-  const [tab, setTab] = useState(0);
+  const [mood, setMood] = useState<Mood | null>(null);
+  const [tabIndex, setTab] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const tab = TABS[tabIndex];
+  const daily = useDailyPack();
+  const packs = usePackFeed(mood, tab === 'packs');
+  const singles = useStickerFeed(mood, tab === 'singles');
+  const following = useFollowingFeed(tab === 'following');
+  const list = { packs, singles, following }[tab];
+  const items: (PackCard | SingleSticker)[] = list.data?.pages.flatMap((page): (PackCard | SingleSticker)[] => page.items) ?? [];
   const column = (width - gutter * 2 - 12) / 2;
-  const soon = () => toast(t.soon);
 
-  useEffect(() => {
-    let live = true;
-    feedSource.load(interests).then((next) => {
-      if (live) setFeed(next);
-    });
-    return () => {
-      live = false;
-    };
-  }, [interests]);
+  async function refresh() {
+    setRefreshing(true);
+    haptic.tap();
+    await queryClient.invalidateQueries({ queryKey: ['feed'] });
+    setRefreshing(false);
+  }
+
+  const header = (
+    <View>
+      <View style={styles.top}>
+        <Logo size={30} />
+        <IconButton name="search" label={t.search} onPress={() => router.push('/search')} />
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.moods} contentContainerStyle={styles.moodsContent}>
+        {MOODS.map((item) => {
+          const on = mood === item.value;
+          return (
+            <Touch
+              key={item.id} feedback="select" accessibilityLabel={t.moods[item.id]} accessibilityState={{ selected: on }}
+              onPress={() => {
+                setMood(on ? null : item.value);
+                if (tab === 'following') setTab(0);
+              }}
+              style={[styles.mood, mood !== null && !on && { opacity: 0.45 }]}>
+              <LinearGradient colors={item.colors} style={[styles.moodCircle, on && { borderColor: colors.text }]}>
+                <Character id={item.character} face={item.face} size={62} />
+              </LinearGradient>
+              <Text numberOfLines={1} style={styles.moodText}>{t.moods[item.id]}</Text>
+            </Touch>
+          );
+        })}
+      </ScrollView>
+      {!mood && daily.data?.pack && <DailyPack pack={daily.data.pack} />}
+      <View style={{ marginVertical: 16 }}>
+        <Segments options={[t.packs, t.singles, t.following]} value={tabIndex} onChange={setTab} />
+      </View>
+    </View>
+  );
+
+  const empty = list.data ? (
+    tab === 'following'
+      ? <Empty character="hayalet" face="aglayan" size={130} titleSize={22} title={t.followingEmpty} body={t.followingEmptyBody} style={{ paddingVertical: 24 }} />
+      : (
+        <Empty character="kedi" face="saskin" size={150} titleSize={22} title={t.feedEmpty} body={t.feedEmptyBody} style={{ paddingVertical: 24 }}>
+          <Button icon="plus" label={t.makeSticker} onPress={() => router.navigate('/create')} />
+        </Empty>
+      )
+  ) : <LoadState error={list.error} retry={() => list.refetch()} />;
 
   return (
-    <ScrollView
+    <FlatList
+      data={items}
+      numColumns={2}
+      keyExtractor={(item) => item.id}
       style={{ backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="never"
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}>
-      <Logo size={30} />
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.moods} contentContainerStyle={styles.moodsContent}>
-        {MOODS.map((mood) => (
-          <Touch key={mood.id} hop onPress={soon} style={styles.mood}>
-            <LinearGradient colors={mood.colors} style={styles.moodCircle}><Character id={mood.character} face={mood.face} size={62} /></LinearGradient>
-            <Text numberOfLines={1} style={styles.moodText}>{t.moods[mood.id]}</Text>
-          </Touch>
-        ))}
-      </ScrollView>
-      {feed && (
-        <>
-          <Touch onPress={soon} accessibilityLabel={`${t.packOfDay}: ${feed.packOfDay.name}`}>
-            <LinearGradient colors={['#1C1150', '#5B3FD9', '#A08BFF']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.hero, continuous]}>
-              <View style={styles.badge}><Text style={styles.badgeText}>{t.packOfDay}</Text></View>
-              <View style={styles.heroImage}>
-                <Image source={feed.packOfDay.cover} contentFit="contain" style={{ width: 196, height: 196 }} />
-                <View style={{ position: 'absolute', bottom: -4 }}><Caption width={210} size={20}>BUGÜN YOKUM</Caption></View>
-              </View>
-              <View style={{ width: 150 }}>
-                <Text style={styles.heroTitle}>{feed.packOfDay.name}</Text>
-                <Text style={styles.heroMeta}>{feed.packOfDay.author}{'\n'}{t.stickers(feed.packOfDay.stickerCount)}</Text>
-              </View>
-            </LinearGradient>
-          </Touch>
-          <View style={{ marginVertical: 16 }}><Segments options={[t.packs, t.singles, t.following]} value={tab} onChange={setTab} /></View>
-          {tab === 0 && (
-            <View style={styles.grid}>
-              {feed.packs.map((pack) => (
-                <Touch key={pack.id} onPress={soon} accessibilityLabel={pack.name}>
-                  <FoilBag width={column} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickerCount)} image={pack.cover} />
-                </Touch>
-              ))}
-            </View>
-          )}
-          {tab === 1 && (
-            <View style={styles.grid}>
-              {feed.stickers.map((sticker) => (
-                <Touch key={sticker.id} hop onPress={soon} accessibilityLabel={sticker.caption ?? undefined} style={[styles.single, continuous, { width: column, height: column }]}>
-                  <Image source={sticker.image} contentFit="contain" style={{ width: column * 0.8, height: column * 0.8 }} />
-                  {sticker.caption && <View style={{ position: 'absolute', bottom: 8 }}><Caption width={column} size={18}>{sticker.caption}</Caption></View>}
-                </Touch>
-              ))}
-            </View>
-          )}
-          {tab === 2 && (
-            <View style={{ alignItems: 'center', paddingVertical: 24, gap: 8 }}>
-              <Character id="hayalet" face="aglayan" size={130} />
-              <Title size={22} style={{ textAlign: 'center' }}>{t.followingEmpty}</Title>
-              <Body style={{ textAlign: 'center' }}>{t.followingEmptyBody}</Body>
-            </View>
-          )}
-          {feed.sample && <Text style={[text.small, { textAlign: 'center', marginTop: 22 }]}>{t.sampleFeed}</Text>}
-        </>
-      )}
-    </ScrollView>
+      contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
+      columnWrapperStyle={{ gap: 12, marginBottom: 16 }}
+      ListHeaderComponent={header}
+      ListEmptyComponent={empty}
+      ListFooterComponent={list.isFetchingNextPage ? <ActivityIndicator color={colors.textSecondary} /> : undefined}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.text} progressViewOffset={insets.top} />}
+      onEndReachedThreshold={0.6}
+      onEndReached={() => {
+        if (list.hasNextPage && !list.isFetchingNextPage) list.fetchNextPage();
+      }}
+      renderItem={({ item }) => 'covers' in item ? <PublicPackCard pack={item} width={column} /> : <Single sticker={item} size={column} />}
+    />
+  );
+}
+
+function DailyPack({ pack }: { pack: PackCard }) {
+  const t = useStrings();
+  const color = pack.color ?? FALLBACK_COLOR;
+  return (
+    <Touch
+      accessibilityLabel={`${t.packOfDay}: ${pack.title}`}
+      onPress={() => router.push({ pathname: '/p/[id]', params: { id: pack.id } })}>
+      <LinearGradient
+        colors={[mix(color, '#000000', 0.72), mix(color, '#000000', 0.2), mix(color, '#FFFFFF', 0.35)]}
+        start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.hero, continuous]}>
+        <View style={styles.badge}><Text style={styles.badgeText}>{t.packOfDay}</Text></View>
+        {pack.covers[0] && <Image source={{ uri: pack.covers[0].url }} contentFit="contain" transition={120} style={styles.heroImage} />}
+        <View style={{ width: '48%' }}>
+          <Text numberOfLines={3} style={styles.heroTitle}>{pack.title}</Text>
+          <Text numberOfLines={2} style={styles.heroMeta}>{pack.owner.username && `@${pack.owner.username}\n`}{t.stickers(pack.stickerCount)}</Text>
+        </View>
+      </LinearGradient>
+    </Touch>
+  );
+}
+
+function Single({ sticker, size }: { sticker: SingleSticker; size: number }) {
+  return (
+    <Touch accessibilityLabel={sticker.label ?? sticker.emojis.join(' ')}
+      onPress={() => router.push({ pathname: '/p/[id]', params: { id: sticker.pack.id } })}
+      style={[styles.single, continuous, { width: size, height: size }]}>
+      <Image source={{ uri: sticker.thumbUrl }} contentFit="contain" transition={120} style={{ width: size * 0.8, height: size * 0.8 }} />
+    </Touch>
   );
 }
 
 const styles = StyleSheet.create({
-  moods: { marginHorizontal: -gutter, marginTop: 14, marginBottom: 16, flexGrow: 0 },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  moods: { marginHorizontal: -gutter, marginTop: 10, marginBottom: 16, flexGrow: 0 },
   moodsContent: { paddingHorizontal: gutter, gap: 12 },
   mood: { width: 72, alignItems: 'center', gap: 5 },
-  moodCircle: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center' },
+  moodCircle: { width: 72, height: 72, borderRadius: 36, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   moodText: { color: colors.textSoft, fontSize: 13, fontWeight: '600' },
   hero: { height: 214, borderRadius: 32, overflow: 'hidden', padding: 20, justifyContent: 'space-between' },
-  heroImage: { position: 'absolute', right: -4, top: 6, alignItems: 'center' },
+  heroImage: { position: 'absolute', right: 0, top: 10, width: 194, height: 194 },
   heroTitle: { fontFamily: fonts.display, color: '#FFFFFF', fontSize: 25, lineHeight: 28, letterSpacing: -1.4 },
   heroMeta: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 8 },
   badge: { alignSelf: 'flex-start', backgroundColor: colors.text, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 5, transform: [{ rotate: '-3deg' }] },
   badgeText: { color: colors.background, fontSize: 13, fontWeight: '800' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, rowGap: 16 },
   single: { borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

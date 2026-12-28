@@ -37,7 +37,6 @@ function CharacterPanel({ layer, onChange }: { layer: CharacterLayer; onChange: 
       {FACE_IDS.map((face) => (
         <Touch
           key={face}
-          hop
           feedback="select"
           accessibilityLabel={face}
           accessibilityState={{ selected: face === layer.face }}
@@ -71,7 +70,6 @@ function TextPanel({ layer, onChange }: { layer: TextLayer; onChange: Patch }) {
         {TEXT_COLORS.map((color, i) => (
           <Touch
             key={color}
-            hop
             feedback="select"
             accessibilityLabel={t.textColors[i]}
             accessibilityState={{ selected: color === layer.color }}
@@ -116,7 +114,7 @@ export function CharacterPicker({ onPick }: { onPick: (id: CharacterId) => void 
       style={{ marginHorizontal: -gutter, flexGrow: 0 }}
       contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}
       renderItem={({ item }) => (
-        <Touch hop accessibilityLabel={item.name} onPress={() => onPick(item.id)} style={[styles.pick, continuous]}>
+        <Touch accessibilityLabel={item.name} onPress={() => onPick(item.id)} style={[styles.pick, continuous]}>
           <Character id={item.id} face="gulen" size={68} />
         </Touch>
       )}

@@ -52,7 +52,7 @@ export function EmojiSheet() {
           const on = chosen.includes(emoji);
           return (
             <Touch
-              key={emoji} hop feedback="select" onPress={() => toggle(emoji)}
+              key={emoji} feedback="select" onPress={() => toggle(emoji)}
               accessibilityLabel={emoji} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
               style={[styles.emoji, continuous, on && { borderColor: colors.text, backgroundColor: colors.selected }]}>
               <Text allowFontScaling={false} style={{ fontSize: 30 }}>{emoji}</Text>

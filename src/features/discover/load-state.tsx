@@ -1,0 +1,23 @@
+import { router } from 'expo-router';
+import { ActivityIndicator } from 'react-native';
+
+import { OfflineError } from '@/shared/api/errors';
+import { useStrings } from '@/shared/i18n';
+import { colors } from '@/shared/theme';
+import { Empty } from '@/shared/ui/empty';
+import { Button } from '@/shared/ui/primitives';
+
+/** Liste gelene kadar ya da gelmeyince gösterilen. */
+export function LoadState({ error, retry }: { error: Error | null; retry: () => void }) {
+  const t = useStrings();
+  if (!error) return <ActivityIndicator color={colors.textSecondary} style={{ paddingVertical: 60 }} />;
+  const offline = error instanceof OfflineError;
+  return (
+    <Empty
+      character={offline ? 'dunya' : 'robot'} face={offline ? 'uykulu' : 'saskin'} style={{ paddingVertical: 24 }}
+      title={offline ? t.offline : t.serverError} body={offline ? t.offlineBody : t.serverErrorBody}>
+      {offline && <Button label={t.makeSticker} onPress={() => router.navigate('/create')} />}
+      <Button tone="secondary" label={t.retry} onPress={retry} />
+    </Empty>
+  );
+}

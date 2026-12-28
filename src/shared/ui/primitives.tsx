@@ -1,6 +1,8 @@
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
+import { MOVE } from '@/shared/motion';
 import { colors, continuous, fonts } from '@/shared/theme';
 import { Icon, type IconName } from './icon';
 import { Touch } from './touch';
@@ -32,11 +34,12 @@ const TONES: Record<ButtonTone, { background: string; text: string }> = {
 };
 
 export function Button({
-  label, onPress, tone = 'primary', icon, disabled, style,
+  label, onPress, tone = 'primary', icon, disabled, style, background = TONES[tone].background, color: text = TONES[tone].text,
 }: {
   label: string; onPress: () => void; tone?: ButtonTone; icon?: IconName; disabled?: boolean; style?: StyleProp<ViewStyle>;
+  /** Başka uygulamanın rengiyle çizmek için. */
+  background?: string; color?: string;
 }) {
-  const { background, text } = TONES[tone];
   return (
     <Touch
       disabled={disabled}
@@ -54,8 +57,8 @@ export function Button({
 }
 
 export function IconButton({
-  name, label, onPress, disabled, background = colors.surface2,
-}: { name: IconName; label: string; onPress: () => void; disabled?: boolean; background?: string }) {
+  name, label, onPress, disabled, background = colors.surface2, color, filled,
+}: { name: IconName; label: string; onPress: () => void; disabled?: boolean; background?: string; color?: string; filled?: boolean }) {
   return (
     <Touch
       accessibilityLabel={label}
@@ -63,7 +66,7 @@ export function IconButton({
       disabled={disabled}
       onPress={onPress}
       style={[styles.iconButton, { backgroundColor: background, opacity: disabled ? 0.35 : 1 }]}>
-      <Icon name={name} />
+      <Icon name={name} color={color} filled={filled} />
     </Touch>
   );
 }
@@ -81,8 +84,12 @@ export function TopBar({ left, title, right }: { left?: ReactNode; title?: strin
 export function Segments({
   options, value, onChange,
 }: { options: readonly string[]; value: number; onChange: (index: number) => void }) {
+  const [width, setWidth] = useState(0);
+  const step = (width - 6 - (options.length - 1) * 2) / options.length;
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: withTiming(value * (step + 2), MOVE) }] }));
   return (
-    <View style={[styles.segments, continuous]} accessibilityRole="tablist">
+    <View style={[styles.segments, continuous]} accessibilityRole="tablist" onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      {width > 0 && <Animated.View pointerEvents="none" style={[styles.pill, continuous, { width: step }, pill]} />}
       {options.map((option, i) => (
         <Touch
           key={option}
@@ -90,7 +97,7 @@ export function Segments({
           accessibilityRole="tab"
           accessibilityState={{ selected: i === value }}
           onPress={() => onChange(i)}
-          style={[styles.segment, continuous, i === value && { backgroundColor: colors.surface3 }]}>
+          style={[styles.segment, continuous]}>
           <Text numberOfLines={1} style={[styles.segmentText, { color: i === value ? colors.text : colors.textSecondary }]}>
             {option}
           </Text>
@@ -116,6 +123,7 @@ const styles = StyleSheet.create({
   topSide: { flex: 1, flexDirection: 'row', gap: 8 },
   topTitle: { color: colors.text, fontSize: 17, fontWeight: '700', letterSpacing: -0.17 },
   segments: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 15, backgroundColor: colors.surface },
+  pill: { position: 'absolute', left: 3, top: 3, bottom: 3, borderRadius: 12, backgroundColor: colors.surface3 },
   segment: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
   segmentText: { fontSize: 15, fontWeight: '600' },
 });

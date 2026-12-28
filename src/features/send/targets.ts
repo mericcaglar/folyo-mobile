@@ -1,0 +1,27 @@
+import type { Pack, Sticker } from '@/features/packs/store';
+
+export type ChatApp = 'whatsapp' | 'telegram' | 'imessage';
+export type Target = ChatApp | 'other';
+
+export const targetColors: Record<Target, { background: string; text: string }> = {
+  whatsapp: { background: '#25D366', text: '#06240F' },
+  telegram: { background: '#2AABEE', text: '#FFFFFF' },
+  imessage: { background: '#5BD769', text: '#FFFFFF' },
+  other: { background: '#4A4A52', text: '#FFFFFF' },
+};
+
+export const targetsFor = (os: string): Target[] =>
+  os === 'ios' ? ['whatsapp', 'telegram', 'imessage', 'other'] : ['whatsapp', 'telegram', 'other'];
+
+/** Telegram, iMessage ve düz resim hareketli WebP'yi almaz. */
+export function stickersFor(target: Target, pack: Pack): Sticker[] {
+  return target === 'whatsapp' ? pack.stickers : pack.stickers.filter((s) => !s.animated);
+}
+
+/** Pakete WhatsApp'a eklendikten sonra konan ya da çıkarılan sticker sayısı. */
+export function changedSinceWhatsApp(pack: Pack): number {
+  if (!pack.inWhatsApp) return 0;
+  const before = new Set(pack.inWhatsApp);
+  const added = pack.stickers.filter((s) => !before.has(s.id)).length;
+  return added + (before.size - (pack.stickers.length - added));
+}

@@ -7,8 +7,7 @@ import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
-import { MIN_STICKERS, usePacks } from './store';
+import { isOwn, MIN_STICKERS, usePacks } from './store';
 
 export function PackScreen() {
   const t = useStrings();
@@ -34,7 +33,10 @@ export function PackScreen() {
           ))}
         </View>
       </ScrollView>
-      <Button icon="chat" label={t.addToChat} disabled={missing > 0} onPress={() => toast(t.chatSoon)} />
+      {isOwn(pack) && (
+        <Button tone="plain" label={pack.published ? t.discoverStatus : t.postIt} disabled={missing > 0} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} />
+      )}
+      <Button icon="chat" label={t.addToChat} disabled={missing > 0} onPress={() => router.push({ pathname: '/send', params: { id } })} />
     </Screen>
   );
 }

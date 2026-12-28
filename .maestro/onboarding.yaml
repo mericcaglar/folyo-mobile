@@ -1,0 +1,15 @@
+appId: com.pixel.folyosticker
+---
+- extendedWaitUntil: { visible: "Hadi başlayalım|Let’s go", timeout: 25000 }
+- takeScreenshot: 01-welcome
+- tapOn: "Hadi başlayalım|Let’s go"
+- extendedWaitUntil: { visible: "Hepsinden ver|Give me everything", timeout: 5000 }
+- tapOn: "Deli kediler|Crazy cats"
+- takeScreenshot: 02-interests
+- tapOn: "1 tane seçtim, devam|1 picked, continue"
+- extendedWaitUntil: { visible: "Şimdi değil|Not now", timeout: 5000 }
+- waitForAnimationToEnd
+- takeScreenshot: 03-notify
+- tapOn: "Şimdi değil|Not now"
+- waitForAnimationToEnd
+- takeScreenshot: 04-discover

@@ -24,17 +24,34 @@ const PATHS = {
   bell: 'M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15zM10 21h4',
   plus: 'M12 5v14M5 12h14',
   play: 'M8 5l11 7-11 7z',
+  telegram: 'M21 3L10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z',
+  share: 'M12 15V4M7.5 8L12 3.5 16.5 8M5 12.5V20h14v-7.5',
+  search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5',
+  flag: 'M6 21V4M6 5h12l-2.5 4L18 13H6',
+  heart: 'M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.2 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
+  link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
+  lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v2.5M12 18.5V21M4.2 7.5l2.2 1.3M17.6 15.2l2.2 1.3M4.2 16.5l2.2-1.3M17.6 8.8l2.2-1.3',
+  globe: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM3.5 12h17M12 3.5c3 2.5 3 14.500 0 17M12 3.5c-3 2.500-3 14.500 0 17',
+  vibrate: 'M9 4h6v16H9zM5 9v6M19 9v6',
+  star: 'M12 4l2.4 5 5.6.700-4.100 3.800 1.100 5.500L12 16.300 7 19l1.100-5.500L4 9.700l5.600-.700z',
+  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
+  user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500',
+  exit: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9.500',
+  card: 'M3.500 6.500h17v11h-17zM3.500 10.500h17M7 14.500h3',
+  sound: 'M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.7 7.7 0 0 1 0 11',
   chat: 'M12 4c5 0 8.5 3 8.5 7s-3.5 7-8.5 7c-1 0-2-.1-2.9-.4L4.5 20l1.2-3.7C4.3 15 3.5 13.2 3.5 11c0-4 3.5-7 8.5-7z',
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
 export function Icon({
-  name, size = 22, color = colors.text, weight = 2.2,
-}: { name: IconName; size?: number; color?: string; weight?: number }) {
+  name, size = 22, color = colors.text, weight = 2.2, filled,
+}: { name: IconName; size?: number; color?: string; weight?: number; filled?: boolean }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d={PATHS[name]} stroke={color} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={PATHS[name]} fill={filled ? color : 'none'} stroke={color} strokeWidth={weight} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }

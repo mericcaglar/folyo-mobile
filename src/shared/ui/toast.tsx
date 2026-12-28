@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
+import { dropIn, liftOut } from '@/shared/motion';
 import { colors } from '@/shared/theme';
 
 const useToast = create<{ message: string | null; count: number }>(() => ({ message: null, count: 0 }));
@@ -23,7 +24,7 @@ export function ToastHost() {
   }, [message, count]);
   if (!message) return null;
   return (
-    <Animated.View key={count} entering={FadeInUp.duration(220)} exiting={FadeOutUp.duration(160)} pointerEvents="none" style={[styles.pill, { top: top + 8 }]}>
+    <Animated.View key={count} entering={dropIn()} exiting={liftOut} pointerEvents="none" style={[styles.pill, { top: top + 8 }]}>
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   );

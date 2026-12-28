@@ -1,0 +1,71 @@
+import { Children, Fragment, type ReactNode } from 'react';
+import { StyleSheet, Switch, Text, View } from 'react-native';
+
+import { haptic } from '@/shared/haptics';
+import { colors, continuous } from '@/shared/theme';
+import { Icon, type IconName } from './icon';
+import { Touch } from './touch';
+
+/** Ayarlar biçimindeki yuvarlak satır kümesi. */
+export function Rows({ title, children }: { title?: string; children: ReactNode }) {
+  const items = Children.toArray(children);
+  return (
+    <View>
+      {title && <Text style={styles.heading}>{title}</Text>}
+      <View style={[styles.group, continuous]}>
+        {items.map((item, i) => (
+          <Fragment key={i}>
+            {i > 0 && <View style={styles.line} />}
+            {item}
+          </Fragment>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+type RowProps = { icon?: IconName; title: string; detail?: string; danger?: boolean; right?: ReactNode; onPress?: () => void };
+
+export function Row({ icon, title, detail, danger, right, onPress }: RowProps) {
+  const body = (
+    <>
+      {icon && <View style={[styles.icon, continuous]}><Icon name={icon} size={18} color={danger ? colors.dangerText : colors.text} /></View>}
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.title, danger && { color: colors.dangerText }]}>{title}</Text>
+        {detail && <Text style={styles.detail}>{detail}</Text>}
+      </View>
+      {right ?? (onPress && <Icon name="next" size={16} color="#7C7C85" />)}
+    </>
+  );
+  if (!onPress) return <View style={styles.row}>{body}</View>;
+  return <Touch accessibilityLabel={detail ? `${title}, ${detail}` : title} onPress={onPress} style={styles.row}>{body}</Touch>;
+}
+
+export function SwitchRow({ value, onChange, ...row }: Omit<RowProps, 'right' | 'onPress'> & { value: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <Row
+      {...row}
+      right={
+        <Switch
+          accessibilityLabel={row.title}
+          value={value}
+          trackColor={{ true: colors.success }}
+          onValueChange={(on) => {
+            haptic.toggle();
+            onChange(on);
+          }}
+        />
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: { color: colors.textSecondary, fontSize: 14, fontWeight: '600', marginLeft: 16, marginBottom: 8 },
+  group: { borderRadius: 22, backgroundColor: colors.surface, overflow: 'hidden' },
+  line: { height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,0.14)', marginLeft: 16 },
+  row: { minHeight: 56, paddingVertical: 8, paddingLeft: 16, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  icon: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.surface3, alignItems: 'center', justifyContent: 'center' },
+  title: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  detail: { color: colors.textSecondary, fontSize: 13, marginTop: 1 },
+});

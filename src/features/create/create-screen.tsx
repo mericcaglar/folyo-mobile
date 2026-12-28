@@ -85,7 +85,7 @@ export function CreateScreen() {
         style={{ marginHorizontal: -gutter }}
         contentContainerStyle={{ paddingHorizontal: gutter, gap: 10 }}
         renderItem={({ item }) => (
-          <Touch hop accessibilityLabel={item.name} onPress={() => fromCharacter(item.id)} style={[styles.character, continuous]}>
+          <Touch accessibilityLabel={t.characterNames[item.id]} onPress={() => fromCharacter(item.id)} style={[styles.character, continuous]}>
             <Character id={item.id} face="gulen" size={74} />
           </Touch>
         )}

@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInUp } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Character } from '@/shared/ui/character';
 import { Screen } from '@/shared/ui/screen';
@@ -9,6 +9,7 @@ import { Body, Button, Title } from '@/shared/ui/primitives';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { useSession } from '@/features/session/store';
+import { dropIn } from '@/shared/motion';
 import { colors, continuous } from '@/shared/theme';
 
 function Sample({ character, face, color, name, time, body }: {
@@ -40,10 +41,10 @@ export function NotificationsScreen() {
   };
   return (
     <Screen style={{ overflow: 'hidden' }}>
-      <Animated.View entering={FadeInUp.delay(150).springify()}>
+      <Animated.View entering={dropIn(120)}>
         <Sample character="terlik" face="kizgin" color="#295CB7" name={t.sampleMom} time={t.now} body={t.sampleMomBody} />
       </Animated.View>
-      <Animated.View entering={FadeInUp.delay(320).springify()} style={{ marginHorizontal: 12, marginTop: 9 }}>
+      <Animated.View entering={dropIn(200)} style={{ marginHorizontal: 12, marginTop: 9 }}>
         <Sample character="kalp" face="asik" color="#C31D36" name="@ornek.uzay" time={t.twoMinutes} body={t.sampleUserBody} />
       </Animated.View>
       <View style={styles.stage}>

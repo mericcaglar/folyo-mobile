@@ -11,7 +11,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
-import { FREE_PACKS, MAX_STICKERS, type Pack, usePacks } from './store';
+import { FREE_PACKS, isOwn, MAX_STICKERS, type Pack, usePacks } from './store';
 
 const NEW = 'new';
 
@@ -37,7 +37,9 @@ function PackRow({ pack, selected, onPress }: { pack: Pack; selected: boolean; o
 
 export function ChoosePackScreen() {
   const t = useStrings();
-  const packs = usePacks((s) => s.packs);
+  const allPacks = usePacks((s) => s.packs);
+  // Keşfet'ten alınan paket başkasınındır; içine sticker konmaz, sınırdan yemez.
+  const packs = allPacks.filter(isOwn);
   const result = useDraft((s) => s.result);
   const available = packs.find((p) => p.stickers.length < MAX_STICKERS);
   const [choice, setChoice] = useState(available?.id ?? NEW);

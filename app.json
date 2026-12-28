@@ -9,13 +9,22 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0F0F11",
     "ios": {
-      "bundleIdentifier": "app.folyosticker",
+      "bundleIdentifier": "com.pixel.folyosticker",
       "supportsTablet": false,
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "CFBundleAllowMixedLocalizations": true
+        "CFBundleAllowMixedLocalizations": true,
+        "LSApplicationQueriesSchemes": [
+          "whatsapp",
+          "tg"
+        ]
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.pixel.folyosticker"
+        ]
       }
     },
     "android": {
@@ -57,7 +66,12 @@
       "expo-secure-store",
       "expo-sqlite",
       "expo-font",
-      "expo-asset"
+      "expo-asset",
+      "@bacons/apple-targets",
+      "expo-sharing",
+      "./modules/subject-cutout/app.plugin.js",
+      "expo-video",
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true,

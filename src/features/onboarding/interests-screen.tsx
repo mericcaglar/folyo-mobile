@@ -49,7 +49,6 @@ export function InterestsScreen() {
             return (
               <Touch
                 key={tile.id}
-                hop
                 feedback="select"
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}

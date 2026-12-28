@@ -1,8 +1,1 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-  <application>
-    <!-- Model uygulama kurulurken iner, ilk kesimde beklenmez. -->
-    <meta-data
-      android:name="com.google.mlkit.vision.DEPENDENCIES"
-      android:value="subject_segment" />
-  </application>
-</manifest>
+<manifest />

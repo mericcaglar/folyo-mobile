@@ -3,10 +3,23 @@ import { Directory, File, Paths } from 'expo-file-system';
 
 const stickers = new Directory(Paths.document, 'stickers');
 
+export const stickerFile = (file: string) => new File(stickers, file);
 export const stickerUri = (file: string) => new File(stickers, file).uri;
 
-export async function writeSticker(bytes: Uint8Array, extension: 'webp' | 'png') {
+function ensureFolder() {
   if (!stickers.exists) stickers.create({ intermediates: true, idempotent: true });
+}
+
+/** Keşfet'teki bir dosyayı indirir, dosya adını döner. */
+export async function downloadSticker(url: string, extension: 'webp' | 'm4a' | 'opus') {
+  ensureFolder();
+  const name = `${Crypto.randomUUID()}.${extension}`;
+  await File.downloadFileAsync(url, new File(stickers, name));
+  return name;
+}
+
+export async function writeSticker(bytes: Uint8Array, extension: 'webp' | 'png') {
+  ensureFolder();
   const name = `${Crypto.randomUUID()}.${extension}`;
   await new File(stickers, name).write(bytes);
   return name;

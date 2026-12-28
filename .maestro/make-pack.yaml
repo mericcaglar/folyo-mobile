@@ -1,0 +1,31 @@
+appId: com.pixel.folyosticker
+---
+# Karakterden üç sticker, tek paket, sonra sohbet seçimi.
+- extendedWaitUntil: { visible: "Yap", timeout: 20000 }
+- repeat:
+    times: 3
+    commands:
+      - tapOn: "Yap"
+      - scrollUntilVisible: { element: "Kedi", timeout: 8000 }
+      - tapOn: "Kedi"
+      - extendedWaitUntil: { visible: "Yazı ekle", timeout: 6000 }
+      - tapOn: "Yazı ekle"
+      - tapOn: "Bitti"
+      - extendedWaitUntil: { visible: "Yeni paket.*", timeout: 8000 }
+      - tapOn: { text: "Pakete koy", index: 1 }
+      - extendedWaitUntil: { visible: "😂", timeout: 5000 }
+      - tapOn: "😂"
+      - tapOn: "Tamam, pakete koy"
+      - extendedWaitUntil: { visible: "Paketin hazır", timeout: 8000 }
+      - takeScreenshot: ready
+      - tapOn: "Paketlerime dön"
+- tapOn: "Benim paketim"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: pack
+- tapOn: "Sohbete ekle"
+- extendedWaitUntil: { visible: "Nereye ekleyelim.*", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: send
+- tapOn: "iMessage.*"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: send-imessage

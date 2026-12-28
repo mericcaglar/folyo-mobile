@@ -1,60 +1,68 @@
-import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { FlatList, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Character } from '@/shared/ui/character';
-import { Body, Segments, text, Title } from '@/shared/ui/primitives';
-import { useLanguage, useStrings } from '@/shared/i18n';
-import { haptic } from '@/shared/haptics';
+import { useMe, useProfilePacks, useUnreadCount } from '@/features/people/api';
+import { Avatar } from '@/features/people/avatar';
+import { Stats } from '@/features/people/stats';
+import { PublicPackCard } from '@/features/discover/pack-card';
 import { usePacks } from '@/features/packs/store';
-import { updateSettings, useSettings } from '@/shared/settings';
-import { colors, continuous, gutter } from '@/shared/theme';
+import { useStrings } from '@/shared/i18n';
+import { colors, gutter } from '@/shared/theme';
+import { Character } from '@/shared/ui/character';
+import { Glow } from '@/shared/ui/glow';
+import { Body, Button, IconButton, Title } from '@/shared/ui/primitives';
 
 export function ProfileScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
-  const haptics = useSettings((s) => s.haptics);
-  const language = useLanguage();
-  const stickerCount = usePacks((s) => s.packs.reduce((sum, p) => sum + p.stickers.length, 0));
+  const { width } = useWindowDimensions();
+  const { data: me } = useMe();
+  const unread = useUnreadCount().data?.count ?? 0;
+  const packs = usePacks((s) => s.packs);
+  const username = me?.username ?? null;
+  const published = useProfilePacks(username ?? '', username !== null);
+  const stickerCount = packs.reduce((sum, p) => sum + (p.from ? 0 : p.stickers.length), 0);
+
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.background }}
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}>
-      <Title size={32}>{t.profile}</Title>
-      <View style={{ alignItems: 'center', marginVertical: 24, gap: 6 }}>
-        <View style={styles.avatar}><Character id="uzayli" face="havali" size={104} /></View>
-        <Title size={24} style={{ marginTop: 8 }}>{t.guest}</Title>
-        <Text style={text.strong}>{t.stickers(stickerCount)}</Text>
-        <Body style={{ textAlign: 'center' }}>{t.guestBody}</Body>
-      </View>
-      <View style={[styles.group, continuous]}>
-        <View style={styles.row}>
-          <Text style={text.strong}>{t.haptics}</Text>
-          <Switch
-            accessibilityLabel={t.haptics}
-            value={haptics}
-            trackColor={{ true: colors.success }}
-            onValueChange={(on) => {
-              updateSettings({ haptics: on });
-              haptic.toggle();
-            }}
-          />
-        </View>
-        <View style={{ gap: 10 }}>
-          <Text style={text.strong}>{t.language}</Text>
-          <Segments
-            options={['Türkçe', 'English']}
-            value={language === 'tr' ? 0 : 1}
-            onChange={(i) => updateSettings({ language: i === 0 ? 'tr' : 'en' })}
-          />
-        </View>
-      </View>
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <Glow color="#3A6B2A" opacity={0.5} y="14%" />
+      <FlatList
+        data={published.data?.pages.flatMap((page) => page.items) ?? []}
+        numColumns={2} keyExtractor={(pack) => pack.id} showsVerticalScrollIndicator={false}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{ paddingTop: insets.top + 6, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90 }}
+        columnWrapperStyle={{ gap: 12, marginBottom: 16 }}
+        renderItem={({ item }) => <PublicPackCard pack={item} width={(width - gutter * 2 - 12) / 2} />}
+        onEndReached={() => {
+          if (published.hasNextPage && !published.isFetchingNextPage) published.fetchNextPage();
+        }}
+        ListHeaderComponent={
+          <View style={{ paddingBottom: 22 }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <View>
+                <IconButton name="bell" label={unread ? t.unreadNotifications(unread) : t.notifications} onPress={() => router.push('/notifications')} />
+                {unread > 0 && <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, width: 13, height: 13, borderRadius: 7, backgroundColor: '#FF3B5C', borderWidth: 2, borderColor: colors.background }} />}
+              </View>
+              <IconButton name="gear" label={t.settings} onPress={() => router.push('/settings')} />
+            </View>
+            <View style={{ alignItems: 'center', gap: 6 }}>
+              {username
+                ? <Avatar url={me!.avatarUrl} name={username} size={124} />
+                : <View style={{ width: 124, height: 124, borderRadius: 62, backgroundColor: '#3A6B2A', alignItems: 'center', justifyContent: 'center' }}><Character id="uzayli" face="havali" size={104} /></View>}
+              <Title size={26} style={{ marginTop: 8 }}>{username ? `@${username}` : t.guest}</Title>
+              <Body style={{ textAlign: 'center' }}>{username ? me!.bio ?? t.stickers(stickerCount) : t.guestBody}</Body>
+            </View>
+            <Stats items={username
+              ? [{ value: me!.takeCount, label: t.statTaken }, { value: me!.followerCount, label: t.statFollowers }, { value: me!.followingCount, label: t.statFollowing }]
+              : [{ value: stickerCount, label: t.statStickers }, { value: packs.length, label: t.statPacks }, { value: me?.followingCount ?? 0, label: t.statFollowing }]}
+            />
+            {username
+              ? <Button tone="secondary" label={t.editProfile} onPress={() => router.push('/settings/profile')} />
+              : <Button tone="secondary" icon="user" label={t.pickName} onPress={() => router.push('/account')} />}
+          </View>
+        }
+      />
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  avatar: { width: 124, height: 124, borderRadius: 62, backgroundColor: '#3A6B2A', alignItems: 'center', justifyContent: 'center' },
-  group: { backgroundColor: colors.surface, borderRadius: 26, padding: 18, gap: 20 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44 },
-});

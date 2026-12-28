@@ -1,8 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, Keyframe, useReducedMotion } from 'react-native-reanimated';
+import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Character } from '@/shared/ui/character';
@@ -11,7 +10,7 @@ import { Screen } from '@/shared/ui/screen';
 import { Button, text } from '@/shared/ui/primitives';
 import type { CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
-import { haptic } from '@/shared/haptics';
+import { EASE_OUT } from '@/shared/motion';
 import { colors } from '@/shared/theme';
 
 type Item = { x: number; y: number; size: number; turn: number; photo?: number; character?: CharacterId };
@@ -28,14 +27,12 @@ const PILE: Item[] = [
   { x: 132, y: 516, size: 112, turn: 8, photo: require('@/assets/foto/kahve.webp') },
   { x: 238, y: 554, size: 108, turn: 10, character: 'hayalet' },
 ];
-const FALL = 620;
-const GAP = 70;
+const GAP = 45;
 
-const fall = new Keyframe({
-  0: { transform: [{ translateY: -760 }, { rotate: '-24deg' }] },
-  72: { transform: [{ translateY: 0 }, { rotate: '3deg' }], easing: Easing.in(Easing.quad) },
-  86: { transform: [{ translateY: -14 }, { rotate: '-1deg' }], easing: Easing.out(Easing.quad) },
-  100: { transform: [{ translateY: 0 }, { rotate: '0deg' }], easing: Easing.in(Easing.quad) },
+/** Sticker'lar yerlerine yumuşakça iner ve durur. */
+const settle = new Keyframe({
+  0: { opacity: 0, transform: [{ translateY: -56 }, { scale: 0.96 }] },
+  100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }], easing: EASE_OUT },
 });
 
 export function WelcomeScreen() {
@@ -44,12 +41,6 @@ export function WelcomeScreen() {
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
   const k = Math.min(width / 390, height / 844);
-
-  useEffect(() => {
-    if (still) return;
-    const timers = PILE.map((_, i) => setTimeout(haptic.land, i * GAP + FALL * 0.72));
-    return () => timers.forEach(clearTimeout);
-  }, [still]);
 
   return (
     <Screen style={{ overflow: 'hidden' }}>
@@ -61,7 +52,7 @@ export function WelcomeScreen() {
         <Animated.View
           key={i}
           pointerEvents="none"
-          entering={still ? undefined : fall.duration(FALL).delay(i * GAP)}
+          entering={still ? undefined : settle.duration(520).delay(i * GAP)}
           style={{ position: 'absolute', left: width / 2 + (item.x - 195) * k, bottom: (item.y - item.size) * k + insets.bottom }}>
           <View style={{ transform: [{ rotate: `${item.turn}deg` }] }}>
             {item.character

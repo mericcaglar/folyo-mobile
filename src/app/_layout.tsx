@@ -11,7 +11,11 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Screen } from '@/shared/ui/screen';
 import { ToastHost } from '@/shared/ui/toast';
 import { Body, Button } from '@/shared/ui/primitives';
-import { useStrings } from '@/shared/i18n';
+import { useLanguage, useStrings, useStringsRefresh } from '@/shared/i18n';
+import { ApiProvider } from '@/shared/api/query';
+import { useProfileSync } from '@/features/people/use-profile-sync';
+import { usePush } from '@/features/people/use-push';
+import { useMessagesSync } from '@/features/send/use-messages-sync';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/shared/theme';
 
@@ -30,6 +34,11 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Unbounded_800ExtraBold, Unbounded_900Black, Caveat_700Bold });
   const { onboarded, guest, guestFailed, startGuest } = useSession();
   const ready = (fontsLoaded || fontError) && (guest || guestFailed);
+
+  useStringsRefresh(useLanguage());
+  useMessagesSync();
+  useProfileSync();
+  usePush();
 
   useEffect(() => {
     startGuest();
@@ -51,6 +60,7 @@ export default function RootLayout() {
   }
 
   return (
+    <ApiProvider>
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
@@ -70,9 +80,25 @@ export default function RootLayout() {
           <Stack.Screen name="pack/delete" options={sheet} />
           <Stack.Screen name="pack/ready" options={{ animation: 'fade', gestureEnabled: false }} />
           <Stack.Screen name="pack/[id]" />
+          <Stack.Screen name="send/index" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="send/[target]" />
+          <Stack.Screen name="p/[id]" />
+          <Stack.Screen name="u/[username]" />
+          <Stack.Screen name="u/menu" options={sheet} />
+          <Stack.Screen name="search" options={{ animation: 'fade' }} />
+          <Stack.Screen name="report" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="notifications" />
+          <Stack.Screen name="account" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="publish/[id]" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="settings/index" />
+          <Stack.Screen name="settings/profile" />
+          <Stack.Screen name="settings/blocked" />
+          <Stack.Screen name="settings/help" />
+          <Stack.Screen name="settings/delete-account" />
         </Stack.Protected>
       </Stack>
       <ToastHost />
     </GestureHandlerRootView>
+    </ApiProvider>
   );
 }

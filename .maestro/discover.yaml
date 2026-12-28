@@ -1,0 +1,35 @@
+appId: com.pixel.folyosticker
+---
+- tapOn: "Keşfet"
+- extendedWaitUntil: { visible: "Günün paketi.*", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: d1-feed
+- tapOn: "Tek tek"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: d2-singles
+- tapOn: "Uykum var"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: d3-mood
+- tapOn: "Uykum var"
+- tapOn: "Ara"
+- waitForAnimationToEnd: { timeout: 1500 }
+- inputText: "pazartesi"
+- extendedWaitUntil: { visible: "Pazartesi sendromu.*", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: d4-search
+- tapOn: "Pazartesi sendromu.*"
+- extendedWaitUntil: { visible: "Takip et|Takiptesin", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: d5-pack
+- tapOn: "Takip et"
+- extendedWaitUntil: { visible: "Takiptesin", timeout: 5000 }
+- tapOn: "Beğen"
+- extendedWaitUntil: { visible: "Beğeniyi geri al", timeout: 5000 }
+- takeScreenshot: d6-followed
+- tapOn: "Sohbete ekle"
+- extendedWaitUntil: { visible: "Nereye ekleyelim.*", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: d7-send
+- tapOn: "Kapat"
+- tapOn: "Geri"
+- tapOn: "Vazgeç"

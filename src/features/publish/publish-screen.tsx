@@ -1,0 +1,133 @@
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { LoadState } from '@/features/discover/load-state';
+import { useMe } from '@/features/people/api';
+import { usePacks } from '@/features/packs/store';
+import { errorCode } from '@/shared/api/errors';
+import { stickerUri } from '@/shared/files';
+import { compact } from '@/shared/format';
+import { useLanguage, useStrings } from '@/shared/i18n';
+import { colors, continuous, gutter } from '@/shared/theme';
+import { Empty } from '@/shared/ui/empty';
+import { FoilBag } from '@/shared/ui/foil-bag';
+import { Glow } from '@/shared/ui/glow';
+import { Button, IconButton, TopBar } from '@/shared/ui/primitives';
+import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
+import { Screen } from '@/shared/ui/screen';
+import { toast } from '@/shared/ui/toast';
+import { Touch } from '@/shared/ui/touch';
+import { CATEGORIES, type Category, publish, unpublish, useOwnPack } from './publish';
+import { RejectedView } from './rejected-view';
+
+export function PublishScreen() {
+  const t = useStrings();
+  const language = useLanguage();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const pack = usePacks((s) => s.packs.find((p) => p.id === id));
+  const updatePack = usePacks((s) => s.updatePack);
+  const me = useMe();
+  const remote = useOwnPack(pack?.published?.id);
+  const [name, setName] = useState(pack?.name ?? '');
+  const [category, setCategory] = useState<Category>((pack?.published?.category as Category) ?? 'komik');
+  const [mine, setMine] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  const close = <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} title={t.postIt} />;
+  const waiting = !me.data || (pack?.published && !remote.data && errorCode(remote.error) !== 'pack_not_found');
+  if (!pack) return <Screen>{close}</Screen>;
+  if (waiting) {
+    return <Screen>{close}<View style={{ flex: 1, justifyContent: 'center' }}><LoadState error={me.error ?? remote.error} retry={() => { me.refetch(); remote.refetch(); }} /></View></Screen>;
+  }
+  if (!me.data.username) return <Redirect href={{ pathname: '/account', params: { packId: id } }} />;
+
+  async function run(work: () => Promise<unknown>) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await work();
+      setEditing(false);
+    } catch (error) {
+      console.warn('Yayınlama olmadı', error);
+      toast(errorCode(error) === 'text_not_allowed' ? t.titleRude : t.actionFailed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const status = remote.data?.status;
+  if (remote.data && !editing) {
+    if (status === 'in_review') {
+      return (
+        <Screen>{close}
+          <Empty character="kopek" face="havali" size={230} titleSize={32} title={t.onItsWay} body={t.onItsWayBody} style={{ flex: 1 }} />
+          <Button label={t.backToDiscover} onPress={() => router.dismissTo('/')} />
+        </Screen>
+      );
+    }
+    if (status === 'rejected' || status === 'hidden') return <RejectedView pack={remote.data} busy={busy} run={run} />;
+    if (status === 'published') {
+      return (
+        <Screen>{close}
+          <Empty
+            character="kedi" face="havali" size={200} titleSize={30} title={t.isLive} style={{ flex: 1 }}
+            body={t.liveStats(compact(remote.data.takeCount, language), compact(remote.data.likeCount, language))}
+          />
+          <View style={{ gap: 9 }}>
+            <Button label={t.seeInDiscover} onPress={() => router.push({ pathname: '/p/[id]', params: { id: remote.data.id } })} />
+            <Button tone="secondary" label={t.updatePost} disabled={busy} onPress={() => setEditing(true)} />
+            <Button tone="plain" label={t.takeDown} disabled={busy} onPress={() => run(() => unpublish(remote.data.id))} />
+          </View>
+        </Screen>
+      );
+    }
+  }
+
+  const cover = pack.stickers[0];
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <Screen>
+        <Glow color={pack.color} opacity={0.33} y="24%" />
+        {close}
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14, paddingBottom: 20 }}>
+          <View style={{ alignItems: 'center', transform: [{ rotate: '-4deg' }] }}>
+            <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} image={cover && { uri: stickerUri(cover.file) }} />
+          </View>
+          <Text style={styles.heading}>{t.name}</Text>
+          <TextInput accessibilityLabel={t.packName} value={name} onChangeText={setName} maxLength={40} returnKeyType="done" style={[styles.input, continuous]} />
+          <Text style={styles.heading}>{t.whereToPost}</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter, marginBottom: 18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: gutter }}>
+            {CATEGORIES.map((item) => {
+              const on = item === category;
+              return (
+                <Touch key={item} feedback="select" accessibilityState={{ selected: on }} onPress={() => setCategory(item)} style={[styles.chip, on && { backgroundColor: colors.text }]}>
+                  <Text style={[styles.chipText, on && { color: colors.background }]}>{t.categories[item]}</Text>
+                </Touch>
+              );
+            })}
+          </ScrollView>
+          <Rows>
+            {pack.stickers.some((s) => s.ai) ? <Row title={t.aiLabel} right={<Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t.always}</Text>} /> : null}
+            <SwitchRow title={t.rights} detail={t.rightsBody} value={mine} onChange={setMine} />
+          </Rows>
+        </ScrollView>
+        <Button
+          label={busy ? t.sending : t.share} disabled={!mine || !name.trim() || busy}
+          onPress={() => run(async () => {
+            if (name.trim() !== pack.name) updatePack(pack.id, { name: name.trim() });
+            await publish(pack.id, category);
+          })}
+        />
+      </Screen>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  heading: { color: colors.textSecondary, fontSize: 15, fontWeight: '600', marginTop: 20, marginBottom: 9 },
+  input: { minHeight: 54, borderRadius: 18, backgroundColor: colors.surface, color: colors.text, fontSize: 17, fontWeight: '600', paddingHorizontal: 16 },
+  chip: { height: 44, paddingHorizontal: 17, borderRadius: 22, backgroundColor: colors.surface2, justifyContent: 'center' },
+  chipText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+});

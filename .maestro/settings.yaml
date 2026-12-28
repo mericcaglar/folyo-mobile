@@ -1,0 +1,28 @@
+appId: com.pixel.folyosticker
+---
+- tapOn: "Profil"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: s1-profile
+- tapOn: "Bildirimler"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: s2-notifications
+- tapOn: "Geri"
+- tapOn: "Ayarlar"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: s3-settings
+- tapOn: "Bize yaz.*"
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Mesajın"
+- inputText: "Maestro denemesi"
+- takeScreenshot: s4-help
+- hideKeyboard
+- scrollUntilVisible: { element: "Gönder", timeout: 5000 }
+- tapOn: "Gönder"
+- extendedWaitUntil: { visible: "Mesajın bize geldi", timeout: 8000 }
+- tapOn: "Geri"
+- scrollUntilVisible: { element: "Hesabı sil", timeout: 5000 }
+- tapOn: "Hesabı sil"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: s5-delete
+- tapOn: "Vazgeçtim, kalıyorum"
+- tapOn: "Geri"
