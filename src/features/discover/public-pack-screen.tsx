@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, Share, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSignInPrompt } from '@/features/account/sign-in-prompt';
 import { FollowButton } from '@/features/people/follow-button';
 import { errorCode } from '@/shared/api/errors';
 import { compact } from '@/shared/format';
@@ -27,13 +28,18 @@ export function PublicPackScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: pack, error, refetch } = usePublicPack(id);
   const [busy, setBusy] = useState(false);
+  const [taken, setTaken] = useState(false);
+  // Sohbete ekleme bitip buraya dönünce sorulur.
+  useSignInPrompt(taken);
   const cell = (width - gutter * 2 - 18) / 3;
 
   async function add() {
     if (!pack || busy) return;
     setBusy(true);
     try {
-      router.push({ pathname: '/send', params: { id: await takePack(pack) } });
+      const local = await takePack(pack);
+      setTaken(true);
+      router.push({ pathname: '/send', params: { id: local } });
     } catch (problem) {
       console.warn('Paket indirilemedi', problem);
       toast(t.downloadFailed);

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Linking, Share, Text } from 'react-native';
 
 import { CAN_SIGN_IN } from '@/features/account/availability';
-import { signInWithApple } from '@/features/account/sign-in';
+import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
 import { updateMe, useMe } from '@/features/people/api';
 import { useSession } from '@/features/session/store';
 import { useLanguage, useStrings } from '@/shared/i18n';
@@ -20,20 +20,13 @@ export function SettingsScreen() {
   const { haptics, autoplaySound } = useSettings();
   const signOut = useSession((s) => s.signOut);
   const { data: me } = useMe();
+  const { signIn } = useAppleSignIn();
 
   function changeLanguage(index: number) {
     const next = index === 0 ? 'tr' : 'en';
     updateSettings({ language: next });
     // Bildirimler bu dilde gelir; ağ yoksa bir sonraki açılışta eşitlenir.
     updateMe({ locale: next }).catch(() => {});
-  }
-
-  async function signIn() {
-    try {
-      await signInWithApple();
-    } catch {
-      toast(t.signInFailed);
-    }
   }
 
   return (

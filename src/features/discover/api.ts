@@ -56,12 +56,6 @@ export const useSearch = (q: string) =>
     placeholderData: (previous) => previous,
   });
 
-export const useTrending = () =>
-  useQuery({
-    queryKey: ['config'], staleTime: Infinity,
-    queryFn: ({ signal }) => api<{ trendingSearches: string[]; aiIdeas: { tr: string[]; en: string[] } }>('/config', { signal }),
-  });
-
 export async function likePack(id: string, on: boolean) {
   const patch = (next: Partial<PackDetail>) =>
     queryClient.setQueryData<PackDetail>(['pack', id], (old) => old && { ...old, ...next });

@@ -312,8 +312,6 @@
   "block": "Engelle",
   "blockBody": "Paketlerini görmezsin, haberi olmaz",
   "blocked": "@{name} engellendi",
-  "accountTitle": "Paketi kim\nyaptı diyelim?",
-  "accountBody": "Herkes sadece bu adı görür.",
   "username": "Kullanıcı adın",
   "usernameSample": "ornek.gozluk",
   "usernameRule": "En az 3 karakter; harf, rakam, nokta ve alt çizgi.",
@@ -506,5 +504,45 @@
     "kardanadam": "Kardan adam",
     "beyin": "Beyin"
   },
-  "pickName": "Adını seç"
+  "pickName": "Adını seç",
+  "pickNameTitle": "Sana ne\ndiyelim?",
+  "pickNameBody": "Herkes bu adı görür. Sonra değiştirirsin.",
+  "pickNameDone": "Bu benim",
+  "usernameStatus": {
+    "short": "En az 3 karakter; harf, rakam, nokta, alt çizgi.",
+    "checking": "Bakıyorum…",
+    "free": "Müsait, senin olsun",
+    "taken": "Bu ad alınmış. Bunlar boşta:",
+    "rude": "Bunu kullanamazsın, başka dene.",
+    "offline": "İnternet yok, adını sonra seçersin."
+  },
+  "usernameWords": {
+    "first": [
+      "uykulu",
+      "mavi",
+      "sinirli",
+      "deli",
+      "havali",
+      "utangac",
+      "minik",
+      "tembel"
+    ],
+    "second": [
+      "koala",
+      "terlik",
+      "cay",
+      "kedi",
+      "limon",
+      "panda",
+      "simit",
+      "robot"
+    ]
+  },
+  "signInSheetTitle": "Telefon değişirse\npaketlerin gelsin",
+  "signInSheetBody": "Apple ile bağlan. Yayınladığın paketler, takipçilerin ve AI hakların yeni telefonuna gelir.",
+  "phoneOld": "Eski",
+  "phoneNew": "Yeni",
+  "stayGuest": "Misafir kalayım",
+  "signInPrivacy": "Adını ve e-postanı istemiyoruz.",
+  "signedIn": "Apple ile bağlandın"
 }

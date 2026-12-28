@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { FlatList, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useSignInPrompt } from '@/features/account/sign-in-prompt';
 import { useMe, useProfilePacks, useUnreadCount } from '@/features/people/api';
 import { Avatar } from '@/features/people/avatar';
 import { Stats } from '@/features/people/stats';
@@ -15,6 +16,7 @@ import { Body, Button, IconButton, Title } from '@/shared/ui/primitives';
 
 export function ProfileScreen() {
   const t = useStrings();
+  useSignInPrompt();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { data: me } = useMe();

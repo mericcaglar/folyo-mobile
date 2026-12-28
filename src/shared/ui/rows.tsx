@@ -1,7 +1,6 @@
 import { Children, Fragment, type ReactNode } from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 
-import { haptic } from '@/shared/haptics';
 import { colors, continuous } from '@/shared/theme';
 import { Icon, type IconName } from './icon';
 import { Touch } from './touch';
@@ -41,22 +40,17 @@ export function Row({ icon, title, detail, danger, right, onPress }: RowProps) {
   return <Touch accessibilityLabel={detail ? `${title}, ${detail}` : title} onPress={onPress} style={styles.row}>{body}</Touch>;
 }
 
-export function SwitchRow({ value, onChange, ...row }: Omit<RowProps, 'right' | 'onPress'> & { value: boolean; onChange: (on: boolean) => void }) {
+/** Satırın her yeri anahtarı çevirir; yalnız küçük anahtarı tutturmak gerekmez. */
+export function SwitchRow({ value, onChange, icon, title, detail }: Omit<RowProps, 'right' | 'onPress' | 'danger'> & { value: boolean; onChange: (on: boolean) => void }) {
   return (
-    <Row
-      {...row}
-      right={
-        <Switch
-          accessibilityLabel={row.title}
-          value={value}
-          trackColor={{ true: colors.success }}
-          onValueChange={(on) => {
-            haptic.toggle();
-            onChange(on);
-          }}
-        />
-      }
-    />
+    <Touch
+      feedback="toggle" accessibilityRole="switch" accessibilityState={{ checked: value }}
+      accessibilityLabel={detail ? `${title}, ${detail}` : title} onPress={() => onChange(!value)}>
+      <Row
+        icon={icon} title={title} detail={detail}
+        right={<View pointerEvents="none"><Switch value={value} trackColor={{ true: colors.success }} /></View>}
+      />
+    </Touch>
   );
 }
 

@@ -91,7 +91,7 @@ export function PublishScreen() {
       <Screen>
         <Glow color={pack.color} opacity={0.33} y="24%" />
         {close}
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 14, paddingBottom: 20 }}>
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 14, paddingBottom: 20 }}>
           <View style={{ alignItems: 'center', transform: [{ rotate: '-4deg' }] }}>
             <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} image={cover && { uri: stickerUri(cover.file) }} />
           </View>

@@ -11,6 +11,7 @@
     "ios": {
       "bundleIdentifier": "com.pixel.folyosticker",
       "supportsTablet": false,
+      "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false
       },

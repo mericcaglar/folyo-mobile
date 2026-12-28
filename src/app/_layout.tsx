@@ -67,6 +67,7 @@ export default function RootLayout() {
         <Stack.Protected guard={!onboarded}>
           <Stack.Screen name="onboarding/index" />
           <Stack.Screen name="onboarding/interests" />
+          <Stack.Screen name="onboarding/username" />
           <Stack.Screen name="onboarding/notifications" />
         </Stack.Protected>
         <Stack.Protected guard={onboarded}>
@@ -89,6 +90,7 @@ export default function RootLayout() {
           <Stack.Screen name="report" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="account" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="sign-in" options={sheet} />
           <Stack.Screen name="publish/[id]" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="settings/index" />
           <Stack.Screen name="settings/profile" />

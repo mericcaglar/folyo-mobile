@@ -312,8 +312,6 @@
   "block": "Block",
   "blockBody": "You won’t see their packs, they won’t know",
   "blocked": "@{name} is blocked",
-  "accountTitle": "Who should we\nsay made it?",
-  "accountBody": "This name is all people see.",
   "username": "Username",
   "usernameSample": "ornek.gozluk",
   "usernameRule": "At least 3 characters: letters, numbers, dots and underscores.",
@@ -506,5 +504,45 @@
     "kardanadam": "Snowman",
     "beyin": "Brain"
   },
-  "pickName": "Pick your name"
+  "pickName": "Pick your name",
+  "pickNameTitle": "What do we\ncall you?",
+  "pickNameBody": "Everyone sees this. You can change it later.",
+  "pickNameDone": "That’s me",
+  "usernameStatus": {
+    "short": "At least 3: letters, numbers, dots, underscores.",
+    "checking": "Checking…",
+    "free": "It’s free. All yours",
+    "taken": "That one’s taken. These are free:",
+    "rude": "You can’t use that one. Try another.",
+    "offline": "You’re offline. Pick a name later."
+  },
+  "usernameWords": {
+    "first": [
+      "sleepy",
+      "blue",
+      "angry",
+      "crazy",
+      "cool",
+      "shy",
+      "tiny",
+      "lazy"
+    ],
+    "second": [
+      "koala",
+      "slipper",
+      "tea",
+      "cat",
+      "lemon",
+      "panda",
+      "bagel",
+      "robot"
+    ]
+  },
+  "signInSheetTitle": "New phone?\nBring your packs",
+  "signInSheetBody": "Connect with Apple. The packs you shared, your followers and your AI packs move to your new phone.",
+  "phoneOld": "Old",
+  "phoneNew": "New",
+  "stayGuest": "Stay a guest",
+  "signInPrivacy": "We don’t ask for your name or email.",
+  "signedIn": "Connected with Apple"
 }

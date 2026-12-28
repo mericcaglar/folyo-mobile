@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } fr
 
 import { PersonRow } from '@/features/people/person-row';
 import { startDraft } from '@/features/draft/store';
+import { useConfig } from '@/shared/api/config';
 import { characterColor, CHARACTERS } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -13,7 +14,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Button } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
-import { useSearch, useTrending } from './api';
+import { useSearch } from './api';
 import { LoadState } from './load-state';
 import { PublicPackCard } from './pack-card';
 import { matchCharacters } from './match-characters';
@@ -24,7 +25,7 @@ export function SearchScreen() {
   const [text, setText] = useState('');
   const term = useDeferredValue(text.trim());
   const { data, error, isFetching, refetch } = useSearch(term);
-  const trending = useTrending().data?.trendingSearches ?? [];
+  const trending = useConfig().data?.trendingSearches ?? [];
   const characters = matchCharacters(term, CHARACTERS.map(({ id }) => ({ id, name: t.characterNames[id] })));
   const cell = (width - gutter * 2 - 18) / 3;
   const nothing = term && data && !isFetching && !data.packs.length && !data.users.length && !characters.length;
@@ -42,7 +43,7 @@ export function SearchScreen() {
         </View>
         <Touch onPress={() => router.back()} style={styles.cancel}><Text style={styles.cancelText}>{t.cancel}</Text></Touch>
       </View>
-      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 60 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingBottom: 60 }}>
         {!term && trending.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}>
             {trending.map((word) => (

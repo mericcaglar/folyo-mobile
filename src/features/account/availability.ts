@@ -1,2 +1,4 @@
-/** Apple ile giriş isteğe bağlıdır ve şimdilik kapalı; `1` olunca Ayarlar'da görünür. */
-export const CAN_SIGN_IN = process.env.EXPO_PUBLIC_SIGN_IN === '1';
+import { Platform } from 'react-native';
+
+/** Apple ile giriş yalnız iPhone'da var. Zorunlu değildir; misafir her şeyi yapabilir. */
+export const CAN_SIGN_IN = Platform.OS === 'ios';

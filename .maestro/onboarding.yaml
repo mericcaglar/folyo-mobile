@@ -7,7 +7,23 @@ appId: com.pixel.folyosticker
 - tapOn: "Deli kediler|Crazy cats"
 - takeScreenshot: 02-interests
 - tapOn: "1 tane seçtim, devam|1 picked, continue"
-- extendedWaitUntil: { visible: "Şimdi değil|Not now", timeout: 5000 }
+# Adı olan misafire (silip yükleyen) sorulmaz.
+- runFlow:
+    when: { visible: "Sana ne.*|What do we.*" }
+    commands:
+      - waitForAnimationToEnd: { timeout: 1500 }
+      - takeScreenshot: 02a-empty
+      - inputText: "ornek.kedi"
+      - extendedWaitUntil: { visible: "Bu ad alınmış.*|That one’s taken.*", timeout: 8000 }
+      - waitForAnimationToEnd: { timeout: 2000 }
+      - takeScreenshot: 02b-taken
+      - eraseText: 12
+      - inputText: "Şöför ${Math.floor(Math.random() * 1000000)}"
+      - extendedWaitUntil: { visible: "Müsait.*|It’s free.*", timeout: 8000 }
+      - waitForAnimationToEnd: { timeout: 2500 }
+      - takeScreenshot: 02c-free
+      - tapOn: "Bu benim|That’s me"
+- extendedWaitUntil: { visible: "Şimdi değil|Not now", timeout: 8000 }
 - waitForAnimationToEnd
 - takeScreenshot: 03-notify
 - tapOn: "Şimdi değil|Not now"
