@@ -5,6 +5,7 @@ import { MIN_STICKERS } from '@/features/packs/store';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
@@ -17,7 +18,7 @@ export function RejectedView({ pack, busy, run }: { pack: OwnPack; busy: boolean
     <Screen>
       <Glow color="#2CA8D9" opacity={0.3} y="34%" />
       <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
-      <View style={{ alignItems: 'center', marginTop: 10 }}><Character id="tavsan" face="aglayan" size={190} /></View>
+      <View style={{ alignItems: 'center', marginTop: 10 }}><Floating><Character id="robot" face="aglayan" size={190} /></Floating></View>
       <Title size={29} style={{ textAlign: 'center' }}>{t.rejected}</Title>
       <Body style={{ textAlign: 'center', marginTop: 10, marginBottom: 22 }}>{t.rejectedBody}</Body>
       <Rows>
