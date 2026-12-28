@@ -8,7 +8,7 @@ import { stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { EASE_IN_OUT, EASE_OUT } from '@/shared/motion';
-import { hologram } from '@/shared/theme';
+import { gutter, hologram } from '@/shared/theme';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
 import { Floating } from '@/shared/ui/living';
@@ -83,7 +83,7 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
 
   return (
     <View style={{ width: STAGE.width * scale, height: STAGE.height * scale }}>
-      <Animated.View entering={still ? undefined : burst} style={[StyleSheet.absoluteFill, { opacity: 0.55 }]}><Glow color="#FFFFFF" opacity={0.32} y="46%" /></Animated.View>
+      <Animated.View entering={still ? undefined : burst} style={[StyleSheet.absoluteFill, { left: -gutter, right: -gutter, opacity: 0.55 }]}><Glow color="#FFFFFF" opacity={0.32} y="50%" width="50%" /></Animated.View>
       {CONFETTI.map(({ x, y, turn, color }, i) => (
         <Animated.View
           key={i} entering={still ? undefined : rise((x - MOUTH.x) * scale, (y - MOUTH.y) * scale).duration(760).delay(RISE + (i % 5) * 24)}

@@ -871,5 +871,7 @@
   "keepAsIs": "Keep it as it is",
   "fiveAiPacks": "5 AI packs",
   "fiveAiPacksBody": "One-time, never expires",
-  "aiOneMore": "One more"
+  "aiOneMore": "One more",
+  "moreForChat_one": "Add {n} more sticker to use it in chats.",
+  "moreForChat_other": "Add {n} more stickers to use it in chats."
 }
