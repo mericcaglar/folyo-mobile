@@ -892,5 +892,8 @@
   "addedToPackMissing_one": "Added to “{name}”. Add {n} more for WhatsApp.",
   "addedToPackMissing_other": "Added to “{name}”. Add {n} more for WhatsApp.",
   "alreadyInPack": "Already in “{name}”",
-  "hasOthers": "Has someone else’s sticker, can’t be posted"
+  "hasOthers": "Has someone else’s sticker, can’t be posted",
+  "watchForPack": "Watch an ad for 1 more pack",
+  "adLoading": "Loading ad…",
+  "extraPackReady": "You can make 1 more pack"
 }

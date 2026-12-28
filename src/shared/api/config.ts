@@ -10,8 +10,8 @@ export type Config = {
     feedFirstAfter: number; feedEvery: number; feedMaxPerSession: number; interstitialEnabled: boolean; interstitialPerDay: number;
     interstitialSkipDays: number; interstitialSkipPacks: number; interstitialAfterRewardedMinutes: number;
   };
-  /** `freePacks` ve `takenPerPack` alanlarını `features/packs/limits` açıklar. */
-  limits?: { yearlyOfferSnoozeDays: number; freePacks?: number; takenPerPack?: number };
+  /** `adPacksPerDay`: reklam izleyerek günde açılabilecek paket. `freePacks` ve `takenPerPack` alanlarını `features/packs/limits` açıklar. */
+  limits?: { yearlyOfferSnoozeDays: number; freePacks?: number; takenPerPack?: number; adPacksPerDay?: number };
   /** Misafire giriş hatırlatma sıklığı. */
   signInPrompt?: { perDay: number; minHoursBetween: number };
 };

@@ -1,5 +1,6 @@
 import { useIsPlus } from '@/features/plus/use-plus';
 import { type Config, useConfig } from '@/shared/api/config';
+import { useExtraPacks } from './extra-packs';
 import { isOwn, MAX_STICKERS, type Pack, usePacks } from './store';
 
 /** Sunucu ayarı gelmezse geçerli olanlar. */
@@ -17,8 +18,9 @@ export function usePackLimits() {
   const limits = readLimits(useConfig().data?.limits);
   const plus = useIsPlus();
   const own = usePacks((s) => s.packs.filter(isOwn).length);
-  /** `full`: bedava kullanıcı yeni paket açamaz. */
-  return { ...limits, full: !plus && own >= limits.freePacks };
+  /** `freePacks` reklamla açılanları da sayar. `full`: bedava kullanıcı yeni paket açamaz. */
+  const freePacks = limits.freePacks + useExtraPacks((s) => s.count);
+  return { ...limits, freePacks, full: !plus && own >= freePacks };
 }
 
 /** Tek tek alınan sticker'ın gireceği paketler. */

@@ -892,5 +892,8 @@
   "addedToPackMissing_one": "“{name}” paketine eklendi. WhatsApp için {n} tane daha ekle.",
   "addedToPackMissing_other": "“{name}” paketine eklendi. WhatsApp için {n} tane daha ekle.",
   "alreadyInPack": "Zaten “{name}” paketinde",
-  "hasOthers": "İçinde başkasının sticker’ı var, konamaz"
+  "hasOthers": "İçinde başkasının sticker’ı var, konamaz",
+  "watchForPack": "Reklam izle, 1 paket daha aç",
+  "adLoading": "Reklam geliyor…",
+  "extraPackReady": "1 paket daha açabilirsin"
 }

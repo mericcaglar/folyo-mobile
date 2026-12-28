@@ -1,15 +1,16 @@
 import { useAdHistory } from './history';
 import { adUnit, startAds } from './start';
 
+/** Ödülü sunucuda yazılanlar. */
 export type RewardKind = 'ai_sticker' | 'character_unlock' | 'watermark';
 /** Kişi bundan uzun bekletilmez. */
 const LOAD_LIMIT = 3000;
 
 /**
  * Ödüllü reklamı gösterir. `missing`: reklam gelmedi, `closed`: yarıda kapatıldı.
- * Ödülü sunucu Google'ın imzalı bildirimiyle yazar; burası yalnız ne olduğunu söyler.
+ * Ödülü sunucu Google'ın imzalı bildirimiyle yazar (`extra_pack` hariç, o telefonda durur); burası yalnız ne olduğunu söyler.
  */
-export async function watchAd(kind: RewardKind, userId: string): Promise<'earned' | 'closed' | 'missing'> {
+export async function watchAd(kind: RewardKind | 'extra_pack', userId: string): Promise<'earned' | 'closed' | 'missing'> {
   const lib = await startAds();
   const unit = lib && adUnit(lib, 'REWARDED');
   if (!lib || !unit) return 'missing';

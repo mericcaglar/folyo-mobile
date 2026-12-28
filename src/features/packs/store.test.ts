@@ -1,9 +1,16 @@
+import { leftToday } from './extra-packs';
 import { readLimits, roomForTaken } from './limits';
 import { isOwn, MAX_STICKERS, newSticker, usePacks } from './store';
 
 jest.mock('@/shared/storage', () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } }));
 jest.mock('@/features/plus/use-plus', () => ({ useIsPlus: () => false }));
 jest.mock('@/shared/api/config', () => ({ useConfig: () => ({}) }));
+jest.mock('@/features/ads/rewarded', () => ({ watchAd: jest.fn() }));
+jest.mock('@/features/ads/start', () => ({ HAS_REWARDED: true }));
+jest.mock('@/features/people/api', () => ({ useMe: () => ({}) }));
+jest.mock('@/shared/haptics', () => ({ haptic: {} }));
+jest.mock('@/shared/i18n', () => ({ useStrings: () => ({}) }));
+jest.mock('@/shared/ui/toast', () => ({ toast: jest.fn() }));
 jest.mock('@/shared/files', () => ({ deleteStickerFile: jest.fn() }));
 let mockCount = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${mockCount++}` }));
@@ -53,4 +60,14 @@ test('paket sınırları sunucudan değişir, 0 sınırı kaldırır', () => {
   expect(readLimits(undefined)).toEqual({ freePacks: 3, takenPerPack: 10 });
   expect(readLimits({ yearlyOfferSnoozeDays: 90, freePacks: 5, takenPerPack: 99 })).toEqual({ freePacks: 5, takenPerPack: MAX_STICKERS });
   expect(readLimits({ yearlyOfferSnoozeDays: 90, freePacks: 0, takenPerPack: 0 })).toEqual({ freePacks: Infinity, takenPerPack: MAX_STICKERS });
+});
+
+test('reklamla paket günde sınırlı sayıda açılır, ertesi gün yenilenir', () => {
+  const now = new Date(2026, 11, 28, 12).getTime();
+  const DAY = 86_400_000;
+  expect(leftToday([], 2, now)).toBe(2);
+  expect(leftToday([now - DAY, now - 1000], 2, now)).toBe(1);
+  expect(leftToday([now - 2000, now - 1000], 2, now)).toBe(0);
+  expect(leftToday([now - 2000, now - 1000], 2, now + DAY)).toBe(2);
+  expect(leftToday([], 0, now)).toBe(0);
 });
