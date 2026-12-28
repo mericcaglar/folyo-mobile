@@ -32,16 +32,11 @@ export type Pack = {
   published?: Published;
 };
 
-export const FREE_PACKS = 3;
 export const MIN_STICKERS = 3;
 export const MAX_STICKERS = 30;
-/** Keşfet'ten tek tek alınanlar paketi en çok buraya kadar doldurur; sonra yeni pakete geçilir. */
-export const MAX_WITH_TAKEN = 10;
 const SINGLES_COLOR = '#2CA8D9';
 
 export const isOwn = (pack: Pack) => !pack.from && !pack.singles;
-/** Tek tek alınan sticker'ın gireceği paketler. */
-export const roomForTaken = (packs: Pack[]) => packs.filter((p) => isOwn(p) && p.stickers.length < MAX_WITH_TAKEN);
 /** İçinde başkasının sticker'ı olan paket kendi adına Keşfet'e konmaz. */
 export const hasOthers = (pack: Pack) => pack.stickers.some((s) => s.origin);
 /** İçinden sticker çıkarılabilir mi? */

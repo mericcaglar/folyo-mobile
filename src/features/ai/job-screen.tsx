@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { useIsPlus } from '@/features/plus/use-plus';
 import { LoadState } from '@/features/discover/load-state';
-import { FREE_PACKS, isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
+import { usePackLimits } from '@/features/packs/limits';
+import { isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
 import { haptic } from '@/shared/haptics';
 import { problemText } from '@/shared/api/problem';
 import { useLanguage, useStrings } from '@/shared/i18n';
@@ -30,7 +30,7 @@ function Result({ job }: { job: Job }) {
   const language = useLanguage();
   const cell = (useWindowDimensions().width - gutter * 2 - GAP * 2) / 3;
   const packs = usePacks((s) => s.packs).filter(isOwn);
-  const limited = !useIsPlus() && packs.length >= FREE_PACKS;
+  const { full: limited } = usePackLimits();
   const [left, setLeft] = useState<ReadonlySet<number>>(new Set());
   const [picked, setPicked] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);

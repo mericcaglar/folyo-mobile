@@ -7,11 +7,15 @@ import { useStrings } from '@/shared/i18n';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
+import { usePackLimits } from './limits';
 import { isOwn, usePacks } from './store';
 
 export function LimitSheet() {
   const t = useStrings();
-  const packs = usePacks((s) => s.packs).filter(isOwn).slice(0, 3);
+  const { freePacks } = usePackLimits();
+  const mine = usePacks((s) => s.packs).filter(isOwn);
+  const own = mine.length;
+  const packs = mine.slice(0, 3);
   return (
     <SheetBody>
       <View style={styles.bags} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -21,8 +25,8 @@ export function LimitSheet() {
           </View>
         ))}
       </View>
-      <Title size={26} style={{ textAlign: 'center' }}>{t.limitTitle}</Title>
-      <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.limitBody}</Body>
+      <Title size={26} style={{ textAlign: 'center' }}>{t.limitTitle(own)}</Title>
+      <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.limitBody(freePacks)}</Body>
       {CAN_BUY && <Button tone="foil" label={t.unlimitedPlus} onPress={() => router.replace('/plus')} />}
       <Button tone={CAN_BUY ? 'secondary' : 'primary'} label={t.limitExisting} onPress={() => router.back()} />
     </SheetBody>

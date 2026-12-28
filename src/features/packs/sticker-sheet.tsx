@@ -24,7 +24,8 @@ import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { type Shown, StickerCarousel } from './sticker-carousel';
 import { toastAdded } from './added-toast';
-import { canEdit, isOwn, roomForTaken, type Sticker, usePacks } from './store';
+import { roomForTaken, usePackLimits } from './limits';
+import { canEdit, isOwn, type Sticker, usePacks } from './store';
 
 /** Tek sticker'a yakından bakma: Keşfet'teki pakette ya da telefondakinde. */
 export function StickerSheet() {
@@ -38,6 +39,7 @@ export function StickerSheet() {
   const [known] = useState(() => (alone ? knownSticker(first) : undefined));
   const { autoplaySound } = useSettings();
   const { data: me } = useMe();
+  const { takenPerPack } = usePackLimits();
   const [busy, setBusy] = useState(false);
   const [stickerId, setStickerId] = useState(first);
 
@@ -94,7 +96,7 @@ export function StickerSheet() {
     if (already) return toast(t.alreadyInPack(already.name));
     const sticker: Sticker = { ...(await takeSticker(far!)), ai: shared?.aiGenerated, origin: far!.id };
     recordStickerTake(far!.id);
-    const open = roomForTaken(packs);
+    const open = roomForTaken(packs, takenPerPack);
     if (open.length === 1 && sticker.emojis.length) {
       addSticker(open[0].id, sticker);
       router.back();

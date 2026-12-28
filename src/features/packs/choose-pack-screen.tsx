@@ -3,7 +3,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { useIsPlus } from '@/features/plus/use-plus';
 import { releaseResult, useDraft } from '@/features/draft/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
@@ -15,10 +14,11 @@ import { Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { Touch } from '@/shared/ui/touch';
 import { toastAdded } from './added-toast';
+import { usePackLimits } from './limits';
 import { nextPack } from './next-pack';
 import { CheckMark, packRow, PackRow } from './pack-row';
 import { saveStickers } from './save-sticker';
-import { FREE_PACKS, isOwn, MAX_STICKERS, MAX_WITH_TAKEN, newSticker, usePacks } from './store';
+import { isOwn, MAX_STICKERS, newSticker, usePacks } from './store';
 
 const NEW = 'new';
 const SINGLE = 'single';
@@ -31,13 +31,13 @@ export function ChoosePackScreen() {
   const result = useDraft((s) => s.result);
   // Başkasının sticker'ı kendi adına paylaşılamaz.
   const taken = useDraft((s) => Boolean(s.resultKind.origin));
-  const limit = taken ? MAX_WITH_TAKEN : MAX_STICKERS;
+  const { takenPerPack, full: limited } = usePackLimits();
+  const limit = taken ? takenPerPack : MAX_STICKERS;
   const available = packs.find((p) => p.stickers.length < limit);
   const [choice, setChoice] = useState(() => {
     const wanted = packs.find((p) => p.id === nextPack());
     return (wanted && wanted.stickers.length < limit ? wanted : available)?.id ?? NEW;
   });
-  const limited = !useIsPlus() && packs.length >= FREE_PACKS;
   const [name, setName] = useState('');
 
   const next = () => {

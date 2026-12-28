@@ -7,9 +7,9 @@ import Animated from 'react-native-reanimated';
 import { setResult, startDraft } from '@/features/draft/store';
 import { PackRow } from '@/features/packs/pack-row';
 import { saveStickers } from '@/features/packs/save-sticker';
-import { FREE_PACKS, isOwn, newSticker, type Sticker, usePacks } from '@/features/packs/store';
+import { usePackLimits } from '@/features/packs/limits';
+import { isOwn, newSticker, type Sticker, usePacks } from '@/features/packs/store';
 import { countSticker } from '@/features/plus/prompts';
-import { useIsPlus } from '@/features/plus/use-plus';
 import { deleteStickerFile } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
@@ -86,7 +86,7 @@ function One({ cut }: { cut: CutPhoto }) {
 function Many({ cuts }: { cuts: CutPhoto[] }) {
   const t = useStrings();
   const { width } = useWindowDimensions();
-  const plus = useIsPlus();
+  const { full } = usePackLimits();
   const allPacks = usePacks((s) => s.packs);
   const own = allPacks.filter(isOwn);
   const [out, setOut] = useState<string[]>([]);
@@ -98,7 +98,7 @@ function Many({ cuts }: { cuts: CutPhoto[] }) {
   const toggle = (uri: string) => setOut((all) => (all.includes(uri) ? all.filter((x) => x !== uri) : [...all, uri]));
 
   const save = async (packId: string | null) => {
-    if (!packId && !plus && own.length >= FREE_PACKS) return router.push('/pack/limit');
+    if (!packId && full) return router.push('/pack/limit');
     setSaving(true);
     const stickers: Sticker[] = [];
     try {

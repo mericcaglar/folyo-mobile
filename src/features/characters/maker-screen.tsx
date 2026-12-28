@@ -4,11 +4,11 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, useWindo
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { setResult, startDraft } from '@/features/draft/store';
-import { useIsPlus } from '@/features/plus/use-plus';
 import { exportCharacter } from '@/features/editor/export';
 import { MAX_TEXT } from '@/features/editor/layers';
 import { WordArt } from '@/features/editor/word-art';
-import { FREE_PACKS, isOwn, MIN_STICKERS, usePacks } from '@/features/packs/store';
+import { usePackLimits } from '@/features/packs/limits';
+import { MIN_STICKERS } from '@/features/packs/store';
 import { characterColor, CHARACTERS, type CharacterId, FACE_IDS, type FaceId } from '@/shared/characters';
 import { haptic } from '@/shared/haptics';
 import { useLanguage, useStrings } from '@/shared/i18n';
@@ -31,7 +31,7 @@ export function MakerScreen() {
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ id: CharacterId; face?: FaceId }>();
   const { isLocked } = useCharacterAccess();
-  const plus = useIsPlus();
+  const { full } = usePackLimits();
   const [id, setId] = useState(params.id);
   const [face, setFace] = useState<FaceId>(params.face ?? 'gulen');
   /** Boşsa suratın kendi yazısı kullanılır. */
@@ -80,7 +80,7 @@ export function MakerScreen() {
   });
 
   const pack = (next: 'send' | 'publish') => {
-    if (!plus && usePacks.getState().packs.filter(isOwn).length >= FREE_PACKS) return router.push('/pack/limit');
+    if (full) return router.push('/pack/limit');
     return run(async () => {
       const packId = await makeCharacterPack(id, name, chosen, t.faceWords, setBusy);
       haptic.success();

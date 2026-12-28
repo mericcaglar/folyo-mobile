@@ -1,6 +1,9 @@
-import { isOwn, MAX_STICKERS, MAX_WITH_TAKEN, newSticker, roomForTaken, usePacks } from './store';
+import { readLimits, roomForTaken } from './limits';
+import { isOwn, MAX_STICKERS, newSticker, usePacks } from './store';
 
 jest.mock('@/shared/storage', () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } }));
+jest.mock('@/features/plus/use-plus', () => ({ useIsPlus: () => false }));
+jest.mock('@/shared/api/config', () => ({ useConfig: () => ({}) }));
 jest.mock('@/shared/files', () => ({ deleteStickerFile: jest.fn() }));
 let mockCount = 0;
 jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${mockCount++}` }));
@@ -38,10 +41,16 @@ test('tek tek alınan sticker 10 dolmamış kendi paketine girer', () => {
   usePacks.setState({ packs: [] });
   const fill = (n: number) => Array.from({ length: n }, () => newSticker('a.webp', ['😂']));
   const { createPack, saveTaken } = usePacks.getState();
-  createPack('Dolu', '#fff', fill(MAX_WITH_TAKEN));
+  createPack('Dolu', '#fff', fill(10));
   createPack('Eski', '#fff', fill(12));
   const open = createPack('Yerli', '#fff', fill(9));
   saveTaken({ name: 'Başkasının', color: '#fff', stickers: fill(2), from: { packId: 'x', username: null } });
   add();
-  expect(roomForTaken(usePacks.getState().packs).map((p) => p.id)).toEqual([open]);
+  expect(roomForTaken(usePacks.getState().packs, 10).map((p) => p.id)).toEqual([open]);
+});
+
+test('paket sınırları sunucudan değişir, 0 sınırı kaldırır', () => {
+  expect(readLimits(undefined)).toEqual({ freePacks: 3, takenPerPack: 10 });
+  expect(readLimits({ yearlyOfferSnoozeDays: 90, freePacks: 5, takenPerPack: 99 })).toEqual({ freePacks: 5, takenPerPack: MAX_STICKERS });
+  expect(readLimits({ yearlyOfferSnoozeDays: 90, freePacks: 0, takenPerPack: 0 })).toEqual({ freePacks: Infinity, takenPerPack: MAX_STICKERS });
 });
