@@ -6,7 +6,7 @@ import { PickUsername } from '@/features/account/pick-username';
 import { useMe } from '@/features/people/api';
 import { AvatarStep } from './avatar-step';
 
-const top = <View style={{ height: 44, marginBottom: 14 }} />;
+const top = <View style={{ height: 20 }} />;
 
 /** Karşılamayı adını seçmeden geçmiş kişi: önce ad, sonra resim. */
 export function SetupScreen() {

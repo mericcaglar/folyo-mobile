@@ -16,7 +16,7 @@ import { toast } from '@/shared/ui/toast';
 
 const COLUMNS = 4;
 const GAP = 12;
-const PREVIEW = 148;
+const PREVIEW = 132;
 
 /** Kullanıcı adından sonra gelir: sunucu adı olmayana resim koydurmaz. */
 export function AvatarStep({ top, onDone }: { top: ReactNode; onDone: () => void }) {
@@ -45,7 +45,7 @@ export function AvatarStep({ top, onDone }: { top: ReactNode; onDone: () => void
   return (
     <Screen>
       {top}
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
+      <ScrollView alwaysBounceVertical={false} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 16 }}>
         <Title size={31}>{t.avatarTitle}</Title>
         <Body style={{ marginTop: 8 }}>{t.avatarBody}</Body>
         <View style={styles.stage}>
@@ -71,7 +71,7 @@ export function AvatarStep({ top, onDone }: { top: ReactNode; onDone: () => void
 }
 
 const styles = StyleSheet.create({
-  stage: { alignItems: 'center', marginVertical: 22 },
+  stage: { alignItems: 'center', marginVertical: 16 },
   preview: { width: PREVIEW, height: PREVIEW, borderRadius: PREVIEW / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
 });
