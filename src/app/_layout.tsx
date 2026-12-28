@@ -74,6 +74,9 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="cut" options={{ gestureEnabled: false }} />
           <Stack.Screen name="editor" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="video" />
+          <Stack.Screen name="clip/index" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="clip/mark" options={sheet} />
           <Stack.Screen name="leave" options={sheet} />
           <Stack.Screen name="pack/choose" />
           <Stack.Screen name="pack/emoji" options={sheet} />

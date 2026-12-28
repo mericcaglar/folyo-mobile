@@ -4,6 +4,7 @@ import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, useWindowDimen
 
 import { pickPhoto } from '@/features/create/pick-photo';
 import { setResult, useDraft } from '@/features/draft/store';
+import { copySound } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { gutter } from '@/shared/theme';
@@ -12,6 +13,7 @@ import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { useEditorAssets } from './assets';
 import { exportSticker } from './export';
+import { exportAnimated, hasMotion } from './export-animated';
 import type { Layer } from './layers';
 import { CharacterPicker, LayerPanel, ToolButton } from './panels';
 import { Stage } from './stage';
@@ -32,6 +34,8 @@ export function EditorScreen() {
   const { fonts, images } = useEditorAssets(editor.layers, () => toast(t.photoFailed));
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Yalnız videoda; kareler tek tek çizilir. */
+  const [progress, setProgress] = useState<number | null>(null);
   const { addPhoto } = editor;
   const [used, setUsed] = useState(() => useDraft.getState().cutout);
 
@@ -68,13 +72,22 @@ export function EditorScreen() {
     if (!fonts) return;
     setSaving(true);
     try {
-      setResult(await exportSticker(editor.layers.filter((l) => l.type !== 'text' || l.text), fonts, images));
+      const layers = editor.layers.filter((l) => l.type !== 'text' || l.text);
+      const { motion } = useDraft.getState();
+      if (hasMotion(layers, motion)) {
+        const file = await exportAnimated(layers, fonts, images, motion, (share) => setProgress(Math.round(share * 100)));
+        setResult(file, { animated: true, sound: motion.sound ? copySound(motion.sound) : undefined });
+      } else {
+        setResult(await exportSticker(layers, fonts, images));
+      }
       router.push('/pack/choose');
-    } catch {
+    } catch (error) {
+      console.warn('Sticker kaydedilemedi', error);
       haptic.error();
       toast(t.saveFailed);
     } finally {
       setSaving(false);
+      setProgress(null);
     }
   };
 
@@ -92,7 +105,7 @@ export function EditorScreen() {
               <IconButton name="redo" label={t.redo} disabled={!editor.canRedo} onPress={editor.redo} />
             </>
           )}
-          right={<Button label={t.done} disabled={!fonts || !drawable || saving} onPress={finish} style={{ minHeight: 44 }} />}
+          right={<Button label={progress === null ? t.done : `%${progress}`} disabled={!fonts || !drawable || saving} onPress={finish} style={{ minHeight: 44 }} />}
         />
         <ScrollView
           keyboardShouldPersistTaps="handled"

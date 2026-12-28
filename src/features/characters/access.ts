@@ -26,6 +26,11 @@ export async function unlockCharacters() {
   queryClient.setQueryData(REWARDS, await api<Rewards>('/me/rewards/no-fill', { method: 'POST', body: { kind: 'character_unlock' } }));
 }
 
+/** Tek videodaki "folyo ile yapıldı" yazısını kaldırma hakkı. */
+export async function grantWatermark() {
+  queryClient.setQueryData(REWARDS, await api<Rewards>('/me/rewards/no-fill', { method: 'POST', body: { kind: 'watermark' } }));
+}
+
 /** `isLocked` kilit rozetini, `open` dokununca ne olacağını söyler. */
 export function useCharacterAccess() {
   const plus = useIsPlus();

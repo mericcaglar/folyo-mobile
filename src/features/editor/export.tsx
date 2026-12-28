@@ -1,4 +1,4 @@
-import { drawAsImage, Group, ImageFormat } from '@shopify/react-native-skia';
+import { drawAsImage, Group, ImageFormat, type SkImage } from '@shopify/react-native-skia';
 
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { writeSticker } from '@/shared/files';
@@ -12,8 +12,8 @@ const MARGIN = 16;
 const MAX_BYTES = 100 * 1024;
 const QUALITIES = [90, 75, 60, 45, 30, 15];
 
-/** Sticker'ı kalıcı klasöre yazar, dosya adını döner. */
-export async function exportSticker(layers: Layer[], fonts: Fonts, images: Images) {
+/** Katmanları 512 x 512 kareye ortalayıp çizer. */
+export async function drawSticker(layers: Layer[], fonts: Fonts, images: Images): Promise<SkImage> {
   const box = unionBounds(layers.map((l) => ({ ...l, ...layerSize(l, fonts) })), OUTLINE + 1);
   const k = (SIDE - MARGIN * 2) / Math.max(box.width, box.height);
   const x = SIDE / 2 - (box.x + box.width / 2) * k;
@@ -30,8 +30,16 @@ export async function exportSticker(layers: Layer[], fonts: Fonts, images: Image
   );
   const image = drawn?.makeNonTextureImage();
   if (!image) throw new Error('Sticker could not be drawn');
+  return image;
+}
+
+export const encodeWebp = (image: SkImage, quality: number) => image.encodeToBytes(ImageFormat.WEBP, quality);
+
+/** Sticker'ı kalıcı klasöre yazar, dosya adını döner. */
+export async function exportSticker(layers: Layer[], fonts: Fonts, images: Images) {
+  const image = await drawSticker(layers, fonts, images);
   for (const quality of QUALITIES) {
-    const bytes = image.encodeToBytes(ImageFormat.WEBP, quality);
+    const bytes = encodeWebp(image, quality);
     if (bytes.length > 0 && bytes.length <= MAX_BYTES) return writeSticker(bytes, 'webp');
   }
   throw new Error('Sticker could not fit in 100 KB');

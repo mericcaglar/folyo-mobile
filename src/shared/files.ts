@@ -25,7 +25,15 @@ export async function writeSticker(bytes: Uint8Array, extension: 'webp' | 'png')
   return name;
 }
 
-export async function writeTemporary(bytes: Uint8Array, extension: 'webp' | 'png') {
+/** Geçici sesi sticker'ların yanına kopyalar, dosya adını döner. */
+export function copySound(uri: string) {
+  ensureFolder();
+  const name = `${Crypto.randomUUID()}.m4a`;
+  new File(uri).copy(new File(stickers, name));
+  return name;
+}
+
+export async function writeTemporary(bytes: Uint8Array, extension: 'webp' | 'png' | 'jpg') {
   const file = new File(Paths.cache, `${Crypto.randomUUID()}.${extension}`);
   await file.write(bytes);
   return file.uri;

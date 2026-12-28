@@ -77,7 +77,7 @@ export function StickerSheet() {
   const keep = () => run(async () => {
     const file = await downloadSticker(far!.url, 'webp');
     startDraft({ color: shared?.color ?? undefined });
-    setResult(file);
+    setResult(file, { ai: shared?.aiGenerated });
     router.replace('/pack/choose');
   });
 
@@ -113,7 +113,8 @@ export function StickerSheet() {
           </Touch>
         ))}
       </View>
-      {!animated && <Button label={t.sendOne} disabled={busy} onPress={send} style={{ marginTop: 8 }} />}
+      {local && pack && <Button tone="secondary" icon="play" label={t.shareAsVideo} disabled={busy} onPress={() => router.replace({ pathname: '/clip', params: { packId: pack.id, sticker: local.id } })} style={{ marginTop: 8 }} />}
+      {!animated && <Button label={t.sendOne} disabled={busy} onPress={send} style={{ marginTop: local ? 0 : 8 }} />}
     </SheetBody>
   );
 }

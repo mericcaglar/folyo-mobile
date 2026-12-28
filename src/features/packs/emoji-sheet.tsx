@@ -29,11 +29,11 @@ export function EmojiSheet() {
   };
 
   const save = async () => {
-    const { result, color } = useDraft.getState();
+    const { result, resultKind, color } = useDraft.getState();
     if (!result) return;
     setSaving(true);
     try {
-      const id = await saveSticker(result, chosen, packId ? { packId } : { name: name ?? t.packDefault, color });
+      const id = await saveSticker(result, chosen, packId ? { packId } : { name: name ?? t.packDefault, color }, resultKind);
       releaseResult();
       forgetNextPack();
       router.dismissTo('/packs');

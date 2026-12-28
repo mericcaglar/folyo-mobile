@@ -14,6 +14,7 @@ import { CHARACTERS, type CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { useCharacterAccess } from '@/features/characters/access';
 import { pickPhoto } from './pick-photo';
+import { pickVideo } from '@/features/video/make';
 import { startDraft } from '@/features/draft/store';
 import { colors, continuous, fonts, gutter } from '@/shared/theme';
 
@@ -21,7 +22,6 @@ export function CreateScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
   const [busy, setBusy] = useState(false);
-  const soon = () => toast(t.soon);
 
   const fromPhoto = async () => {
     setBusy(true);
@@ -33,6 +33,19 @@ export function CreateScreen() {
       }
     } catch {
       toast(t.photoFailed);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const fromVideo = async () => {
+    setBusy(true);
+    try {
+      const video = await pickVideo();
+      if (video) router.push({ pathname: '/video', params: { uri: video.uri, duration: String(video.duration) } });
+    } catch (error) {
+      console.warn('Video seçilemedi', error);
+      toast(t.videoFailed);
     } finally {
       setBusy(false);
     }
@@ -55,7 +68,7 @@ export function CreateScreen() {
         </View>
         <Image source={require('@/assets/foto/kedi.webp')} contentFit="contain" style={styles.photoArt} />
       </Touch>
-      <Touch onPress={soon}>
+      <Touch disabled={busy} onPress={fromVideo}>
         <LinearGradient colors={['#5B3FD9', '#A08BFF']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.card, continuous, { height: 136 }]}>
           <Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 23 }]}>{t.videoCard}</Text>
           <Text style={styles.cardBody}>{t.videoCardBody}</Text>

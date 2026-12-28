@@ -1,5 +1,5 @@
 import { exportCharacter } from '@/features/editor/export';
-import { newSticker, usePacks } from './store';
+import { newSticker, type Sticker, usePacks } from './store';
 
 type Target = { packId: string } | { name: string; color: string };
 
@@ -7,8 +7,8 @@ type Target = { packId: string } | { name: string; color: string };
  * Sticker'ı pakete koyar, paketin kimliğini döner.
  * Yeni paket iki hazır karakterle başlar: WhatsApp en az 3 sticker ister.
  */
-export async function saveSticker(file: string, emojis: string[], target: Target) {
-  const sticker = newSticker(file, emojis);
+export async function saveSticker(file: string, emojis: string[], target: Target, kind: Partial<Sticker> = {}) {
+  const sticker = { ...newSticker(file, emojis), ...kind };
   const { addSticker, createPack } = usePacks.getState();
   if ('packId' in target) {
     addSticker(target.packId, sticker);

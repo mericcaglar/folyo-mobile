@@ -1,0 +1,144 @@
+import { Canvas, Group } from '@shopify/react-native-skia';
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router, useLocalSearchParams } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+
+import { useIsPlus } from '@/features/characters/access';
+import { type Fonts, loadFonts } from '@/features/editor/assets';
+import { type Sticker, usePacks } from '@/features/packs/store';
+import { stickerUri } from '@/shared/files';
+import { haptic } from '@/shared/haptics';
+import { useStrings } from '@/shared/i18n';
+import { saveVideoToPhotos } from '@/shared/save-image';
+import { colors, continuous, gutter, hologram, mix } from '@/shared/theme';
+import { Button, IconButton, TopBar } from '@/shared/ui/primitives';
+import { Row, Rows } from '@/shared/ui/rows';
+import { Screen } from '@/shared/ui/screen';
+import { toast } from '@/shared/ui/toast';
+import { Touch } from '@/shared/ui/touch';
+import { CLIP_SIZE, ClipArt, type Frame, makeClip, readFrames } from './make-clip';
+import { useMarkPass } from './mark-pass';
+
+function Preview({ frames, color, fonts, mark, scale }: { frames: Frame[]; color: string; fonts: Fonts; mark: string | null; scale: number }) {
+  const still = useReducedMotion();
+  const [tick, setTick] = useState(0);
+  const moving = frames.length > 1;
+  const pace = moving ? frames[0].durationMs : 66;
+  useEffect(() => {
+    if (still) return;
+    const timer = setInterval(() => setTick((n) => n + 1), pace);
+    return () => clearInterval(timer);
+  }, [still, pace]);
+  return (
+    <View style={[continuous, { width: CLIP_SIZE.width * scale, height: CLIP_SIZE.height * scale, borderRadius: 30, overflow: 'hidden' }]}>
+      <Canvas style={{ flex: 1 }}>
+        <Group transform={[{ scale }]}>
+          <ClipArt image={frames[tick % frames.length].image} color={color} fonts={fonts} mark={mark} turn={moving ? 0 : (tick % 30) / 30} />
+        </Group>
+      </Canvas>
+    </View>
+  );
+}
+
+export function ClipScreen() {
+  const t = useStrings();
+  const { packId, sticker: first } = useLocalSearchParams<{ packId: string; sticker?: string }>();
+  const pack = usePacks((s) => s.packs.find((p) => p.id === packId));
+  const [chosen, setChosen] = useState(first ?? pack?.stickers[0]?.id);
+  const sticker = pack?.stickers.find((s) => s.id === chosen);
+  const [loaded, setLoaded] = useState<{ sticker: Sticker; frames: Frame[]; fonts: Fonts } | null>(null);
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  const [progress, setProgress] = useState<number | null>(null);
+  const plus = useIsPlus();
+  const { free, spend } = useMarkPass();
+  const mark = plus || free ? null : t.madeWithFolyo;
+  const busy = progress !== null;
+
+  useEffect(() => {
+    if (!sticker) return;
+    let live = true;
+    Promise.all([readFrames(sticker), loadFonts()]).then(
+      ([frames, fonts]) => live && setLoaded({ sticker, frames, fonts }),
+      (error) => {
+        console.warn('Sticker videoya hazırlanamadı', error);
+        if (live) toast(t.actionFailed);
+      },
+    );
+    return () => {
+      live = false;
+    };
+  }, [sticker, t]);
+
+  const ready = loaded && loaded.sticker.id === chosen ? loaded : null;
+  const scale = Math.min(area.width / CLIP_SIZE.width, area.height / CLIP_SIZE.height);
+
+  async function make(then: (uri: string) => Promise<void>) {
+    if (!ready || !pack || busy) return;
+    setProgress(0);
+    try {
+      const uri = await makeClip(ready.sticker, ready.frames, pack.color, ready.fonts, mark, setProgress);
+      await then(uri);
+      if (free) spend();
+    } catch (error) {
+      console.warn('Video yapılamadı', error);
+      toast(t.actionFailed);
+    } finally {
+      setProgress(null);
+    }
+  }
+  const save = () => make(async (uri) => {
+    const saved = await saveVideoToPhotos(uri);
+    if (saved) haptic.success();
+    toast(saved ? t.savedToPhotos : t.photosBlocked);
+  });
+  const share = () => make((uri) => Sharing.shareAsync(uri, { mimeType: 'video/mp4', UTI: 'public.mpeg-4' }));
+
+  return (
+    <Screen>
+      <TopBar left={<IconButton name="close" label={t.close} disabled={busy} onPress={() => router.back()} />} title={t.shareAsVideo} />
+      <View style={styles.stage} onLayout={(event) => setArea(event.nativeEvent.layout)}>
+        {ready && pack && scale > 0
+          ? <Preview key={ready.sticker.id} frames={ready.frames} color={pack.color} fonts={ready.fonts} mark={mark} scale={scale} />
+          : <ActivityIndicator color={colors.textSecondary} />}
+      </View>
+      {pack && (
+        <FlatList
+          horizontal data={pack.stickers} keyExtractor={(s) => s.id} showsHorizontalScrollIndicator={false} style={styles.list} contentContainerStyle={{ paddingHorizontal: gutter, gap: 10 }}
+          renderItem={({ item }) => (
+            <Touch
+              feedback="select" disabled={busy} accessibilityRole="radio" accessibilityLabel={item.emojis.join(' ')} accessibilityState={{ checked: item.id === chosen }} onPress={() => setChosen(item.id)}
+              style={[styles.pick, continuous, { backgroundColor: mix(pack.color, '#000000', 0.35), borderColor: item.id === chosen ? colors.text : 'transparent' }]}>
+              <Image source={{ uri: stickerUri(item.file) }} contentFit="contain" style={{ width: 48, height: 48 }} />
+            </Touch>
+          )}
+        />
+      )}
+      {mark && (
+        <View style={{ marginBottom: 14 }}>
+          <Rows>
+            <Row
+              title={t.markRow} onPress={() => router.push('/clip/mark')}
+              right={<LinearGradient colors={hologram} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plus}><Text style={styles.plusText}>+</Text></LinearGradient>}
+            />
+          </Rows>
+        </View>
+      )}
+      <View style={{ flexDirection: 'row', gap: 9 }}>
+        <Button tone="secondary" icon="download" label={t.savePhoto} disabled={!ready || busy} onPress={save} style={{ flex: 1 }} />
+        <Button icon="share" label={busy ? `%${Math.round(progress * 100)}` : t.share} disabled={!ready || busy} onPress={share} style={{ flex: 1 }} />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 12 },
+  list: { flexGrow: 0, marginHorizontal: -gutter, marginBottom: 14 },
+  pick: { width: 60, height: 60, borderRadius: 21, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
+  plus: { borderRadius: 9, paddingHorizontal: 11, paddingVertical: 4 },
+  plusText: { color: colors.background, fontSize: 14, fontWeight: '800' },
+});
