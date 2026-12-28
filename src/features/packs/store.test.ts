@@ -1,0 +1,35 @@
+import { isOwn, MAX_STICKERS, newSticker, usePacks } from './store';
+
+jest.mock('@/shared/storage', () => ({ storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} } }));
+jest.mock('@/shared/files', () => ({ deleteStickerFile: jest.fn() }));
+let mockCount = 0;
+jest.mock('expo-crypto', () => ({ randomUUID: () => `id-${mockCount++}` }));
+
+const add = () => usePacks.getState().addSingle(newSticker('a.webp', ['😂']), 'Tekliler');
+
+test('tekliler tek pakette birikir ve paket sınırına girmez', () => {
+  usePacks.setState({ packs: [] });
+  expect(add()).toBe(add());
+  const { packs } = usePacks.getState();
+  expect(packs).toHaveLength(1);
+  expect(packs[0].stickers).toHaveLength(2);
+  expect(packs.filter(isOwn)).toHaveLength(0);
+});
+
+test('dolunca yeni bir tekliler paketi açılır', () => {
+  usePacks.setState({ packs: [] });
+  for (let i = 0; i <= MAX_STICKERS; i++) add();
+  const { packs } = usePacks.getState();
+  expect(packs.map((p) => [p.name, p.stickers.length])).toEqual([['Tekliler 2', 1], ['Tekliler', MAX_STICKERS]]);
+});
+
+test('paketsiz paylaşılan sticker yerini kendi üstünde saklar', () => {
+  usePacks.setState({ packs: [] });
+  const id = add();
+  const before = usePacks.getState().packs[0];
+  const published = { id: 'uzak', category: 'komik', stickers: {} };
+  usePacks.getState().publishSticker(id, before.stickers[0].id, published);
+  const after = usePacks.getState().packs[0];
+  expect(after.stickers[0].published).toEqual(published);
+  expect(after.updatedAt).toBe(before.updatedAt);
+});

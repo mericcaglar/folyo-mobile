@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { type InfiniteData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 
 import { api } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query';
@@ -16,7 +16,13 @@ export type RemoteSticker = {
 export type PackDetail = PackCard & {
   liked: boolean; taken: boolean; following: boolean; shareUrl: string; stickers: RemoteSticker[]; similar: PackCard[];
 };
-export type SingleSticker = RemoteSticker & { takeCount: number; pack: { id: string; title: string; username: string | null } };
+export type SingleSticker = RemoteSticker & {
+  takeCount: number; pack: { id: string; title: string; username: string | null };
+  /** Paketsiz paylaşılmış; `pack` yalnız taşıyıcısıdır. */
+  single: boolean; owner: { id: string; username: string | null };
+};
+/** Yayındaki paket en az 3 sticker ister; 1 taneyse paketsiz paylaşılmıştır. */
+export const isSingle = (pack: PackCard) => pack.stickerCount === 1;
 export type Person = { id: string; username: string; avatarUrl: string | null; takeCount: number };
 export type Page<T> = { items: T[]; nextCursor: string | null };
 type Target = 'whatsapp' | 'telegram' | 'imessage' | 'other';
@@ -40,6 +46,8 @@ export const usePackFeed = (mood: Mood | null, enabled: boolean) =>
   usePages<PackCard>(['feed', 'packs', mood], '/feed/packs', { mood: mood ?? undefined }, enabled);
 export const useStickerFeed = (mood: Mood | null, enabled: boolean) =>
   usePages<SingleSticker>(['feed', 'stickers', mood], '/feed/stickers', { mood: mood ?? undefined }, enabled);
+export const useSinglesOf = (username: string, enabled = true) =>
+  usePages<SingleSticker>(['singles', username], `/users/${encodeURIComponent(username)}/stickers`, {}, enabled);
 export const useFollowingFeed = (enabled: boolean) => usePages<PackCard>(['feed', 'following'], '/feed/following', {}, enabled);
 
 export const useDailyPack = () =>
@@ -75,9 +83,21 @@ export function recordTake(packId: string, target: Target) {
     .catch((error) => console.warn('Alma sayılamadı', error));
 }
 
+/** Tek sticker alındı; aynısı yeniden alınırsa sunucu saymaz. */
+export function recordStickerTake(stickerId: string) {
+  api(`/stickers/${stickerId}/take`, { method: 'POST' }).catch((error) => console.warn('Alma sayılamadı', error));
+}
+
+/** Listede görünen sticker; tek tek bakarken paketin tamamını beklemeye gerek kalmaz. */
+export function knownSticker(id: string): SingleSticker | undefined {
+  const lists = [{ queryKey: ['feed', 'stickers'] }, { queryKey: ['singles'] }]
+    .flatMap((filter) => queryClient.getQueriesData<InfiniteData<Page<SingleSticker>>>(filter));
+  return lists.flatMap(([, data]) => data?.pages ?? []).flatMap((page) => page.items).find((s) => s.id === id);
+}
+
 export type ReportReason = 'insult' | 'nudity_violence' | 'my_photo_or_video' | 'stolen_art' | 'spam';
 export async function report(input: { targetType: 'pack' | 'user'; targetId: string; reason: ReportReason; blockOwner: boolean }) {
   await api('/reports', { method: 'POST', body: input });
   // Şikâyet edilen paket artık hiçbir listede çıkmamalı.
-  await queryClient.invalidateQueries({ queryKey: ['feed'] });
+  await Promise.all([queryClient.invalidateQueries({ queryKey: ['feed'] }), queryClient.invalidateQueries({ queryKey: ['singles'] })]);
 }

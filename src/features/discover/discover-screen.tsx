@@ -29,6 +29,7 @@ import { Touch } from '@/shared/ui/touch';
 import { type Mood, type PackCard, type SingleSticker, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
 import { LoadState } from './load-state';
 import { FALLBACK_COLOR, PublicPackCard } from './pack-card';
+import { SingleCard } from './single-card';
 
 const MOODS = [
   { id: 'fine', value: 'iyiyim', colors: ['#8590FF', '#414BAC'], character: 'kedi', face: 'gulen' },
@@ -135,7 +136,7 @@ export function DiscoverScreen() {
         <View style={{ flexDirection: 'row', gap: 12, marginBottom: 16 }}>
           {row.items.map((item) => 'covers' in item
             ? <PublicPackCard key={item.id} pack={item} width={column} />
-            : <Single key={item.id} sticker={item} size={column} />)}
+            : <SingleCard key={item.id} sticker={item} size={column} />)}
         </View>
       )}
     />
@@ -174,16 +175,6 @@ function DailyPack({ pack }: { pack: PackCard }) {
   );
 }
 
-function Single({ sticker, size }: { sticker: SingleSticker; size: number }) {
-  return (
-    <Touch accessibilityLabel={sticker.label ?? sticker.emojis.join(' ')}
-      onPress={() => router.push({ pathname: '/p/[id]', params: { id: sticker.pack.id } })}
-      style={[styles.single, continuous, { width: size, height: size }]}>
-      <Image source={{ uri: sticker.thumbUrl }} contentFit="contain" transition={120} style={{ width: size * 0.8, height: size * 0.8 }} />
-    </Touch>
-  );
-}
-
 const styles = StyleSheet.create({
   moods: { marginHorizontal: -gutter, marginTop: 10, marginBottom: 16, flexGrow: 0 },
   moodsContent: { paddingHorizontal: gutter, gap: 12 },
@@ -196,5 +187,4 @@ const styles = StyleSheet.create({
   heroMeta: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 8 },
   badge: { alignSelf: 'flex-start', backgroundColor: colors.text, borderRadius: 9, paddingHorizontal: 11, paddingVertical: 5, transform: [{ rotate: '-3deg' }] },
   badgeText: { color: colors.background, fontSize: 13, fontWeight: '800' },
-  single: { borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

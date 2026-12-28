@@ -127,7 +127,7 @@
   "keepEditing": "Keep editing",
   "addToPack": "Add to pack",
   "newPack": "New pack",
-  "newPackHint": "WhatsApp needs 3, 2 are on us",
+  "newPackHint": "WhatsApp needs at least 3 stickers",
   "packName": "Pack name",
   "packDefault": "My pack",
   "missing_one": "{n} sticker short",
@@ -881,5 +881,13 @@
   "tooManyPacks": "You have too many packs in Discover. Remove one.",
   "stickerTooBig": "One sticker is too big. Try a shorter one.",
   "banned": "This account was closed.",
-  "bannedBody": "If you think this is a mistake, write to us."
+  "bannedBody": "If you think this is a mistake, write to us.",
+  "shareSingle": "Post without a pack",
+  "shareSingleHint": "Shows up on its own on Explore",
+  "singlesPack": "Singles",
+  "singlesPackHint": "Stickers you got or made one by one",
+  "singleTitle": "Single",
+  "savedToSinglesMissing_one": "Added to Singles. Get {n} more for WhatsApp.",
+  "savedToSinglesMissing_other": "Added to Singles. Get {n} more for WhatsApp.",
+  "openPack": "See its pack"
 }

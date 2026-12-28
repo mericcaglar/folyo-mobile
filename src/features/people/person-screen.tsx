@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadState } from '@/features/discover/load-state';
 import { PublicPackCard } from '@/features/discover/pack-card';
+import { SinglesRow } from '@/features/discover/single-card';
 import { errorCode } from '@/shared/api/errors';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
@@ -63,6 +64,7 @@ export function PersonScreen() {
                 { value: person.takeCount, label: t.statTaken }, { value: person.followerCount, label: t.statFollowers }, { value: person.packCount, label: t.statPacks },
               ]} />
               <FollowButton username={person.username} following={person.following} style={{ alignSelf: 'stretch', minHeight: 52 }} />
+              <SinglesRow username={person.username} />
             </View>
           }
         />

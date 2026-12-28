@@ -14,22 +14,32 @@ export type Sticker = {
   animated?: boolean;
   /** Ses dosyasının adı; yalnız WhatsApp çalar. */
   sound?: string;
+  /** Keşfet'ten tek tek alındıysa oradaki kimliği; başkasınındır, yeniden paylaşılmaz. */
+  origin?: string;
+  /** Paketsiz paylaşıldıysa sunucudaki yeri. */
+  published?: Published;
 };
+/** Keşfet'e gönderilenin sunucudaki kimliği ve hangi sticker'ın orada hangisi olduğu. */
+export type Published = { id: string; category: string; stickers: Record<string, string> };
 export type Pack = {
   id: string; name: string; color: string; stickers: Sticker[]; createdAt: number; updatedAt: number;
   /** WhatsApp'a son eklenişte pakette olan sticker'lar. */
   inWhatsApp?: string[];
   /** Keşfet'ten alınan paketin sunucudaki yeri. Bedava paket sınırına girmez. */
   from?: { packId: string; username: string | null };
-  /** Keşfet'e gönderilen paketin sunucudaki kimliği ve hangi sticker'ın orada hangisi olduğu. */
-  published?: { id: string; category: string; stickers: Record<string, string> };
+  /** Paketsiz sticker'ların toplandığı yer. Bedava paket sınırına girmez, bütün olarak Keşfet'e konmaz. */
+  singles?: boolean;
+  published?: Published;
 };
 
 export const FREE_PACKS = 3;
 export const MIN_STICKERS = 3;
 export const MAX_STICKERS = 30;
+const SINGLES_COLOR = '#2CA8D9';
 
-export const isOwn = (pack: Pack) => !pack.from;
+export const isOwn = (pack: Pack) => !pack.from && !pack.singles;
+/** İçinden sticker çıkarılabilir mi? */
+export const canEdit = (pack: Pack) => !pack.from;
 
 export const newSticker = (file: string, emojis: string[]): Sticker => ({
   id: Crypto.randomUUID(), file, emojis,
@@ -46,6 +56,9 @@ type PacksState = {
   addSticker: (packId: string, sticker: Sticker) => void;
   deletePack: (packId: string) => void;
   markInWhatsApp: (packId: string) => void;
+  /** Paketsiz sticker'ı "Tekliler"e koyar; dolduysa yenisini açar. Paketin kimliğini döner. */
+  addSingle: (sticker: Sticker, name: string) => string;
+  publishSticker: (packId: string, stickerId: string, published: Published) => void;
   updatePack: (packId: string, next: Partial<Pick<Pack, 'name' | 'color' | 'published'>>) => void;
   removeSticker: (packId: string, stickerId: string) => void;
   saveTaken: (pack: Omit<Pack, 'id' | 'createdAt' | 'updatedAt'>) => string;
@@ -69,6 +82,24 @@ export const usePacks = create<PacksState>()(
             p.id === packId
               ? { ...p, stickers: [...p.stickers, sticker], updatedAt: Date.now() }
               : p,
+          ),
+        })),
+      addSingle: (sticker, name) => {
+        const boxes = get().packs.filter((p) => p.singles);
+        const open = boxes.find((p) => p.stickers.length < MAX_STICKERS);
+        if (open) {
+          get().addSticker(open.id, sticker);
+          return open.id;
+        }
+        const id = get().createPack(boxes.length ? `${name} ${boxes.length + 1}` : name, SINGLES_COLOR, [sticker]);
+        set((s) => ({ packs: s.packs.map((p) => (p.id === id ? { ...p, singles: true } : p)) }));
+        return id;
+      },
+      // `updatedAt` değişmez: içerik aynı, WhatsApp'ta güncellenecek bir şey yok.
+      publishSticker: (packId, stickerId, published) =>
+        set((s) => ({
+          packs: s.packs.map((p) =>
+            p.id === packId ? { ...p, stickers: p.stickers.map((x) => (x.id === stickerId ? { ...x, published } : x)) } : p,
           ),
         })),
       updatePack: (packId, next) =>

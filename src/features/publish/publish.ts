@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { usePacks } from '@/features/packs/store';
+import { type Published, usePacks } from '@/features/packs/store';
 import { api } from '@/shared/api/client';
 import { errorCode } from '@/shared/api/errors';
 import { queryClient } from '@/shared/api/query';
@@ -30,34 +30,43 @@ export const useOwnPack = (id: string | undefined) =>
     refetchInterval: (query) => (query.state.data?.status === 'in_review' ? 5000 : false),
   });
 
+/** Yayınlanacak şey: bütün paket ya da içinden paketsiz paylaşılan tek sticker. */
+function source(packId: string, stickerId: string | undefined, singleTitle: string) {
+  const { packs, updatePack, publishSticker } = usePacks.getState();
+  const pack = packs.find((p) => p.id === packId)!;
+  if (!stickerId) {
+    return { title: pack.name, color: pack.color, stickers: pack.stickers, published: pack.published, keep: (published: Published) => updatePack(packId, { published }) };
+  }
+  const sticker = pack.stickers.find((s) => s.id === stickerId)!;
+  return { title: singleTitle, color: pack.color, stickers: [sticker], published: sticker.published, keep: (published: Published) => publishSticker(packId, stickerId, published) };
+}
+
 /**
- * Telefondaki paketi sunucudakine eşitler ve incelemeye yollar.
- * Yarıda kesilirse nerede kaldığı pakette yazar; yeniden basınca oradan sürer.
+ * Telefondakini sunucudakine eşitler ve incelemeye yollar.
+ * Yarıda kesilirse nerede kaldığı yanında yazar; yeniden basınca oradan sürer.
  */
-export async function publish(packId: string, category: Category) {
-  const read = () => usePacks.getState().packs.find((p) => p.id === packId)!;
-  const update = usePacks.getState().updatePack;
-  const pack = read();
-  const details = { title: pack.name, category, color: pack.color };
+export async function publish(packId: string, category: Category, single?: { stickerId: string; title: string }) {
+  const { title, color, stickers, published, keep } = source(packId, single?.stickerId, single?.title ?? '');
+  const details = { title, category, color };
 
   let remote: OwnPack | null = null;
-  if (pack.published) {
+  if (published) {
     try {
-      remote = await api<OwnPack>(`/me/packs/${pack.published.id}`, { method: 'PATCH', body: details });
+      remote = await api<OwnPack>(`/me/packs/${published.id}`, { method: 'PATCH', body: details });
     } catch (error) {
       // Sunucudan silinmişse baştan kurulur.
       if (errorCode(error) !== 'pack_not_found') throw error;
     }
   }
   if (!remote) {
-    remote = await api<OwnPack>('/me/packs', { method: 'POST', body: details });
-    update(packId, { published: { id: remote.id, category, stickers: {} } });
+    remote = await api<OwnPack>('/me/packs', { method: 'POST', body: single ? { ...details, single: true } : details });
+    keep({ id: remote.id, category, stickers: {} });
   }
 
   const id = remote.id;
-  const known = { ...read().published!.stickers };
+  const known = remote.id === published?.id ? { ...published.stickers } : {};
   const there = new Set(remote.stickers.map((s) => s.id));
-  for (const sticker of read().stickers) {
+  for (const sticker of stickers) {
     if (there.has(known[sticker.id])) continue;
     const form = new FormData();
     form.append('image', stickerFile(sticker.file) as unknown as Blob, sticker.file);
@@ -66,10 +75,10 @@ export async function publish(packId: string, category: Category) {
     form.append('aiGenerated', String(Boolean(sticker.ai)));
     remote = await api<OwnPack>(`/me/packs/${id}/stickers`, { method: 'POST', body: form });
     known[sticker.id] = remote.stickers[remote.stickers.length - 1].id;
-    update(packId, { published: { id, category, stickers: { ...known } } });
+    keep({ id, category, stickers: { ...known } });
   }
   // Yenileri eklendikten sonra çıkarılır; yayındaki paket en az 3 sticker ister.
-  const kept = new Set(read().stickers.map((s) => known[s.id]));
+  const kept = new Set(stickers.map((s) => known[s.id]));
   for (const { id: stickerId } of remote.stickers.filter((s) => !kept.has(s.id))) {
     remote = await api<OwnPack>(`/me/packs/${id}/stickers/${stickerId}`, { method: 'DELETE' });
   }
@@ -81,7 +90,7 @@ export async function publish(packId: string, category: Category) {
 
 const act = (action: 'unpublish' | 'appeal' | 'publish-silent') => async (id: string) => {
   const pack = save(await api<OwnPack>(`/me/packs/${id}/${action}`, { method: 'POST' }));
-  await queryClient.invalidateQueries({ queryKey: ['feed'] });
+  await Promise.all([queryClient.invalidateQueries({ queryKey: ['feed'] }), queryClient.invalidateQueries({ queryKey: ['singles'] })]);
   return pack;
 };
 export const unpublish = act('unpublish');

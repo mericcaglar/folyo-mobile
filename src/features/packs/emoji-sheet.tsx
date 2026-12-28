@@ -12,14 +12,15 @@ import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { forgetNextPack } from './next-pack';
-import { saveSticker } from './save-sticker';
+import { saveStickers } from './save-sticker';
+import { newSticker, usePacks } from './store';
 
 const EMOJIS = ['🥶', '😴', '😂', '🙄', '😭', '😡', '❤️', '😎', '🤔', '🐶'];
 const MAX = 3;
 
 export function EmojiSheet() {
   const t = useStrings();
-  const { packId, name } = useLocalSearchParams<{ packId?: string; name?: string }>();
+  const { packId, name, single } = useLocalSearchParams<{ packId?: string; name?: string; single?: string }>();
   const [chosen, setChosen] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -29,17 +30,20 @@ export function EmojiSheet() {
     else haptic.warning();
   };
 
-  const save = async () => {
+  const save = () => {
     const { result, resultKind, color } = useDraft.getState();
     if (!result) return;
     setSaving(true);
     try {
-      const id = await saveSticker(result, chosen, packId ? { packId } : { name: name ?? t.packDefault, color }, resultKind);
+      const sticker = { ...newSticker(result, chosen), ...resultKind };
+      const id = single
+        ? usePacks.getState().addSingle(sticker, t.singlesPack)
+        : saveStickers([sticker], packId ? { packId } : { name: name ?? t.packDefault, color });
       countSticker();
       releaseResult();
       forgetNextPack();
       router.dismissTo('/packs');
-      router.push({ pathname: '/pack/ready', params: { id } });
+      router.push(single ? { pathname: '/publish/[id]', params: { id, sticker: sticker.id } } : { pathname: '/pack/ready', params: { id } });
     } catch {
       haptic.error();
       toast(t.saveFailed);

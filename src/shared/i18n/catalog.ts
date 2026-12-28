@@ -6,7 +6,7 @@ import tr from './tr.json';
  * Şablonların parametreleri burada yazılıdır. `n` alanların `_one` ve `_other` hali olabilir.
  */
 const PARAMS = {
-  interestsSome: ['n'], stickers: ['n'], missing: ['n'], moreForChat: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
+  interestsSome: ['n'], stickers: ['n'], missing: ['n'], moreForChat: ['n'], savedToSinglesMissing: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
   deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
   liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
   cuttingMany: ['n', 'total'], cutMany: ['n'], makePackOf: ['n'], stickerNumber: ['number'],

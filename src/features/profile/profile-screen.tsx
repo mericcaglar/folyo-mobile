@@ -9,6 +9,7 @@ import { Avatar } from '@/features/people/avatar';
 import { BellButton } from '@/features/people/bell-button';
 import { Stats } from '@/features/people/stats';
 import { PublicPackCard } from '@/features/discover/pack-card';
+import { SinglesRow } from '@/features/discover/single-card';
 import { usePacks } from '@/features/packs/store';
 import { queryClient } from '@/shared/api/query';
 import { useStrings } from '@/shared/i18n';
@@ -31,11 +32,11 @@ export function ProfileScreen() {
   const packs = usePacks((s) => s.packs);
   const username = me?.username ?? null;
   const published = useProfilePacks(username ?? '', username !== null);
-  const stickerCount = packs.reduce((sum, p) => sum + (p.from ? 0 : p.stickers.length), 0);
+  const stickerCount = packs.reduce((sum, p) => sum + (p.from ? 0 : p.stickers.filter((s) => !s.origin).length), 0);
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
+      <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['singles'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
       <Animated.FlatList
         {...pull}
         data={published.data?.pages.flatMap((page) => page.items) ?? []}
@@ -69,6 +70,7 @@ export function ProfileScreen() {
                 : <Button label={t.pickName} onPress={() => router.push('/account')} style={styles.pill} />}
               {inviteUrl ? <Button tone="secondary" background={colors.surface3} label={t.inviteFriends} onPress={() => router.push('/invite')} style={styles.pill} /> : null}
             </View>
+            {username && <SinglesRow username={username} />}
           </View>
         }
       />

@@ -28,7 +28,7 @@ export function PackMenuSheet() {
       <Rows sheet>
         {missing <= 0 && <Row icon="chat" title={t.addToChat} onPress={() => router.replace({ pathname: '/send', params: { id } })} />}
         <Row icon="brush" title={isOwn(pack) ? t.edit : t.lookInside} onPress={() => router.replace({ pathname: '/pack/[id]', params: { id } })} />
-        {pack.stickers.length > 0 && <Row icon="share" title={t.share} onPress={() => router.replace({ pathname: '/share', params: { id } })} />}
+        {pack.stickers.length > 0 && !pack.singles && <Row icon="share" title={t.share} onPress={() => router.replace({ pathname: '/share', params: { id } })} />}
         {isOwn(pack) && missing <= 0 && (
           <Row icon="globe" title={pack.published ? t.discoverStatus : t.postIt} detail={t.anyoneCanGet} onPress={() => router.replace({ pathname: '/publish/[id]', params: { id } })} />
         )}

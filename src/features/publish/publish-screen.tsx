@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -25,24 +26,27 @@ import { RejectedView } from './rejected-view';
 export function PublishScreen() {
   const t = useStrings();
   const language = useLanguage();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, sticker: stickerId } = useLocalSearchParams<{ id: string; sticker?: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
+  // Paketsiz paylaşımda yalnız bu sticker gider.
+  const single = pack?.stickers.find((s) => s.id === stickerId);
+  const published = stickerId ? single?.published : pack?.published;
   const updatePack = usePacks((s) => s.updatePack);
   const me = useMe();
-  const remote = useOwnPack(pack?.published?.id);
+  const remote = useOwnPack(published?.id);
   const [name, setName] = useState(pack?.name ?? '');
-  const [category, setCategory] = useState<Category>((pack?.published?.category as Category) ?? 'komik');
+  const [category, setCategory] = useState<Category>((published?.category as Category) ?? 'komik');
   const [mine, setMine] = useState(false);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
 
   const close = <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} title={t.postIt} />;
-  const waiting = !me.data || (pack?.published && !remote.data && errorCode(remote.error) !== 'pack_not_found');
-  if (!pack) return <Screen>{close}</Screen>;
+  const waiting = !me.data || (published && !remote.data && errorCode(remote.error) !== 'pack_not_found');
+  if (!pack || (stickerId && !single)) return <Screen>{close}</Screen>;
   if (waiting) {
     return <Screen>{close}<View style={{ flex: 1, justifyContent: 'center' }}><LoadState error={me.error ?? remote.error} retry={() => { me.refetch(); remote.refetch(); }} /></View></Screen>;
   }
-  if (!me.data.username) return <Redirect href={{ pathname: '/account', params: { packId: id } }} />;
+  if (!me.data.username) return <Redirect href={{ pathname: '/account', params: { packId: id, sticker: stickerId } }} />;
 
   async function run(work: () => Promise<unknown>) {
     if (busy) return;
@@ -77,8 +81,10 @@ export function PublishScreen() {
             body={t.liveStats(compact(remote.data.takeCount, language), compact(remote.data.likeCount, language))}
           />
           <View style={{ gap: 9 }}>
-            <Button label={t.seeInDiscover} onPress={() => router.push({ pathname: '/p/[id]', params: { id: remote.data.id } })} />
-            <Button tone="secondary" label={t.updatePost} disabled={busy} onPress={() => setEditing(true)} />
+            <Button label={t.seeInDiscover} onPress={() => router.push(single
+              ? { pathname: '/sticker', params: { sticker: remote.data.stickers[0].id, remote: remote.data.id, alone: '1' } }
+              : { pathname: '/p/[id]', params: { id: remote.data.id } })} />
+            {!single && <Button tone="secondary" label={t.updatePost} disabled={busy} onPress={() => setEditing(true)} />}
             <Button tone="plain" label={t.takeDown} disabled={busy} onPress={() => run(() => unpublish(remote.data.id))} />
           </View>
         </Screen>
@@ -87,6 +93,7 @@ export function PublishScreen() {
   }
 
   const cover = pack.stickers[0];
+  const sent = single ? [single] : pack.stickers;
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
       <Screen>
@@ -94,10 +101,10 @@ export function PublishScreen() {
         {close}
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 14, paddingBottom: 20 }}>
           <View style={{ alignItems: 'center', transform: [{ rotate: '-4deg' }] }}>
-            <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} image={cover && { uri: stickerUri(cover.file) }} />
+            {single ? <Image source={{ uri: stickerUri(single.file) }} accessibilityLabel={single.emojis.join(' ')} contentFit="contain" style={{ width: 210, height: 210 }} /> : <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} image={cover && { uri: stickerUri(cover.file) }} />}
           </View>
-          <Text style={styles.heading}>{t.name}</Text>
-          <TextInput accessibilityLabel={t.packName} value={name} onChangeText={setName} maxLength={40} returnKeyType="done" style={[styles.input, continuous]} />
+          {!single && <Text style={styles.heading}>{t.name}</Text>}
+          {!single && <TextInput accessibilityLabel={t.packName} value={name} onChangeText={setName} maxLength={40} returnKeyType="done" style={[styles.input, continuous]} />}
           <Text style={styles.heading}>{t.whereToPost}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter, marginBottom: 18 }} contentContainerStyle={{ gap: 8, paddingHorizontal: gutter }}>
             {CATEGORIES.map((item) => {
@@ -110,13 +117,14 @@ export function PublishScreen() {
             })}
           </ScrollView>
           <Rows>
-            {pack.stickers.some((s) => s.ai) ? <Row title={t.aiLabel} right={<Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t.always}</Text>} /> : null}
+            {sent.some((s) => s.ai) ? <Row title={t.aiLabel} right={<Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t.always}</Text>} /> : null}
             <SwitchRow title={t.rights} detail={t.rightsBody} value={mine} onChange={setMine} />
           </Rows>
         </ScrollView>
         <Button
-          label={busy ? t.sending : t.share} disabled={!mine || !name.trim() || busy}
+          label={busy ? t.sending : t.share} disabled={!mine || (!single && !name.trim()) || busy}
           onPress={() => run(async () => {
+            if (single) return publish(pack.id, category, { stickerId: single.id, title: t.singleTitle });
             if (name.trim() !== pack.name) updatePack(pack.id, { name: name.trim() });
             await publish(pack.id, category);
           })}

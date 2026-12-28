@@ -3,36 +3,47 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { usePublicPack } from '@/features/discover/api';
+import { isSingle, knownSticker, recordStickerTake, usePublicPack } from '@/features/discover/api';
+import { LoadState } from '@/features/discover/load-state';
+import { takeSticker } from '@/features/discover/take-pack';
 import { setResult, startDraft } from '@/features/draft/store';
+import { useMe } from '@/features/people/api';
 import { chatShare } from '@/modules/chat-share';
+import { errorCode } from '@/shared/api/errors';
 import { deleteStickerFile, downloadSticker, stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { saveToPhotos } from '@/shared/save-image';
 import { useSettings } from '@/shared/settings';
 import { colors, continuous } from '@/shared/theme';
+import { Empty } from '@/shared/ui/empty';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Button } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { type Shown, StickerCarousel } from './sticker-carousel';
-import { isOwn, usePacks } from './store';
+import { canEdit, MIN_STICKERS, usePacks } from './store';
 
 /** Tek sticker'a yakından bakma: Keşfet'teki pakette ya da telefondakinde. */
 export function StickerSheet() {
   const t = useStrings();
-  const { sticker: first, packId, remote } = useLocalSearchParams<{ sticker: string; packId?: string; remote?: string }>();
+  // `alone`: paketin içinden değil tek başına açıldı; yanındakiler gezilmez.
+  const { sticker: first, packId, remote, alone } = useLocalSearchParams<{ sticker: string; packId?: string; remote?: string; alone?: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === packId));
   const removeSticker = usePacks((s) => s.removeSticker);
-  const shared = usePublicPack(remote ?? '', Boolean(remote)).data;
+  const pub = usePublicPack(remote ?? '', Boolean(remote));
+  const shared = pub.data;
+  const [known] = useState(() => (alone ? knownSticker(first) : undefined));
   const { autoplaySound } = useSettings();
+  const { data: me } = useMe();
   const [busy, setBusy] = useState(false);
   const [stickerId, setStickerId] = useState(first);
 
   const local = pack?.stickers.find((s) => s.id === stickerId);
-  const far = shared?.stickers.find((s) => s.id === stickerId);
+  const far = shared?.stickers.find((s) => s.id === stickerId) ?? known;
+  const owner = shared?.owner ?? known?.owner;
+  const inPack = shared ? !isSingle(shared) : known && !known.single;
   const uri = local ? stickerUri(local.file) : far?.url;
   const sound = local?.sound ? stickerUri(local.sound) : (far?.audioUrl ?? null);
   const player = useAudioPlayer(sound);
@@ -78,21 +89,51 @@ export function StickerSheet() {
   const keep = () => run(async () => {
     const file = await downloadSticker(far!.url, 'webp');
     startDraft({ color: shared?.color ?? undefined });
-    setResult(file, { ai: shared?.aiGenerated });
+    setResult(file, { ai: shared?.aiGenerated, origin: far!.id });
+    recordStickerTake(far!.id);
     router.replace('/pack/choose');
   });
+  /** "Tekliler"e koyar; sohbet uygulamasının istediği sayıya ulaşıldıysa oradan devam edilir. */
+  const take = () => run(async () => {
+    const find = () => usePacks.getState().packs.find((p) => p.singles && p.stickers.some((s) => s.origin === far!.id));
+    if (!find()) {
+      const sticker = await takeSticker(far!);
+      usePacks.getState().addSingle({ ...sticker, ai: shared?.aiGenerated, origin: far!.id }, t.singlesPack);
+      recordStickerTake(far!.id);
+    }
+    const box = find()!;
+    const missing = MIN_STICKERS - box.stickers.length;
+    if (missing <= 0) return router.replace({ pathname: '/send', params: { id: box.id } });
+    haptic.success();
+    router.back();
+    toast(t.savedToSinglesMissing(missing));
+  });
 
-  if (!uri) return null;
+  if (!uri) {
+    return remote ? (
+      <SheetBody>
+        <View style={styles.stage}>
+          {errorCode(pub.error) === 'pack_not_found' || shared
+            ? <Empty character="hayalet" face="saskin" size={150} titleSize={22} title={t.packGone} />
+            : <LoadState error={pub.error} retry={pub.refetch} />}
+        </View>
+      </SheetBody>
+    ) : null;
+  }
   const items: Shown[] = pack
     ? pack.stickers.map((s) => ({ id: s.id, uri: stickerUri(s.file), label: s.emojis.join(' ') }))
-    : (shared?.stickers ?? []).map((s) => ({ id: s.id, uri: s.url, label: s.label ?? s.emojis.join(' ') }));
+    : (alone ? [far!] : shared?.stickers ?? []).map((s) => ({ id: s.id, uri: s.url, label: s.label ?? s.emojis.join(' ') }));
   const animated = local?.animated ?? far?.animated ?? false;
   const tiles: { icon: IconName; label: string; press: () => void }[] = [
-    // Hareketli sticker durağan pakete giremez; paketi bütün olarak almak gerekir.
+    // Hareketli sticker durağan pakete giremez; o "Tekliler"e konur.
     ...(far && !animated ? [{ icon: 'plus' as const, label: t.toMyPack, press: keep }] : []),
     ...(animated ? [] : [{ icon: 'download' as const, label: t.savePhoto, press: save }]),
-    ...(far ? [{ icon: 'flag' as const, label: t.reportShort, press: () => router.replace({ pathname: '/report', params: { type: 'pack', id: remote!, ownerId: shared!.owner.id, username: shared!.owner.username ?? '' } }) }] : []),
-    ...(local && pack && isOwn(pack) ? [{ icon: 'trash' as const, label: t.remove, press: () => {
+    ...(far && owner && owner.id !== me?.id ? [{ icon: 'flag' as const, label: t.reportShort, press: () => router.replace({ pathname: '/report', params: { type: 'pack', id: remote!, ownerId: owner!.id, username: owner!.username ?? '' } }) }] : []),
+    ...(local && pack && canEdit(pack) && !local.origin ? [{
+      icon: 'globe' as const, label: local.published ? t.discoverStatus : t.shareSingle,
+      press: () => router.replace({ pathname: '/publish/[id]', params: { id: pack.id, sticker: local.id } }),
+    }] : []),
+    ...(local && pack && canEdit(pack) ? [{ icon: 'trash' as const, label: t.remove, press: () => {
       router.back();
       removeSticker(pack.id, local.id);
     } }] : []),
@@ -108,6 +149,21 @@ export function StickerSheet() {
           </Touch>
         )}
       </View>
+      {far && owner && (
+        <View style={styles.owner}>
+          {owner.username && (
+            <Touch accessibilityRole="link" onPress={() => router.replace({ pathname: '/u/[username]', params: { username: owner.username! } })} style={styles.link}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.linkText}>@{owner.username}</Text>
+            </Touch>
+          )}
+          {alone && inPack && (
+            <Touch accessibilityRole="link" onPress={() => router.replace({ pathname: '/p/[id]', params: { id: remote! } })} style={styles.link}>
+              <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.linkText}>{t.openPack}</Text>
+              <Icon name="next" size={14} />
+            </Touch>
+          )}
+        </View>
+      )}
       <View style={{ flexDirection: 'row', gap: 8 }}>
         {tiles.map(({ icon, label: title, press }) => (
           <Touch key={title} disabled={busy} onPress={press} style={[styles.tile, continuous]}>
@@ -117,7 +173,8 @@ export function StickerSheet() {
         ))}
       </View>
       {local && pack && <Button tone="secondary" icon="play" label={t.shareAsVideo} disabled={busy} onPress={() => router.replace({ pathname: '/clip', params: { packId: pack.id, sticker: local.id } })} style={{ marginTop: 8 }} />}
-      {!animated && <Button label={t.sendOne} disabled={busy} onPress={send} style={{ marginTop: local ? 0 : 8 }} />}
+      {far && <Button icon="chat" label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={take} style={{ marginTop: 8 }} />}
+      {!animated && <Button tone={far ? 'secondary' : 'primary'} label={t.sendOne} disabled={busy} onPress={send} />}
     </SheetBody>
   );
 }
@@ -126,6 +183,9 @@ const styles = StyleSheet.create({
   stage: { height: 280, justifyContent: 'center' },
   sound: { position: 'absolute', right: 0, top: 0, minHeight: 44, borderRadius: 22, paddingHorizontal: 15, backgroundColor: colors.surface3, flexDirection: 'row', alignItems: 'center', gap: 6 },
   soundText: { color: colors.text, fontSize: 13, fontWeight: '700' },
+  owner: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  link: { minHeight: 44, flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  linkText: { color: colors.textSoft, fontSize: 15, fontWeight: '600' },
   tile: { flex: 1, minHeight: 72, borderRadius: 22, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   tileText: { color: colors.text, fontSize: 13, fontWeight: '600' },
 });

@@ -127,7 +127,7 @@
   "keepEditing": "Düzenlemeye devam et",
   "addToPack": "Pakete koy",
   "newPack": "Yeni paket",
-  "newPackHint": "WhatsApp en az 3 ister, 2’si bizden",
+  "newPackHint": "WhatsApp en az 3 sticker ister",
   "packName": "Paketin adı",
   "packDefault": "Benim paketim",
   "missing_one": "{n} sticker eksik",
@@ -881,5 +881,13 @@
   "tooManyPacks": "Keşfet’te çok paketin var, birini kaldır.",
   "stickerTooBig": "Bir sticker çok büyük, daha kısa olanı dene.",
   "banned": "Bu hesap kapatıldı.",
-  "bannedBody": "Yanlışlık olduğunu düşünüyorsan bize yaz."
+  "bannedBody": "Yanlışlık olduğunu düşünüyorsan bize yaz.",
+  "shareSingle": "Paketsiz paylaş",
+  "shareSingleHint": "Keşfet’te tek başına çıkar",
+  "singlesPack": "Tekliler",
+  "singlesPackHint": "Tek tek aldıkların ve paketsizlerin",
+  "singleTitle": "Tekli",
+  "savedToSinglesMissing_one": "Tekliler’e eklendi. WhatsApp için {n} tane daha al.",
+  "savedToSinglesMissing_other": "Tekliler’e eklendi. WhatsApp için {n} tane daha al.",
+  "openPack": "Paketine bak"
 }

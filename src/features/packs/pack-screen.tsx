@@ -16,7 +16,7 @@ import { Button, IconButton, text } from '@/shared/ui/primitives';
 import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { addNextTo } from './next-pack';
-import { isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
+import { canEdit, isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
 
 const GAP = 9;
 const reflow = LinearTransition.duration(220).easing(EASE_IN_OUT);
@@ -64,7 +64,7 @@ export function PackScreen() {
             <FoilBag width={104} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
           </View>
           <View style={{ flex: 1, gap: 7 }}>
-            <Text style={text.small}>{own ? t.packName : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>
+            <Text style={text.small}>{own ? t.packName : pack.singles ? t.singlesPackHint : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>
             {own ? <PackName key={pack.id} pack={pack} /> : <Text style={[text.strong, { fontSize: 20 }]}>{pack.name}</Text>}
           </View>
         </View>
@@ -78,7 +78,7 @@ export function PackScreen() {
               <Touch accessibilityLabel={s.emojis.join(' ')} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, packId: id } })} style={{ flex: 1 }}>
                 <Image source={{ uri: stickerUri(s.file) }} contentFit="contain" style={{ flex: 1 }} />
               </Touch>
-              {own && (
+              {canEdit(pack) && (
                 <Touch accessibilityLabel={`${t.remove} ${s.emojis.join(' ')}`} onPress={() => removeSticker(id, s.id)} style={styles.remove}>
                   <View style={styles.removeDot}><Icon name="close" size={13} weight={3} /></View>
                 </Touch>
@@ -102,7 +102,7 @@ export function PackScreen() {
       </Animated.ScrollView>
       <ScrollHeader
         always scroll={header.scroll} title={own ? t.edit : pack.name} left={back}
-        right={pack.stickers.length > 0
+        right={pack.stickers.length > 0 && !pack.singles
           ? <IconButton name="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} />
           : undefined}
       />

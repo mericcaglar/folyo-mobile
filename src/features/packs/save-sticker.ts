@@ -1,4 +1,4 @@
-import { newSticker, type Sticker, usePacks } from './store';
+import { type Sticker, usePacks } from './store';
 
 type Target = { packId: string } | { name: string; color: string };
 
@@ -14,6 +14,3 @@ export function saveStickers(stickers: Sticker[], target: Target) {
   }
   return createPack(target.name, target.color, stickers);
 }
-
-export const saveSticker = (file: string, emojis: string[], target: Target, kind: Partial<Sticker> = {}) =>
-  saveStickers([{ ...newSticker(file, emojis), ...kind }], target);
