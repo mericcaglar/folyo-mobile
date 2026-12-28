@@ -12,7 +12,7 @@ import { Character } from '@/shared/ui/character';
 import { Empty } from '@/shared/ui/empty';
 import { Icon } from '@/shared/ui/icon';
 import { Body, IconButton, Title } from '@/shared/ui/primitives';
-import { ScrollHeader, useScrollHeader } from '@/shared/ui/scroll-header';
+import { ScrollHeader, Shrinking, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { useCharacterAccess } from './access';
 
@@ -47,7 +47,7 @@ export function ClosetScreen() {
     if (row === 'intro') {
       return (
         <View style={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: 6 }}>
-          <Title size={28}>{t.characters}</Title>
+          <Shrinking scroll={header.scroll}><Title size={28}>{t.characters}</Title></Shrinking>
           <Body style={{ marginTop: 5 }}>{t.closetBody}</Body>
           <View style={[styles.search, continuous]}>
             <Icon name="search" size={20} color={colors.textSecondary} />

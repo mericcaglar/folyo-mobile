@@ -5,7 +5,6 @@ import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { usePublicPack } from '@/features/discover/api';
 import { type Fonts, loadFonts } from '@/features/editor/assets';
@@ -17,7 +16,8 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { packUrl } from '@/shared/links';
 import { saveToPhotos } from '@/shared/save-image';
-import { colors, continuous, hologram } from '@/shared/theme';
+import { colors, continuous, hologram, gutter } from '@/shared/theme';
+import { Carousel } from '@/shared/ui/carousel';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { IconButton, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
@@ -106,11 +106,15 @@ export function ShareCardScreen() {
       <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} title={t.share} />
       <View style={styles.stage} onLayout={(event) => setArea(event.nativeEvent.layout)}>
         {content && scale > 0 ? (
-          <Animated.View
-            accessible accessibilityRole="image" accessibilityLabel={`${content.title}, ${t.cardStyles[style]}`}
-            key={style} entering={FadeIn.duration(180)} style={[styles.card, continuous, { width: CARD.width * scale, height: CARD.height * scale }]}>
-            <Canvas style={{ flex: 1 }}><Group transform={[{ scale }]}><CardArt style={style} content={content} fonts={assets!.fonts} /></Group></Canvas>
-          </Animated.View>
+          <Carousel
+            items={CARD_STYLES} keyOf={(id) => id} index={CARD_STYLES.indexOf(style)} step={CARD.width * scale + 10} width={area.width} disabled={busy}
+            onChange={(i) => setStyle(CARD_STYLES[i])}
+            render={(id) => (
+              <View accessible accessibilityRole="image" accessibilityLabel={`${content.title}, ${t.cardStyles[id]}`} style={[styles.card, continuous, { width: CARD.width * scale, height: CARD.height * scale }]}>
+                <Canvas style={{ flex: 1 }}><Group transform={[{ scale }]}><CardArt style={id} content={content} fonts={assets!.fonts} /></Group></Canvas>
+              </View>
+            )}
+          />
         ) : <ActivityIndicator color={colors.textSecondary} />}
       </View>
       <View accessibilityRole="radiogroup" accessibilityLabel={t.cardStyle} style={styles.styles}>
@@ -137,7 +141,7 @@ export function ShareCardScreen() {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 12 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 12, marginHorizontal: -gutter },
   card: { borderRadius: 30, overflow: 'hidden' },
   styles: { flexDirection: 'row', justifyContent: 'center', gap: 12 },
   style: { width: 48, height: 48, borderRadius: 24, borderWidth: 3, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },

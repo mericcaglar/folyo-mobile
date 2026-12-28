@@ -870,5 +870,6 @@
   "drawMyself": "I’ll draw it myself",
   "keepAsIs": "Keep it as it is",
   "fiveAiPacks": "5 AI packs",
-  "fiveAiPacksBody": "One-time, never expires"
+  "fiveAiPacksBody": "One-time, never expires",
+  "aiOneMore": "One more"
 }

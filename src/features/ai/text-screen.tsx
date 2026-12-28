@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -40,7 +40,7 @@ export function QuotaBadge() {
 export function AiTextScreen() {
   const t = useStrings();
   const language = useLanguage();
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState(useLocalSearchParams<{ prompt?: string }>().prompt ?? '');
   const [style, setStyle] = useState<Style>('pelus');
   const { busy, draw } = useDraw();
   const ideas = useConfig().data?.aiIdeas[language] ?? [];

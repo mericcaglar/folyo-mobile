@@ -15,8 +15,10 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { saveVideoToPhotos } from '@/shared/save-image';
 import { colors, continuous, gutter, hologram, mix } from '@/shared/theme';
-import { Button, IconButton, TopBar } from '@/shared/ui/primitives';
+import { IconButton, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
+import { Carousel } from '@/shared/ui/carousel';
+import { Icon } from '@/shared/ui/icon';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
@@ -101,9 +103,19 @@ export function ClipScreen() {
     <Screen>
       <TopBar left={<IconButton name="close" label={t.close} disabled={busy} onPress={() => router.back()} />} title={t.shareAsVideo} />
       <View style={styles.stage} onLayout={(event) => setArea(event.nativeEvent.layout)}>
-        {ready && pack && scale > 0
-          ? <Preview key={ready.sticker.id} frames={ready.frames} color={pack.color} fonts={ready.fonts} mark={mark} scale={scale} />
-          : <ActivityIndicator color={colors.textSecondary} />}
+        {pack && scale > 0 ? (
+          <Carousel
+            items={pack.stickers} keyOf={(item) => item.id} index={pack.stickers.findIndex((item) => item.id === chosen)} step={CLIP_SIZE.width * scale + 10} width={area.width} disabled={busy}
+            onChange={(i) => setChosen(pack.stickers[i].id)}
+            render={(item) => (ready && item.id === ready.sticker.id
+              ? <Preview frames={ready.frames} color={pack.color} fonts={ready.fonts} mark={mark} scale={scale} />
+              : (
+                <View style={[styles.idle, continuous, { width: CLIP_SIZE.width * scale, height: CLIP_SIZE.height * scale, backgroundColor: pack.color }]}>
+                  <Image source={{ uri: stickerUri(item.file) }} contentFit="contain" style={{ width: '80%', height: '50%' }} />
+                </View>
+              ))}
+          />
+        ) : <ActivityIndicator color={colors.textSecondary} />}
       </View>
       {pack && (
         <FlatList
@@ -127,16 +139,23 @@ export function ClipScreen() {
           </Rows>
         </View>
       )}
-      <View style={{ flexDirection: 'row', gap: 9 }}>
-        <Button tone="secondary" icon="download" label={t.savePhoto} disabled={!ready || busy} onPress={save} style={{ flex: 1 }} />
-        <Button icon="share" label={busy ? `%${Math.round(progress * 100)}` : t.share} disabled={!ready || busy} onPress={share} style={{ flex: 1 }} />
+      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28 }}>
+        {([['download', t.savePhoto, colors.surface3, colors.text, save], ['share', busy ? `%${Math.round(progress * 100)}` : t.share, colors.text, colors.background, share]] as const).map(([icon, label, background, ink, press]) => (
+          <Touch key={icon} disabled={!ready || busy} onPress={press} style={{ width: 76, alignItems: 'center', gap: 7, opacity: ready && !busy ? 1 : 0.5 }}>
+            <View style={[styles.circle, { backgroundColor: background }]}><Icon name={icon} size={26} color={ink} /></View>
+            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.label}>{label}</Text>
+          </Touch>
+        ))}
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 12 },
+  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', marginVertical: 12, marginHorizontal: -gutter },
+  idle: { borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  circle: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center' },
+  label: { color: colors.text, fontSize: 13, fontWeight: '600' },
   list: { flexGrow: 0, marginHorizontal: -gutter, marginBottom: 14 },
   pick: { width: 60, height: 60, borderRadius: 21, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   plus: { borderRadius: 9, paddingHorizontal: 11, paddingVertical: 4 },

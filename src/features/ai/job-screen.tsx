@@ -11,6 +11,7 @@ import { haptic } from '@/shared/haptics';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
+import { Icon } from '@/shared/ui/icon';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -35,6 +36,9 @@ function Result({ job }: { job: Job }) {
   const chosen = job.stickers.filter((s) => !left.has(s.position));
   const open = packs.filter((p) => p.stickers.length + chosen.length <= MAX_STICKERS);
   const target = picked ?? (limited && open[0] ? open[0].id : NEW);
+
+  /** Aynı istek yeniden açılır; bu sonuç son çizimlerde durur. */
+  const again = () => router.push(job.kind === 'photo' ? '/ai/photo' : { pathname: '/ai', params: { prompt: job.prompt ?? '' } });
 
   function toggle(position: number) {
     const next = new Set(left);
@@ -65,7 +69,7 @@ function Result({ job }: { job: Job }) {
     <Screen>
       <TopBar
         left={<IconButton name="close" label={t.close} disabled={busy !== null} onPress={() => router.back()} />}
-        right={<IconButton name="undo" label={t.aiAgain} disabled={busy !== null} onPress={() => router.replace(job.kind === 'photo' ? '/ai/photo' : '/ai')} />}
+        right={<IconButton name="undo" label={t.aiAgain} disabled={busy !== null} onPress={again} />}
       />
       <Animated.View entering={FadeIn.duration(220)} style={{ flex: 1 }}>
         <Title size={28}>{job.title ?? t.packReady}</Title>
@@ -82,6 +86,10 @@ function Result({ job }: { job: Job }) {
               </Touch>
             );
           })}
+          <Touch disabled={busy !== null} onPress={again} style={[styles.more, continuous, { width: cell }]}>
+            <Icon name="plus" size={28} />
+            <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.caption, { textAlign: 'center' }]}>{t.aiOneMore}</Text>
+          </Touch>
         </ScrollView>
       </Animated.View>
       {open.length > 0 && (
@@ -134,6 +142,7 @@ export function AiJobScreen() {
 }
 
 const styles = StyleSheet.create({
+  more: { height: 136, borderRadius: 28, borderWidth: 2, borderColor: colors.surface3, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   center: { flex: 1, justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingVertical: 18 },
   sticker: { height: 136, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 6 },

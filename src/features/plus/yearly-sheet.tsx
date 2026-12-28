@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, hologram } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
@@ -30,7 +31,7 @@ export function YearlySheet() {
 
   return (
     <SheetBody>
-      <Character id="ayi" face="gulen" size={132} style={{ alignSelf: 'center' }} />
+      <Floating style={{ alignSelf: 'center' }}><Character id="ayi" face="gulen" size={132} /></Floating>
       <Title size={26} style={{ textAlign: 'center' }}>{t.yearlyTitle}</Title>
       {ready && total && (
         <>

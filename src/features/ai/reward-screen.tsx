@@ -10,6 +10,7 @@ import { useStrings } from '@/shared/i18n';
 import { appear } from '@/shared/motion';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 
@@ -29,7 +30,7 @@ export function AiRewardScreen() {
       <Glow color="#7A5CFF" opacity={0.3} y="36%" />
       <TopBar left={<IconButton name="close" label={t.close} disabled={busy} onPress={() => router.back()} />} />
       <Animated.View key={String(given)} entering={still ? undefined : appear()} style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <Character id="robot" face={given ? 'kahkaha' : 'gulen'} size={230} />
+        <Floating><Character id="robot" face={given ? 'kahkaha' : 'gulen'} size={230} /></Floating>
         <Title size={30} style={{ textAlign: 'center', marginTop: 8 }}>{given ? t.rewardTitle : t.adForSticker}</Title>
         <Body style={{ textAlign: 'center', marginTop: 10 }}>{given ? t.rewardBody : t.adForStickerBody}</Body>
       </Animated.View>

@@ -79,13 +79,14 @@ export function MakerScreen() {
     router.push('/pack/choose');
   });
 
-  const pack = () => {
+  const pack = (next: 'send' | 'publish') => {
     if (!plus && usePacks.getState().packs.filter(isOwn).length >= FREE_PACKS) return router.push('/pack/limit');
     return run(async () => {
       const packId = await makeCharacterPack(id, name, chosen, t.faceWords, setBusy);
       haptic.success();
       router.dismissTo('/packs');
-      router.push({ pathname: '/send', params: { id: packId } });
+      if (next === 'send') router.push({ pathname: '/send', params: { id: packId } });
+      else router.push({ pathname: '/publish/[id]', params: { id: packId } });
     });
   };
 
@@ -112,7 +113,8 @@ export function MakerScreen() {
             })}
           </ScrollView>
         </Animated.View>
-        <Button icon="chat" disabled={busy !== null} label={busy !== null ? t.making(busy, chosen.length) : t.addToChatCount(chosen.length)} onPress={pack} />
+        <Button icon="chat" disabled={busy !== null} label={busy !== null ? t.making(busy, chosen.length) : t.addToChatCount(chosen.length)} onPress={() => pack('send')} />
+        <Button tone="plain" label={t.postIt} disabled={busy !== null} onPress={() => pack('publish')} />
       </Screen>
     );
   }
