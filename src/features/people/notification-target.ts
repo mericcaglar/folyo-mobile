@@ -5,6 +5,9 @@ export function notificationTarget({ type, packId, username, jobId }: { type: st
   switch (type) {
     case 'pack_rejected':
       return '/packs';
+    case 'billing_issue':
+    case 'trial_ending':
+      return '/plus/manage';
     case 'follow':
       return username ? { pathname: '/u/[username]', params: { username } } : null;
     case 'new_character':

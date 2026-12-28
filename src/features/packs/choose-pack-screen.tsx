@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { useIsPlus } from '@/features/characters/access';
+import { useIsPlus } from '@/features/plus/use-plus';
 import { useDraft } from '@/features/draft/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';

@@ -4,6 +4,7 @@ import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, useWindo
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { setResult, startDraft } from '@/features/draft/store';
+import { useIsPlus } from '@/features/plus/use-plus';
 import { exportCharacter } from '@/features/editor/export';
 import { MAX_TEXT } from '@/features/editor/layers';
 import { WordArt } from '@/features/editor/word-art';
@@ -18,7 +19,7 @@ import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives'
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
-import { useCharacterAccess, useIsPlus } from './access';
+import { useCharacterAccess } from './access';
 import { makeCharacterPack } from './make-pack';
 
 const random = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];

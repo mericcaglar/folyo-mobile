@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { releaseResult, useDraft } from '@/features/draft/store';
+import { countSticker } from '@/features/plus/prompts';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
@@ -34,6 +35,7 @@ export function EmojiSheet() {
     setSaving(true);
     try {
       const id = await saveSticker(result, chosen, packId ? { packId } : { name: name ?? t.packDefault, color }, resultKind);
+      countSticker();
       releaseResult();
       forgetNextPack();
       router.dismissTo('/packs');

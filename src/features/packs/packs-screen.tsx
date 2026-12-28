@@ -9,6 +9,7 @@ import { Body, Button, Title } from '@/shared/ui/primitives';
 import { useStrings } from '@/shared/i18n';
 import { stickerUri } from '@/shared/files';
 import { MIN_STICKERS, type Pack, usePacks } from '@/features/packs/store';
+import { useYearlyOffer } from '@/features/plus/prompts';
 import { changedSinceWhatsApp } from '@/features/send/targets';
 import { Icon } from '@/shared/ui/icon';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -17,6 +18,7 @@ const WARNING = '#FFD23F';
 
 export function PacksScreen() {
   const t = useStrings();
+  useYearlyOffer();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const packs = usePacks((s) => s.packs);

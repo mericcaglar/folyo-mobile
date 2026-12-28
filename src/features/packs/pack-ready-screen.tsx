@@ -5,6 +5,7 @@ import { useWindowDimensions, View } from 'react-native';
 import Animated, { Keyframe, useReducedMotion } from 'react-native-reanimated';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
+import { usePlusIntro } from '@/features/plus/prompts';
 import { stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
@@ -24,7 +25,8 @@ const OPEN_AT = 220;
 
 export function PackReadyScreen() {
   const t = useStrings();
-  useSignInPrompt();
+  const introducing = usePlusIntro();
+  useSignInPrompt(!introducing);
   const still = useReducedMotion();
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));

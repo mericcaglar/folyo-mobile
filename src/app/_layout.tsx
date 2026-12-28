@@ -15,6 +15,7 @@ import { useLanguage, useStrings, useStringsRefresh } from '@/shared/i18n';
 import { ApiProvider } from '@/shared/api/query';
 import { useProfileSync } from '@/features/people/use-profile-sync';
 import { usePush } from '@/features/people/use-push';
+import { usePlusSync } from '@/features/plus/use-plus';
 import { useMessagesSync } from '@/features/send/use-messages-sync';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/shared/theme';
@@ -28,6 +29,12 @@ const sheet = {
   sheetCornerRadius: 36,
   contentStyle: { backgroundColor: colors.sheet },
 } as const;
+
+/** Sorgu sağlayıcısının içinde çalışması gerekir. */
+function PlusSync() {
+  usePlusSync();
+  return null;
+}
 
 export default function RootLayout() {
   const t = useStrings();
@@ -97,6 +104,11 @@ export default function RootLayout() {
           <Stack.Screen name="ai/consent" />
           <Stack.Screen name="ai/[id]" options={{ animation: 'fade' }} />
           <Stack.Screen name="ai/limit" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="plus/index" options={{ animation: 'fade_from_bottom' }} />
+          <Stack.Screen name="plus/welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+          <Stack.Screen name="plus/manage" />
+          <Stack.Screen name="plus/change" options={sheet} />
+          <Stack.Screen name="plus/yearly" options={sheet} />
           <Stack.Screen name="send/index" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="send/[target]" />
           <Stack.Screen name="p/[id]" />
@@ -115,6 +127,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings/delete-account" />
         </Stack.Protected>
       </Stack>
+      {onboarded && <PlusSync />}
       <ToastHost />
     </GestureHandlerRootView>
     </ApiProvider>

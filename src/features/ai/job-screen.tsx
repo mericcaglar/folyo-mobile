@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { useIsPlus } from '@/features/characters/access';
+import { useIsPlus } from '@/features/plus/use-plus';
 import { LoadState } from '@/features/discover/load-state';
 import { FREE_PACKS, isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
 import { haptic } from '@/shared/haptics';

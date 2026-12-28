@@ -11,6 +11,9 @@ const PARAMS = {
   liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
   videoFrom: ['start'], seconds: ['length'], rateStar: ['n'],
   aiPacksLeft: ['n'], aiStickersFree: ['n'], selfieFaces: ['n'], selfieMake: ['n'], aiDrawingName: ['name'], aiKeep: ['n'], aiUsedAll: ['n'], aiRenews: ['date', 'n'],
+  tryAiPacks: ['n'], dayNumber: ['day'], cheaper: ['percent'], perkAi: ['n'], perkAiWeekly: ['n'], aMonth: ['price'], aiPackCount: ['n'], tryFree: ['days'],
+  termsTrial: ['days', 'price', 'per'], termsPlain: ['price', 'per'], autoRenews: ['store'], allYoursBody: ['n'], trialEnds: ['date'], renewsOn: ['date'], endsOn: ['date'],
+  afterTrial: ['n'], manageInStore: ['store'], aiPerWeek: ['n'], aiPerMonth: ['n'], confirmInStore: ['store'], yearlyBody: ['plan', 'total', 'price'], lessPercent: ['percent'], buyAiPacks: ['price'],
 } as const;
 
 export type Json = { [key: string]: string | string[] | Json };

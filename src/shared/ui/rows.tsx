@@ -23,15 +23,15 @@ export function Rows({ title, children }: { title?: string; children: ReactNode 
   );
 }
 
-type RowProps = { icon?: IconName; title: string; detail?: string; danger?: boolean; right?: ReactNode; onPress?: () => void };
+type RowProps = { icon?: IconName; title: string; detail?: string; danger?: boolean; warning?: boolean; right?: ReactNode; onPress?: () => void };
 
-export function Row({ icon, title, detail, danger, right, onPress }: RowProps) {
+export function Row({ icon, title, detail, danger, warning, right, onPress }: RowProps) {
   const body = (
     <>
       {icon && <View style={[styles.icon, continuous]}><Icon name={icon} size={18} color={danger ? colors.dangerText : colors.text} /></View>}
       <View style={{ flex: 1 }}>
         <Text style={[styles.title, danger && { color: colors.dangerText }]}>{title}</Text>
-        {detail && <Text style={styles.detail}>{detail}</Text>}
+        {detail && <Text style={[styles.detail, warning && { color: '#FFD23F' }]}>{detail}</Text>}
       </View>
       {right ?? (onPress && <Icon name="next" size={16} color="#7C7C85" />)}
     </>
@@ -41,7 +41,7 @@ export function Row({ icon, title, detail, danger, right, onPress }: RowProps) {
 }
 
 /** Satırın her yeri anahtarı çevirir; yalnız küçük anahtarı tutturmak gerekmez. */
-export function SwitchRow({ value, onChange, icon, title, detail }: Omit<RowProps, 'right' | 'onPress' | 'danger'> & { value: boolean; onChange: (on: boolean) => void }) {
+export function SwitchRow({ value, onChange, icon, title, detail }: Omit<RowProps, 'right' | 'onPress' | 'danger' | 'warning'> & { value: boolean; onChange: (on: boolean) => void }) {
   return (
     <Touch
       feedback="toggle" accessibilityRole="switch" accessibilityState={{ checked: value }}

@@ -5,6 +5,9 @@ import { Linking, Text } from 'react-native';
 import { CAN_SIGN_IN } from '@/features/account/availability';
 import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
 import { updateMe, useMe } from '@/features/people/api';
+import { CAN_BUY } from '@/features/plus/store';
+import { useSubscription } from '@/features/plus/subscription';
+import { useIsPlus } from '@/features/plus/use-plus';
 import { useSession } from '@/features/session/store';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { inviteUrl, legalUrl, rateUrl } from '@/shared/links';
@@ -20,6 +23,8 @@ export function SettingsScreen() {
   const { haptics, autoplaySound } = useSettings();
   const signOut = useSession((s) => s.signOut);
   const { data: me } = useMe();
+  const plus = useIsPlus();
+  const { data: subscription } = useSubscription();
   const { signIn } = useAppleSignIn();
 
   function changeLanguage(index: number) {
@@ -31,6 +36,13 @@ export function SettingsScreen() {
 
   return (
     <ListScreen title={t.settings}>
+      {CAN_BUY && (
+        <Rows>
+          {plus
+            ? <Row icon="star" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : 'folyo+'} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} />
+            : <Row icon="star" title="folyo+" detail={t.plusHeadline} onPress={() => router.push('/plus')} />}
+        </Rows>
+      )}
       <Rows title={t.app}>
         <Row icon="globe" title={t.language} right={null} />
         <Segments options={['Türkçe', 'English']} value={language === 'tr' ? 0 : 1} onChange={changeLanguage} />

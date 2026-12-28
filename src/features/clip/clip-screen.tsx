@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { useIsPlus } from '@/features/characters/access';
+import { useIsPlus } from '@/features/plus/use-plus';
 import { type Fonts, loadFonts } from '@/features/editor/assets';
 import { type Sticker, usePacks } from '@/features/packs/store';
 import { stickerUri } from '@/shared/files';

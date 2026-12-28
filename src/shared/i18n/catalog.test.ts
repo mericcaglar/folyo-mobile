@@ -20,7 +20,7 @@ test('şablonlar dolar, İngilizcede tekil ayrılır', () => {
 test('hiçbir şablon parametresi tanımsız kalmaz', () => {
   for (const json of [BUNDLED.tr, BUNDLED.en]) {
     const all = compile(json) as unknown as Record<string, unknown>;
-    for (const value of Object.values(all)) if (typeof value === 'function') expect(value(2, 3)).not.toMatch(/undefined|\{/);
+    for (const value of Object.values(all)) if (typeof value === 'function') expect(value(2, 3, 4)).not.toMatch(/undefined|\{/);
   }
 });
 test('sunucudan gelen bozuk metin yok sayılır, sağlamı kullanılır', () => {
