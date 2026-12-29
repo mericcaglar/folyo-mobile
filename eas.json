@@ -22,12 +22,14 @@
   "submit": {
     "testflight": {
       "ios": {
-        "appleTeamId": "5GJ84SX675"
+        "appleTeamId": "5GJ84SX675",
+        "ascAppId": "6853428195"
       }
     },
     "production": {
       "ios": {
-        "appleTeamId": "5GJ84SX675"
+        "appleTeamId": "5GJ84SX675",
+        "ascAppId": "6853428195"
       }
     }
   }
