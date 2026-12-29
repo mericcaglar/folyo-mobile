@@ -122,7 +122,7 @@
   "face": "Face",
   "textField": "Text",
   "leaveTitle": "Leaving?",
-  "leaveBody": "Your sticker isn’t finished. Leaving deletes it.",
+  "leaveDraftBody": "Your sticker isn’t done. Save a draft and pick up where you left off.",
   "leaveConfirm": "Delete and leave",
   "keepEditing": "Keep editing",
   "addToPack": "Add to pack",
@@ -795,8 +795,6 @@
   "lessPercent": "{percent}% less",
   "goYearly": "Go yearly",
   "unlimitedPlus": "Go unlimited with Folyo+",
-  "allWithPlus": "Unlock all with Folyo+",
-  "alwaysWithPlus": "Always off with Folyo+",
   "moreWithPlus": "Keep going with Folyo+",
   "buyAiPacks": "Get 5 AI packs, {price}",
   "ad": "Ad",
@@ -911,5 +909,22 @@
   "readyWithThis_one": "{n} sticker, this one makes it ready",
   "readyWithThis_other": "{n} stickers, this one makes it ready",
   "topSearches": "Most searched",
-  "gotItShort": "{n} got it"
+  "gotItShort": "{n} got it",
+  "saveDraft": "Save draft",
+  "draftSaved": "Draft saved",
+  "drafts": "Your drafts",
+  "openDraft": "Continue draft",
+  "thisPeriod": "This period",
+  "chatFriend": "Ece",
+  "chatSays": {
+    "whatsapp": "you’re coming today right",
+    "telegram": "where are you",
+    "imessage": "meeting, get in here",
+    "other": "send a pic"
+  },
+  "allOpenWithPlus": "All open with Folyo+",
+  "allOpenDetail": "{n} characters, no ads",
+  "watchOneAd": "Watch one ad",
+  "markNever": "Remove from every video",
+  "withPlus": "With Folyo+"
 }

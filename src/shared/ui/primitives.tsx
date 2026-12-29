@@ -56,7 +56,7 @@ export function Button({
       ]}>
       {tone === 'foil' && <FoilFill duration={6000} />}
       {icon && <Icon name={icon} size={21} color={text} />}
-      <Text maxFontSizeMultiplier={1.3} style={[styles.buttonText, { color: text }]}>{label}</Text>
+      <Text numberOfLines={2} maxFontSizeMultiplier={1.3} style={[styles.buttonText, { color: text }]}>{label}</Text>
     </Touch>
   );
 }
@@ -80,7 +80,7 @@ export function TopBar({ left, title, middle, right }: { left?: ReactNode; title
   return (
     <View style={styles.topBar}>
       <View style={styles.topSide}>{left}</View>
-      {middle ? <View style={{ flexDirection: 'row', gap: 8 }}>{middle}</View> : <Text numberOfLines={1} style={styles.topTitle}>{title}</Text>}
+      {middle ? <View style={{ flexDirection: 'row', gap: 8 }}>{middle}</View> : <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.topTitle}>{title}</Text>}
       <View style={[styles.topSide, { justifyContent: 'flex-end' }]}>{right}</View>
     </View>
   );
@@ -125,8 +125,8 @@ const styles = StyleSheet.create({
   buttonText: { fontSize: 17, fontWeight: '700', letterSpacing: -0.17, textAlign: 'center', flexShrink: 1 },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   topBar: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  topSide: { flex: 1, flexDirection: 'row', gap: 8 },
-  topTitle: { color: colors.text, fontSize: 17, fontWeight: '700', letterSpacing: -0.17 },
+  topSide: { flex: 1, minWidth: 44, flexDirection: 'row', gap: 8 },
+  topTitle: { flexShrink: 1, color: colors.text, fontSize: 17, fontWeight: '700', letterSpacing: -0.17 },
   segments: { flexDirection: 'row', gap: 2, padding: 3, borderRadius: 15, backgroundColor: colors.surface },
   pill: { position: 'absolute', left: 3, top: 3, bottom: 3, borderRadius: 12, backgroundColor: colors.surface3 },
   segment: { flex: 1, minHeight: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },

@@ -1,7 +1,6 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chatShare } from '@/modules/chat-share';
@@ -9,13 +8,13 @@ import { coverOf, usePacks } from '@/features/packs/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
-import { FoilBag } from '@/shared/ui/foil-bag';
-import { Glow } from '@/shared/ui/glow';
 import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { AppTile } from './app-tile';
+import { ChatScene } from './chat-scene';
 import { lastTarget, rememberTarget } from './last-target';
 import { stickersFor, type Target, targetsFor } from './targets';
 
@@ -24,6 +23,7 @@ const PREVIEW = 9;
 export function ChooseAppScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const pack = usePacks((s) => s.packs.find((p) => p.id === id));
   const [targets] = useState(() => targetsFor(Platform.OS, chatShare.isInstalled));
@@ -56,15 +56,10 @@ export function ChooseAppScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: insets.top + 6 }}>
-      <Glow color={pack.color} opacity={0.47} />
-      <View style={{ paddingHorizontal: gutter }}>
+      <View style={{ paddingHorizontal: gutter, zIndex: 1 }}>
         <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
       </View>
-      <View style={styles.stage}>
-        <View style={{ transform: [{ rotate: '-4deg' }] }}>
-          <FoilBag width={150} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} cover={coverOf(pack.stickers[0])} />
-        </View>
-      </View>
+      <View style={styles.stage}><ChatScene target={target} cover={coverOf(stickersFor(target, pack)[0] ?? pack.stickers[0])} faded={stickersFor(target, pack).length === 0} size={Math.max(120, Math.min(206, height * 0.24))} /></View>
       <View style={[styles.panel, continuous, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         <Title size={25} style={{ paddingHorizontal: 8 }}>{t.whereTo}</Title>
         <View style={styles.preview} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -72,7 +67,7 @@ export function ChooseAppScreen() {
             const out = target !== 'whatsapp' && s.animated;
             return (
               <View key={s.id} style={{ width: 34, height: 34 }}>
-                <Image source={{ uri: stickerUri(s.file) }} contentFit="contain" style={{ flex: 1, opacity: out ? 0.22 : 1 }} />
+                <View style={{ opacity: out ? 0.22 : 1 }}><StickerArt uri={stickerUri(s.file)} framed={s.animated} still size={34} /></View>
                 {(out || s.sound) && (
                   <View style={[styles.badge, { backgroundColor: out ? '#FF3B5C' : colors.background }]}>
                     <Icon name={out ? 'close' : 'sound'} size={11} weight={2.8} />
@@ -113,7 +108,7 @@ export function ChooseAppScreen() {
 }
 
 const styles = StyleSheet.create({
-  stage: { flex: 1, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
+  stage: { flex: 1 },
   panel: { borderTopLeftRadius: 34, borderTopRightRadius: 34, backgroundColor: colors.surface, paddingTop: 24, paddingHorizontal: 14 },
   preview: { flexDirection: 'row', gap: 6, marginTop: 16, marginHorizontal: 8 },
   badge: { position: 'absolute', right: -2, bottom: -2, width: 18, height: 18, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },

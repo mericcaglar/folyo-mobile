@@ -13,7 +13,7 @@ export function DeletePackSheet() {
   const count = usePacks((s) => s.packs.find((p) => p.id === id)?.stickers.length ?? 0);
   return (
     <SheetBody>
-      <Character id="hayalet" face="aglayan" size={120} style={{ alignSelf: 'center' }} />
+      <Character id="kalp" face="aglayan" size={128} style={{ alignSelf: 'center' }} />
       <Title size={26} style={{ textAlign: 'center' }}>{t.deleteTitle}</Title>
       <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.deleteBody(count)}</Body>
       <Button

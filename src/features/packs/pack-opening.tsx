@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe, useReducedMotion } from 'react-native-reanimated';
@@ -12,6 +11,7 @@ import { gutter, hologram } from '@/shared/theme';
 import { BAG_RATIO, TornBody, TornStrip } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
 import { Floating } from '@/shared/ui/living';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { coverOf, type Pack } from './store';
 
 /** Sahne 350 x 496; bütün yerler ona göre. */
@@ -100,7 +100,7 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
             key={sticker.id} entering={still ? undefined : rise((x + size / 2 - MOUTH.x) * scale, (y + size / 2 - MOUTH.y) * scale).duration(700).delay(RISE + i * 60)}
             style={{ position: 'absolute', left: x * scale, top: y * scale }}>
             <Floating delay={RISE + 800 + i * 220}>
-              <Image source={{ uri: stickerUri(sticker.file) }} contentFit="contain" style={{ width: side, height: side, transform: [{ rotate: `${turn}deg` }] }} />
+              <View style={{ transform: [{ rotate: `${turn}deg` }] }}><StickerArt uri={stickerUri(sticker.file)} framed={sticker.animated} size={side} /></View>
             </Floating>
           </Animated.View>
         );

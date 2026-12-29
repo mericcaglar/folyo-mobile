@@ -1,4 +1,4 @@
-import { drawAsImage, Group, Image, ImageFormat, RadialGradient, Rect, type SkImage, Skia, Text, vec } from '@shopify/react-native-skia';
+import { drawAsImage, Group, ImageFormat, RadialGradient, Rect, type SkImage, Skia, Text, vec } from '@shopify/react-native-skia';
 import { File } from 'expo-file-system';
 
 import type { Fonts } from '@/features/editor/assets';
@@ -6,6 +6,7 @@ import type { Sticker } from '@/features/packs/store';
 import { videoTools } from '@/modules/video-tools';
 import { stickerUri, writeTemporary } from '@/shared/files';
 import { mix } from '@/shared/theme';
+import { StickerImage } from '@/shared/ui/sticker-image';
 
 export const CLIP_SIZE = { width: 270, height: 480 };
 const SCALE = 8 / 3;
@@ -38,7 +39,7 @@ export async function readFrames(sticker: Sticker): Promise<Frame[]> {
 }
 
 /** `turn` 0-1: durağan sticker'ın hafif salınımının neresinde. */
-export function ClipArt({ image, color, fonts, mark, turn }: { image: SkImage; color: string; fonts: Fonts; mark: string | null; turn: number }) {
+export function ClipArt({ image, framed, color, fonts, mark, turn }: { image: SkImage; framed?: boolean; color: string; fonts: Fonts; mark: string | null; turn: number }) {
   const { width, height } = CLIP_SIZE;
   const wave = Math.sin(turn * Math.PI * 2);
   const font = fonts[1];
@@ -49,7 +50,7 @@ export function ClipArt({ image, color, fonts, mark, turn }: { image: SkImage; c
         <RadialGradient c={vec(width / 2, height * 0.52)} r={height * 0.62} colors={[mix(color, '#FFFFFF', 0.3), color, mix(color, '#000000', 0.5)]} positions={[0, 0.55, 1]} />
       </Rect>
       <Group transform={[{ translateX: width / 2 }, { translateY: height / 2 + wave * 7 }, { rotate: wave * 0.05 }]}>
-        <Image image={image} x={-SIDE / 2} y={-SIDE / 2} width={SIDE} height={SIDE} fit="contain" />
+        <StickerImage image={image} framed={framed} size={SIDE} />
       </Group>
       {mark && (
         <Group transform={[{ translateX: width / 2 - (font.getTextWidth(mark) * k) / 2 }, { translateY: height - 26 }, { scale: k }]}>
@@ -69,7 +70,7 @@ export async function makeClip(sticker: Sticker, frames: Frame[], color: string,
   try {
     for (let i = 0; i < count; i++) {
       const drawn = await drawAsImage(
-        <Group transform={[{ scale: SCALE }]}><ClipArt image={frames[still ? 0 : i].image} color={color} fonts={fonts} mark={mark} turn={still ? i / count : 0} /></Group>, size,
+        <Group transform={[{ scale: SCALE }]}><ClipArt image={frames[still ? 0 : i].image} framed={sticker.animated} color={color} fonts={fonts} mark={mark} turn={still ? i / count : 0} /></Group>, size,
       );
       const image = drawn?.makeNonTextureImage();
       if (!image) throw new Error('Video karesi çizilemedi');

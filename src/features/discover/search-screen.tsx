@@ -18,6 +18,7 @@ import { useSearch } from './api';
 import { LoadState } from './load-state';
 import { PublicPackCard } from './pack-card';
 import { matchCharacters } from './match-characters';
+import { Podium } from './podium';
 
 export function SearchScreen() {
   const t = useStrings();
@@ -47,9 +48,15 @@ export function SearchScreen() {
         {!term && trending.length > 0 && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}>
             {trending.map((word) => (
-              <Touch key={word} onPress={() => setText(word)} style={styles.chip}><Text style={styles.chipText}>{word}</Text></Touch>
+              <Touch key={word} onPress={() => setText(word)} style={styles.chip}><Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.chipText}>{word}</Text></Touch>
             ))}
           </ScrollView>
+        )}
+        {!term && trending.length > 2 && (
+          <>
+            <Text accessibilityRole="header" style={styles.heading}>{t.topSearches}</Text>
+            <Podium words={trending} onPick={setText} />
+          </>
         )}
         {data && term ? data.users.map((person) => <PersonRow key={person.id} person={person} />) : null}
         {data && term && data.packs.length > 0 ? (
@@ -94,7 +101,7 @@ const styles = StyleSheet.create({
   input: { flex: 1, color: colors.text, fontSize: 17, fontWeight: '600', paddingVertical: 0 },
   cancel: { minHeight: 44, justifyContent: 'center' },
   cancelText: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  chip: { height: 44, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.surface2, justifyContent: 'center' },
+  chip: { height: 44, maxWidth: 220, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.surface2, justifyContent: 'center' },
   chipText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   heading: { color: colors.text, fontSize: 20, fontWeight: '800', marginTop: 18, marginBottom: 12 },
   cell: { borderRadius: 26, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

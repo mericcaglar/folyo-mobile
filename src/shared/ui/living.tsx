@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, interpolate, Keyframe, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { EASE_OUT } from '@/shared/motion';
@@ -63,10 +63,13 @@ const WIDE = 2.2;
 export function FoilFill({ duration = 7000 }: { duration?: number }) {
   const breath = useBreath(duration);
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: `${breath.get() * -100 * (1 - 1 / WIDE)}%` }] }));
+  // Yüzde en, üst öğenin iç boşluğu düşülerek hesaplanır; dıştaki kutu boşluksuzdur, sağ kenar açık kalmaz.
   return (
-    <Animated.View pointerEvents="none" style={[styles.foil, slide]}>
-      <LinearGradient colors={FOIL} locations={STOPS} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
-    </Animated.View>
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <Animated.View style={[styles.foil, slide]}>
+        <LinearGradient colors={FOIL} locations={STOPS} start={{ x: 0, y: 0.2 }} end={{ x: 1, y: 0.8 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+    </View>
   );
 }
 

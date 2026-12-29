@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
@@ -8,6 +8,7 @@ import { LoadState } from '@/features/discover/load-state';
 import { usePackLimits } from '@/features/packs/limits';
 import { isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/store';
 import { haptic } from '@/shared/haptics';
+import { FOILS, foilFor } from '@/shared/foils';
 import { problemText } from '@/shared/api/problem';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -18,17 +19,20 @@ import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { drawOneMore, isDrawing, type Job, useJob } from './api';
-import { saveJob } from './save';
+import { saveJob, styleColor } from './save';
 import { Waiting } from './waiting';
 
-const GAP = 9;
+const INSET = 8;
+/** Sticker'lar elle yapıştırılmış gibi hafif eğik durur. */
+const TURNS = [-6, 4, 5, 3, -4, 6, -5, 4];
 const NEW = 'new';
 const REFUSED = new Set(['photo_not_allowed', 'not_allowed']);
 
 function Result({ job }: { job: Job }) {
   const t = useStrings();
   const language = useLanguage();
-  const cell = (useWindowDimensions().width - gutter * 2 - GAP * 2) / 3;
+  const cell = Math.floor((useWindowDimensions().width - gutter * 2 - INSET * 2) / 3);
+  const art = Math.min(122, cell - 2);
   const packs = usePacks((s) => s.packs).filter(isOwn);
   const { full: limited } = usePackLimits();
   const [left, setLeft] = useState<ReadonlySet<number>>(new Set());
@@ -101,24 +105,28 @@ function Result({ job }: { job: Job }) {
       <Animated.View entering={FadeIn.duration(220)} style={{ flex: 1 }}>
         <Title size={28}>{job.title ?? t.packReady}</Title>
         <Body style={{ marginTop: 5 }}>{t.dropUnwanted}</Body>
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.grid}>
-          {job.stickers.map((s) => {
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingVertical: 16 }}>
+          <View style={[styles.sheet, continuous]}>
+            <View style={StyleSheet.absoluteFill}><Image source={FOILS[foilFor(styleColor(job.style))].whole} contentFit="fill" style={styles.foil} /></View>
+            <View style={styles.shade} />
+          {job.stickers.map((s, i) => {
             const out = left.has(s.position);
             return (
               <Touch
                 key={s.position} feedback="select" disabled={busy !== null} accessibilityRole="checkbox" accessibilityState={{ checked: !out }} accessibilityLabel={s.caption || s.emoji}
-                onPress={() => toggle(s.position)} style={[styles.sticker, continuous, { width: cell, opacity: out ? 0.25 : 1 }]}>
-                <Image source={{ uri: s.url, cacheKey: `${job.id}-${s.position}` }} contentFit="contain" transition={160} style={{ width: cell - 24, height: 92 }} />
+                onPress={() => toggle(s.position)} style={[styles.sticker, { width: cell, opacity: out ? 0.25 : 1 }]}>
+                <Image source={{ uri: s.url, cacheKey: `${job.id}-${s.position}` }} contentFit="contain" transition={160} style={{ width: art, height: art, transform: [{ rotate: `${TURNS[i % TURNS.length]}deg` }] }} />
                 <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.caption}>{s.caption}</Text>
               </Touch>
             );
           })}
           {(adding || (job.moreLeft ?? 0) > 0) && (
-            <Touch disabled={busy !== null || adding} accessibilityState={{ busy: adding }} onPress={more} style={[styles.more, continuous, { width: cell }]}>
+            <Touch disabled={busy !== null || adding} accessibilityState={{ busy: adding }} onPress={more} style={[styles.more, continuous, { width: cell - 8 }]}>
               {adding ? <ActivityIndicator color={colors.text} /> : <Icon name="plus" size={28} />}
               <Text numberOfLines={2} maxFontSizeMultiplier={1.2} style={[styles.caption, { textAlign: 'center' }]}>{adding ? t.aiDrawing : t.aiOneMore}</Text>
             </Touch>
           )}
+          </View>
         </ScrollView>
       </Animated.View>
       {open.length > 0 && (
@@ -144,22 +152,21 @@ export function AiJobScreen() {
   const t = useStrings();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: job, error, refetch } = useJob(id);
-  const waited = useRef(false);
   const done = job?.status === 'done';
   const drawing = job ? isDrawing(job) : false;
   // İlk çizim bir kez bittiyse sonraki çizim yalnız eklenen sticker'dır; eldekiler ekranda kalır.
   const [finished, setFinished] = useState(false);
+  /** Ekran çizim sürerken açıldıysa sonuç, holo sticker uçtuktan sonra gelir. */
+  const [covered, setCovered] = useState(false);
   if (done && !finished) setFinished(true);
-  useEffect(() => {
-    if (finished) return;
-    if (drawing) waited.current = true;
-  }, [drawing, finished]);
-  useEffect(() => {
-    if (finished && waited.current) haptic.success();
-  }, [finished]);
+  if (drawing && !finished && !covered) setCovered(true);
+  const reveal = useCallback(() => {
+    setCovered(false);
+    haptic.success();
+  }, []);
 
+  if (job && covered && (drawing || (done && job.stickers.length > 0))) return <Waiting job={job} onEnd={reveal} />;
   if (job && (done || (drawing && finished)) && job.stickers.length > 0) return <Result job={job} />;
-  if (job && drawing) return <Waiting job={job} />;
   const bar = <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />;
   if (!job) return <Screen>{bar}<View style={styles.center}><LoadState error={error} retry={refetch} /></View></Screen>;
   const refused = REFUSED.has(job.errorCode ?? '');
@@ -177,10 +184,12 @@ export function AiJobScreen() {
 }
 
 const styles = StyleSheet.create({
-  more: { height: 136, borderRadius: 28, borderWidth: 2, borderColor: colors.surface3, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
+  more: { height: 140, margin: 4, marginVertical: 8, borderRadius: 28, borderWidth: 2, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6 },
   center: { flex: 1, justifyContent: 'center' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP, paddingVertical: 18 },
-  sticker: { height: 136, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 6 },
+  sheet: { flexDirection: 'row', flexWrap: 'wrap', borderRadius: 34, overflow: 'hidden', paddingHorizontal: INSET, paddingTop: 12, paddingBottom: 14 },
+  foil: { position: 'absolute', left: '-6%', top: '-12%', width: '112%', height: '124%' },
+  shade: { ...StyleSheet.absoluteFill, borderRadius: 34, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)', backgroundColor: 'rgba(0,0,0,0.5)' },
+  sticker: { height: 156, alignItems: 'center', justifyContent: 'center', gap: 2 },
   caption: { color: colors.text, fontSize: 13, fontWeight: '700' },
   targets: { flexGrow: 0, marginHorizontal: -gutter, marginBottom: 12 },
   target: { minHeight: 44, maxWidth: 200, borderRadius: 22, paddingHorizontal: 17, justifyContent: 'center', backgroundColor: colors.surface2 },

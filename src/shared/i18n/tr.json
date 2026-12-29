@@ -122,7 +122,7 @@
   "face": "Suratı",
   "textField": "Yazı",
   "leaveTitle": "Çıkıyor musun?",
-  "leaveBody": "Sticker’ın bitmedi, çıkarsan silinir.",
+  "leaveDraftBody": "Sticker’ın bitmedi. Taslağa koyarsan kaldığın yerden devam edersin.",
   "leaveConfirm": "Sil ve çık",
   "keepEditing": "Düzenlemeye devam et",
   "addToPack": "Pakete koy",
@@ -795,8 +795,6 @@
   "lessPercent": "%{percent} az",
   "goYearly": "Yıllığa geç",
   "unlimitedPlus": "Folyo+ ile sınırsız yap",
-  "allWithPlus": "Folyo+ ile hepsini aç",
-  "alwaysWithPlus": "Folyo+ ile hep kapalı",
   "moreWithPlus": "Folyo+ ile devam et",
   "buyAiPacks": "5 AI paketi al, {price}",
   "ad": "Reklam",
@@ -911,5 +909,22 @@
   "readyWithThis_one": "{n} sticker, bununla hazır olur",
   "readyWithThis_other": "{n} sticker, bununla hazır olur",
   "topSearches": "En çok arananlar",
-  "gotItShort": "{n} aldı"
+  "gotItShort": "{n} aldı",
+  "saveDraft": "Taslağa koy",
+  "draftSaved": "Taslağa kondu",
+  "drafts": "Taslakların",
+  "openDraft": "Taslağa devam et",
+  "thisPeriod": "Bu dönem",
+  "chatFriend": "Ece",
+  "chatSays": {
+    "whatsapp": "bugün geliyorsun di mi",
+    "telegram": "nerede kaldın",
+    "imessage": "toplantı var, gel",
+    "other": "fotoğraf atsana"
+  },
+  "allOpenWithPlus": "Folyo+ ile hepsi açık",
+  "allOpenDetail": "{n} karakter, reklam yok",
+  "watchOneAd": "Bir reklam izle",
+  "markNever": "Hiçbir videoda çıkmasın",
+  "withPlus": "Folyo+ ile"
 }

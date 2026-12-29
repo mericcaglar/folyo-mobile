@@ -13,6 +13,7 @@ import { text, Title } from '@/shared/ui/primitives';
 import { CHARACTERS, type CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { useCharacterAccess } from '@/features/characters/access';
+import { DraftsRow } from './drafts-row';
 import { pickPhoto } from './pick-photo';
 import { pickVideo } from '@/features/video/make';
 import { useShareTip } from '@/features/incoming/share-tip';
@@ -62,6 +63,7 @@ export function CreateScreen() {
       contentInsetAdjustmentBehavior="never"
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90, gap: 12 }}>
       <Title size={32} style={{ marginBottom: 8 }}>{t.createTitle}</Title>
+      <DraftsRow />
       <Touch disabled={busy} onPress={fromPhoto} style={[styles.card, continuous, { height: 172, backgroundColor: colors.text }]}>
         <Text style={[styles.cardTitle, { color: colors.background }]}>{t.photoCard}</Text>
         <View style={styles.pill}>

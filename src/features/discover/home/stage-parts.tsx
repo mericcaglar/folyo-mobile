@@ -5,7 +5,7 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { FOILS, foilFor } from '@/shared/foils';
 import { fonts, mix } from '@/shared/theme';
-import { titleLines } from '@/shared/title-lines';
+import { fitTitle } from '@/shared/title-lines';
 import { BAG_RATIO, TearableBag } from '@/shared/ui/foil-bag';
 import { StickerArt } from '@/shared/ui/sticker-art';
 import { Shine, type Tilt } from '@/shared/ui/tilt';
@@ -50,9 +50,7 @@ export function StageGlow({ pack, index, count, state }: Place) {
 /** Poşetin arkasındaki dev ad. */
 export function StageTitle({ pack, index, count, state, top }: Place & { top: number }) {
   const { width } = useWindowDimensions();
-  const lines = titleLines(pack.title);
-  const longest = Math.max(...lines.map((line) => line.length));
-  const size = Math.min(64, (width - 44) / (longest * 0.76));
+  const { lines, size } = fitTitle(pack.title, { width: width - 44, size: 64, spacing: -0.07 });
   const move = useAnimatedStyle(() => {
     const d = wrap(index - state.pos.get(), count);
     return {

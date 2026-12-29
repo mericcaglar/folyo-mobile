@@ -13,6 +13,7 @@ import { useLanguage, useStrings } from '@/shared/i18n';
 import { profileUrl } from '@/shared/links';
 import { EASE_OUT } from '@/shared/motion';
 import { colors, continuous, fonts } from '@/shared/theme';
+import { lineWidth } from '@/shared/title-lines';
 import { Holo } from '@/shared/ui/holo';
 import { Logo } from '@/shared/ui/logo';
 import { QrCode } from '@/shared/ui/qr-code';
@@ -21,6 +22,9 @@ import { Shine, useTilt } from '@/shared/ui/tilt';
 export const CARD = { width: 282, height: 352 };
 const EDGE = 7;
 const FOIL_IDS: FoilId[] = ['camgobegi', 'indigo', 'pembe', 'yesil', 'turuncu', 'mavi', 'mor', 'kirmizi', 'fistik'];
+
+/** Addaki harf aralığı, punto cinsinden. */
+const SPACING = -0.07;
 
 /** Kişinin kartı ve sayfası hep aynı renktedir; adından çıkar. */
 export const foilOf = (name: string) => FOIL_IDS[Array.from(name).reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % FOIL_IDS.length];
@@ -38,6 +42,7 @@ export function MemberCard({ title, bio, foil, number, username, picture, stats 
   const language = useLanguage();
   const still = useReducedMotion();
   const { x, y, sensor } = useTilt(CARD.width, CARD.height);
+  const size = Math.min(24, (CARD.width - EDGE * 2 - 28) / lineWidth(title, SPACING));
   const turn = useSharedValue(0);
   const start = useSharedValue(0);
   const flips = Boolean(username);
@@ -101,12 +106,12 @@ export function MemberCard({ title, bio, foil, number, username, picture, stats 
               {number !== undefined && <Text maxFontSizeMultiplier={1} style={styles.number}>No. {String(number).padStart(4, '0')}</Text>}
               <View style={styles.picture}>{picture}</View>
               <View style={styles.text}>
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} maxFontSizeMultiplier={1} style={styles.name}>{title}</Text>
+                <Text numberOfLines={1} maxFontSizeMultiplier={1} style={[styles.name, { fontSize: size, letterSpacing: size * SPACING }]}>{title}</Text>
                 {bio ? <Text numberOfLines={2} maxFontSizeMultiplier={1.1} style={styles.bio}>{bio}</Text> : null}
                 <View style={styles.stats}>
                   {stats.map(({ value, label }, i) => (
                     <View key={label} style={[styles.stat, i > 0 && styles.divided]}>
-                      <Text maxFontSizeMultiplier={1.1} style={styles.value}>{compact(value, language)}</Text>
+                      <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1} style={styles.value}>{compact(value, language)}</Text>
                       <Text numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.1} style={styles.statLabel}>{label}</Text>
                     </View>
                   ))}
@@ -139,7 +144,7 @@ const styles = StyleSheet.create({
   number: { position: 'absolute', left: 14, top: 12, color: colors.text, fontSize: 13, fontWeight: '800', letterSpacing: 0.4 },
   picture: { position: 'absolute', left: 0, right: 0, top: 18, height: 200, alignItems: 'center', justifyContent: 'center' },
   text: { position: 'absolute', left: 12, right: 12, bottom: 14, alignItems: 'center' },
-  name: { fontFamily: fonts.display, color: colors.text, fontSize: 24, lineHeight: 30, letterSpacing: -1.7, textAlign: 'center' },
+  name: { fontFamily: fonts.display, color: colors.text, lineHeight: 30, textAlign: 'center' },
   bio: { color: '#E4E4EA', fontSize: 14, lineHeight: 18, textAlign: 'center', marginTop: 1 },
   stats: { flexDirection: 'row', marginTop: 10 },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 4 },

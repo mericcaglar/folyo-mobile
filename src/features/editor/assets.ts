@@ -16,6 +16,9 @@ async function loadData(source: string | number) {
   return Skia.Data.fromURI(asset.localUri ?? asset.uri);
 }
 
+/** Dosyadan ya da uygulamanın içindeki resimden. */
+export const loadPicture = async (source: string | number) => Skia.Image.MakeImageFromEncoded(await loadData(source));
+
 let fonts: Promise<Fonts> | null = null;
 export function loadFonts() {
   const load = async (source: number, size: number) => {

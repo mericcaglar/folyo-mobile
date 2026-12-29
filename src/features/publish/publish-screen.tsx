@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -20,6 +19,7 @@ import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { CATEGORIES, type Category, publish, unpublish, useOwnPack } from './publish';
 import { RejectedView } from './rejected-view';
 
@@ -101,7 +101,7 @@ export function PublishScreen() {
         {close}
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 14, paddingBottom: 20 }}>
           <View style={{ alignItems: 'center', transform: [{ rotate: '-4deg' }] }}>
-            {single ? <Image source={{ uri: stickerUri(single.file) }} accessibilityLabel={single.emojis.join(' ')} contentFit="contain" style={{ width: 210, height: 210 }} /> : <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} cover={coverOf(cover)} />}
+            {single ? <View accessible accessibilityRole="image" accessibilityLabel={single.emojis.join(' ')}><StickerArt uri={stickerUri(single.file)} framed={single.animated} size={210} /></View> : <FoilBag width={150} color={pack.color} title={name || pack.name} subtitle={t.stickers(pack.stickers.length)} cover={coverOf(cover)} />}
           </View>
           {!single && <Text style={styles.heading}>{t.name}</Text>}
           {!single && <TextInput accessibilityLabel={t.packName} value={name} onChangeText={setName} maxLength={40} returnKeyType="done" style={[styles.input, continuous]} />}

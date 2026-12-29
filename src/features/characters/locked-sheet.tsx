@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { useEarn } from '@/features/ads/use-earn';
 import { CAN_BUY } from '@/features/plus/store';
-import type { CharacterId } from '@/shared/characters';
+import { type CharacterId, CHARACTERS } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
+import { ChoiceRow } from '@/shared/ui/choice-row';
 import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
@@ -31,8 +32,8 @@ export function LockedSheet() {
       </View>
       <Title size={28} style={{ textAlign: 'center' }}>{t.characterNames[id]}</Title>
       <Body style={{ textAlign: 'center', marginBottom: 10 }}>{t.lockedBody}</Body>
-      <Button icon="play" label={t.unlockDay} disabled={busy} onPress={unlock} />
-      {CAN_BUY && <Button tone="foil" label={t.allWithPlus} disabled={busy} onPress={() => router.replace('/plus')} />}
+      {CAN_BUY && <ChoiceRow foil icon="next" title={t.allOpenWithPlus} detail={t.allOpenDetail(CHARACTERS.length)} disabled={busy} onPress={() => router.replace('/plus')} />}
+      <ChoiceRow icon="play" title={t.unlockDay} detail={t.watchOneAd} disabled={busy} onPress={unlock} />
       <Button tone="plain" label={t.notNow} onPress={() => router.back()} />
     </SheetBody>
   );

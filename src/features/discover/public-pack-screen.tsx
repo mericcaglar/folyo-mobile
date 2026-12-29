@@ -14,7 +14,7 @@ import { compact } from '@/shared/format';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { MOVE } from '@/shared/motion';
 import { colors, continuous, fonts, gutter } from '@/shared/theme';
-import { titleLines } from '@/shared/title-lines';
+import { fitTitle } from '@/shared/title-lines';
 import { Empty } from '@/shared/ui/empty';
 import { BAG_RATIO, FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
@@ -59,8 +59,7 @@ function HeldBag({ pack }: { pack: PackDetail }) {
 
 function PackTitle({ children }: { children: string }) {
   const { width } = useWindowDimensions();
-  const lines = titleLines(children);
-  const size = Math.min(52, (width - 44) / (Math.max(...lines.map((line) => line.length)) * 0.76));
+  const { lines, size } = fitTitle(children, { width: width - 44, size: 52, spacing: -0.07 });
   return (
     <View accessible accessibilityRole="header" accessibilityLabel={children} style={{ alignItems: 'center', marginBottom: 14 }}>
       {lines.map((line, i) => <Text key={i} numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: fonts.display, color: colors.text, fontSize: size, lineHeight: size * 1.02, letterSpacing: size * -0.07 }}>{line}</Text>)}

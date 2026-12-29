@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
@@ -15,6 +14,7 @@ import { Icon } from '@/shared/ui/icon';
 import { Button, IconButton, text } from '@/shared/ui/primitives';
 import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { addNextTo } from './next-pack';
 import { coverOf, canEdit, isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
 
@@ -64,8 +64,8 @@ export function PackScreen() {
             <FoilBag width={104} color={pack.color} title="" cover={coverOf(pack.stickers[0])} />
           </View>
           <View style={{ flex: 1, gap: 7 }}>
-            <Text style={text.small}>{own ? t.packName : pack.singles ? t.singlesPackHint : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>
-            {own ? <PackName key={pack.id} pack={pack} /> : <Text style={[text.strong, { fontSize: 20 }]}>{pack.name}</Text>}
+            <Text numberOfLines={2} style={text.small}>{own ? t.packName : pack.singles ? t.singlesPackHint : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>
+            {own ? <PackName key={pack.id} pack={pack} /> : <Text numberOfLines={2} style={[text.strong, { fontSize: 20 }]}>{pack.name}</Text>}
           </View>
         </View>
         <View style={styles.count}>
@@ -76,7 +76,7 @@ export function PackScreen() {
           {pack.stickers.map((s) => (
             <Animated.View key={s.id} layout={reflow} exiting={FadeOut.duration(140)} style={[styles.cell, continuous, { width: cell, height: cell }]}>
               <Touch accessibilityLabel={s.emojis.join(' ')} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, packId: id } })} style={{ flex: 1 }}>
-                <Image source={{ uri: stickerUri(s.file) }} contentFit="contain" style={{ flex: 1 }} />
+                <StickerArt uri={stickerUri(s.file)} framed={s.animated} size={cell - 16} />
               </Touch>
               {canEdit(pack) && (
                 <Touch accessibilityLabel={`${t.remove} ${s.emojis.join(' ')}`} onPress={() => removeSticker(id, s.id)} style={styles.remove}>

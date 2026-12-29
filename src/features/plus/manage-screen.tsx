@@ -3,14 +3,13 @@ import { Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import { useQuota } from '@/features/ai/api';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { colors, continuous, fonts } from '@/shared/theme';
-import { Character } from '@/shared/ui/character';
-import { FoilFill } from '@/shared/ui/living';
+import { colors, continuous, gutter } from '@/shared/theme';
 import { Body, Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { aiPacksOf } from './plans';
+import { PlusCard } from './plus-card';
 import { planOf, usePaid } from './store';
 import { useSubscription } from './subscription';
 import { useBuy } from './use-buy';
@@ -45,16 +44,9 @@ export function ManagePlusScreen() {
   return (
     <Screen>
       <TopBar left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={t.mySubscription} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 14, paddingVertical: 14 }}>
-        <View style={[styles.card, continuous]}>
-          <FoilFill duration={6000} />
-          <Text maxFontSizeMultiplier={1.1} style={styles.word}>folyo+</Text>
-          <View style={{ paddingRight: 130 }}>
-            <Text maxFontSizeMultiplier={1.3} style={styles.plan}>{active ? (plan ? t.planNames[plan] : t.plusActive) : t.plusInactive}</Text>
-            {active && state() && <Text maxFontSizeMultiplier={1.3} style={styles.state}>{state()}</Text>}
-          </View>
-          <Character id="panda" face="havali" size={168} style={styles.panda} />
-        </View>
+      <ScrollView showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ gap: 14, paddingVertical: 14, paddingHorizontal: gutter }}>
+        <View style={{ marginHorizontal: -gutter }}><PlusCard plan={active ? (plan ? t.planNames[plan] : t.plusActive) : t.plusInactive} state={active ? (state() ?? null) : null} /></View>
+        {quota && <Text accessibilityRole="header" style={styles.heading}>{t.thisPeriod}</Text>}
         {quota && (
           <View style={[styles.usage, continuous]}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -88,11 +80,7 @@ export function ManagePlusScreen() {
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 212, borderRadius: 32, padding: 22, justifyContent: 'space-between', overflow: 'hidden' },
-  word: { color: colors.background, fontFamily: fonts.display, fontSize: 34, letterSpacing: -2.4 },
-  plan: { color: colors.background, fontSize: 17, fontWeight: '700' },
-  state: { color: colors.background, fontSize: 14, fontWeight: '600' },
-  panda: { position: 'absolute', right: -12, bottom: -30, transform: [{ rotate: '6deg' }] },
+  heading: { color: colors.text, fontSize: 18, fontWeight: '800', marginTop: 10, marginBottom: -4 },
   usage: { borderRadius: 24, backgroundColor: colors.surface, padding: 18, gap: 11 },
   track: { height: 10, borderRadius: 5, backgroundColor: colors.surface3, overflow: 'hidden' },
   fill: { height: 10, borderRadius: 5, backgroundColor: colors.text },

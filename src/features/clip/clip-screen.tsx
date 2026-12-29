@@ -1,5 +1,4 @@
 import { Canvas, Group } from '@shopify/react-native-skia';
-import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
@@ -20,12 +19,13 @@ import { Row, Rows } from '@/shared/ui/rows';
 import { Carousel } from '@/shared/ui/carousel';
 import { Icon } from '@/shared/ui/icon';
 import { Screen } from '@/shared/ui/screen';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { CLIP_SIZE, ClipArt, type Frame, makeClip, readFrames } from './make-clip';
 import { useMarkPass } from './mark-pass';
 
-function Preview({ frames, color, fonts, mark, scale }: { frames: Frame[]; color: string; fonts: Fonts; mark: string | null; scale: number }) {
+function Preview({ frames, framed, color, fonts, mark, scale }: { frames: Frame[]; framed?: boolean; color: string; fonts: Fonts; mark: string | null; scale: number }) {
   const still = useReducedMotion();
   const [tick, setTick] = useState(0);
   const moving = frames.length > 1;
@@ -39,7 +39,7 @@ function Preview({ frames, color, fonts, mark, scale }: { frames: Frame[]; color
     <View style={[continuous, { width: CLIP_SIZE.width * scale, height: CLIP_SIZE.height * scale, borderRadius: 30, overflow: 'hidden' }]}>
       <Canvas style={{ flex: 1 }}>
         <Group transform={[{ scale }]}>
-          <ClipArt image={frames[tick % frames.length].image} color={color} fonts={fonts} mark={mark} turn={moving ? 0 : (tick % 30) / 30} />
+          <ClipArt image={frames[tick % frames.length].image} framed={framed} color={color} fonts={fonts} mark={mark} turn={moving ? 0 : (tick % 30) / 30} />
         </Group>
       </Canvas>
     </View>
@@ -108,10 +108,10 @@ export function ClipScreen() {
             items={pack.stickers} keyOf={(item) => item.id} index={pack.stickers.findIndex((item) => item.id === chosen)} step={CLIP_SIZE.width * scale + 10} width={area.width} disabled={busy}
             onChange={(i) => setChosen(pack.stickers[i].id)}
             render={(item) => (ready && item.id === ready.sticker.id
-              ? <Preview frames={ready.frames} color={pack.color} fonts={ready.fonts} mark={mark} scale={scale} />
+              ? <Preview frames={ready.frames} framed={ready.sticker.animated} color={pack.color} fonts={ready.fonts} mark={mark} scale={scale} />
               : (
                 <View style={[styles.idle, continuous, { width: CLIP_SIZE.width * scale, height: CLIP_SIZE.height * scale, backgroundColor: pack.color }]}>
-                  <Image source={{ uri: stickerUri(item.file) }} contentFit="contain" style={{ width: '80%', height: '50%' }} />
+                  <StickerArt uri={stickerUri(item.file)} framed={item.animated} still size={CLIP_SIZE.width * scale * 0.92} />
                 </View>
               ))}
           />
@@ -124,7 +124,7 @@ export function ClipScreen() {
             <Touch
               feedback="select" disabled={busy} accessibilityRole="radio" accessibilityLabel={item.emojis.join(' ')} accessibilityState={{ checked: item.id === chosen }} onPress={() => setChosen(item.id)}
               style={[styles.pick, continuous, { backgroundColor: mix(pack.color, '#000000', 0.35), borderColor: item.id === chosen ? colors.text : 'transparent' }]}>
-              <Image source={{ uri: stickerUri(item.file) }} contentFit="contain" style={{ width: 48, height: 48 }} />
+              <StickerArt uri={stickerUri(item.file)} framed={item.animated} still size={48} />
             </Touch>
           )}
         />

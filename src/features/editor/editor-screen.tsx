@@ -14,15 +14,14 @@ import { toast } from '@/shared/ui/toast';
 import { useEditorAssets } from './assets';
 import { exportSticker } from './export';
 import { exportAnimated, hasMotion } from './export-animated';
-import type { Layer } from './layers';
+import { isFilled, type Layer } from './layers';
 import { CharacterPicker, LayerPanel, ToolButton } from './panels';
 import { Stage } from './stage';
 import { characterLayer, photoLayer, useEditor } from './use-editor';
 
-const leave = () => router.push('/leave');
-
 function initialLayers(): Layer[] {
-  const { cutout, character } = useDraft.getState();
+  const { cutout, character, layers } = useDraft.getState();
+  if (layers) return layers;
   if (cutout) return [photoLayer(cutout)];
   return character ? [characterLayer(character, 2)] : [];
 }
@@ -39,6 +38,12 @@ export function EditorScreen() {
   const { addPhoto } = editor;
   const [used, setUsed] = useState(() => useDraft.getState().cutout);
 
+  const { layers } = editor;
+  const leave = useCallback(() => {
+    useDraft.setState({ layers });
+    router.push('/leave');
+  }, [layers]);
+
   useFocusEffect(
     useCallback(() => {
       const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -46,7 +51,7 @@ export function EditorScreen() {
         return true;
       });
       return () => back.remove();
-    }, []),
+    }, [leave]),
   );
 
   // Kesme ekranından yeni bir fotoğrafla dönüldüyse katman olarak eklenir.
@@ -72,13 +77,13 @@ export function EditorScreen() {
     if (!fonts) return;
     setSaving(true);
     try {
-      const layers = editor.layers.filter((l) => l.type !== 'text' || l.text);
+      const filled = layers.filter(isFilled);
       const { motion } = useDraft.getState();
-      if (hasMotion(layers, motion)) {
-        const file = await exportAnimated(layers, fonts, images, motion, (share) => setProgress(Math.round(share * 100)));
+      if (hasMotion(filled, motion)) {
+        const file = await exportAnimated(filled, fonts, images, motion, (share) => setProgress(Math.round(share * 100)));
         setResult(file, { animated: true, sound: motion.sound ? copySound(motion.sound) : undefined });
       } else {
-        setResult(await exportSticker(layers, fonts, images));
+        setResult(await exportSticker(filled, fonts, images));
       }
       router.push('/pack/choose');
     } catch (error) {
@@ -92,7 +97,7 @@ export function EditorScreen() {
   };
 
   const width = Math.min(screen.width - gutter * 2, (screen.height - 400) * (350 / 372));
-  const drawable = editor.layers.some((l) => l.type !== 'text' || l.text);
+  const drawable = layers.some(isFilled);
 
   return (
     <KeyboardAvoidingView behavior="padding" enabled={Platform.OS === 'android'} style={{ flex: 1 }}>

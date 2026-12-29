@@ -1,4 +1,4 @@
-import { Canvas, Group, type SkImage, Skia } from '@shopify/react-native-skia';
+import { Canvas, Group, type SkImage } from '@shopify/react-native-skia';
 import * as Clipboard from 'expo-clipboard';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { usePublicPack } from '@/features/discover/api';
-import { type Fonts, loadFonts } from '@/features/editor/assets';
+import { type Fonts, loadFonts, loadPicture } from '@/features/editor/assets';
 import { usePacks } from '@/features/packs/store';
 import { useMe } from '@/features/people/api';
 import { useOwnPack } from '@/features/publish/publish';
@@ -16,6 +16,7 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { packUrl } from '@/shared/links';
 import { saveToPhotos } from '@/shared/save-image';
+import { FOILS, foilFor } from '@/shared/foils';
 import { colors, continuous, hologram, gutter } from '@/shared/theme';
 import { Carousel } from '@/shared/ui/carousel';
 import { Icon, type IconName } from '@/shared/ui/icon';
@@ -23,9 +24,9 @@ import { IconButton, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
-import { CARD, CARD_STYLES, CardArt, type CardContent, type CardStyle, exportCard } from './card-art';
+import { CARD, CARD_STYLES, CardArt, type CardContent, type CardPicture, type CardStyle, exportCard } from './card-art';
 
-type Source = { title: string; color: string; username: string | null; uris: string[]; url: string | null };
+type Source = { title: string; color: string; username: string | null; pictures: { uri: string; moves?: boolean }[]; url: string | null };
 const PICTURES = 9;
 
 /** Telefondaki paket ya da Keşfet'teki paket; bağlantı yalnız yayındaysa vardır. */
@@ -36,39 +37,38 @@ function useSource(): Source | null {
   const own = useOwnPack(local?.published?.id).data;
   const shared = usePublicPack(remote ?? '', Boolean(remote)).data;
   if (remote) {
-    return shared ? { title: shared.title, color: shared.color ?? '#7A5CFF', username: shared.owner.username, uris: shared.stickers.map((s) => s.url), url: shared.shareUrl } : null;
+    return shared ? { title: shared.title, color: shared.color ?? '#7A5CFF', username: shared.owner.username, pictures: shared.stickers.map((s) => ({ uri: s.url, moves: s.animated })), url: shared.shareUrl } : null;
   }
   if (!local) return null;
   return {
-    title: local.name, color: local.color, username: local.from ? local.from.username : (me?.username ?? null), uris: local.stickers.map((s) => stickerUri(s.file)),
+    title: local.name, color: local.color, username: local.from ? local.from.username : (me?.username ?? null), pictures: local.stickers.map((s) => ({ uri: stickerUri(s.file), moves: s.animated })),
     url: local.from ? packUrl(local.from.packId) : own?.status === 'published' ? packUrl(own.id) : null,
   };
 }
-
-const loadImage = async (uri: string) => Skia.Image.MakeImageFromEncoded(await Skia.Data.fromURI(uri));
 
 export function ShareCardScreen() {
   const t = useStrings();
   const source = useSource();
   const [style, setStyle] = useState<CardStyle>('color');
-  const [assets, setAssets] = useState<{ fonts: Fonts; images: SkImage[] } | null>(null);
+  const [assets, setAssets] = useState<{ fonts: Fonts; images: CardPicture[]; foil: SkImage | null } | null>(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
   const [busy, setBusy] = useState(false);
-  const wanted = source?.uris.slice(0, PICTURES).join('|');
+  const color = source?.color;
+  const wanted = source && JSON.stringify(source.pictures.slice(0, PICTURES));
 
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted || !color) return;
     let live = true;
-    Promise.all([loadFonts(), Promise.all(wanted.split('|').map((uri) => loadImage(uri).catch(() => null)))]).then(
-      ([fonts, images]) => live && setAssets({ fonts, images: images.filter((image) => image !== null) }),
+    Promise.all([loadFonts(), Promise.all((JSON.parse(wanted) as Source['pictures']).map(async ({ uri, moves }) => ({ image: await loadPicture(uri).catch(() => null), framed: moves }))), loadPicture(FOILS[foilFor(color)].whole).catch(() => null)]).then(
+      ([fonts, images, foil]) => live && setAssets({ fonts, images: images.flatMap(({ image, framed }) => (image ? [{ image, framed }] : [])), foil }),
       () => live && toast(t.actionFailed),
     );
     return () => {
       live = false;
     };
-  }, [wanted, t]);
+  }, [wanted, color, t]);
 
-  const content: CardContent | null = source && assets && { title: source.title, color: source.color, username: source.username, images: assets.images };
+  const content: CardContent | null = source && assets && { title: source.title, color: source.color, username: source.username, images: assets.images, foil: assets.foil };
   const scale = Math.min(area.width / CARD.width, area.height / CARD.height);
   const url = source?.url;
 
