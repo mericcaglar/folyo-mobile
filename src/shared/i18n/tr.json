@@ -274,7 +274,7 @@
   "peopleGotIt_one": "{n} kişi aldı",
   "peopleGotIt_other": "{n} kişi aldı",
   "allWithSound": "hepsi sesli",
-  "withSound": "sesli",
+  "withSound": "Sesli",
   "packCount_one": "{n} paket",
   "packCount_other": "{n} paket",
   "newPacks_one": "{n} yeni paket",
@@ -375,7 +375,7 @@
     ],
     "photo": [
       "Fotoğrafım saklanıyor mu?",
-      "Sticker’ı telefonun keser, fotoğrafın bize gelmez. AI’a çizdirirsen fotoğrafın sunucumuzdan geçip çizimi yapan servise gider; çizim bitince bizden silinir."
+      "Sticker’ı telefonun keser, fotoğrafın bize gelmez. AI’a çizdirirsen fotoğrafın sunucumuzdan geçip çizimi yapan OpenAI’a gider; çizim bitince bizden silinir."
     ],
     "cancel": [
       "Folyo+ aboneliğini nasıl iptal ederim?",
@@ -681,7 +681,6 @@
   "onWhatsApp": "WhatsApp’ta",
   "onTelegram": "Telegram’da",
   "whatsAppOld": "WhatsApp’taki eski",
-  "withSound": "Sesli",
   "toMyPack": "Paketime ekle",
   "savePhoto": "Kaydet",
   "reportShort": "Bildir",
@@ -792,7 +791,7 @@
   "afterTrial_one": "Deneme bitince ayda {n} olur.",
   "afterTrial_other": "Deneme bitince ayda {n} olur.",
   "changePlan": "Planı değiştir",
-  "changePlanBody": "Yeni plan, şimdiki süren bitince başlar.",
+  "changePlanBody": "Yeni planın ne zaman başlayacağını App Store gösterir.",
   "currentPlan": "Şu anki planın",
   "aiPerMonth_one": "Ayda {n} AI paketi",
   "aiPerMonth_other": "Ayda {n} AI paketi",
@@ -827,7 +826,7 @@
   "rewardLate": "Reklam bitti, hakkın birazdan gelir.",
   "yourCall": "Karar senin",
   "noStrings": "İkisi de olur",
-  "trackingTitle": "Folyo bedava\nkalsın diye",
+  "trackingTitle": "Sana uygun\nreklamlar",
   "trackingBody": "Sıradaki soruda izin verirsen reklamlar sana daha uygun olur, Folyo’yu hangi reklamdan bulduğunu da anlarız. Vermezsen her şey aynen çalışır.",
   "adsRare": "Reklamı biz kısa tutarız",
   "adsRareBody": "Sticker yaparken hiç çıkmaz",
@@ -871,7 +870,6 @@
     "tr": "Turkish",
     "en": "İngilizce"
   },
-  "nextLanguages": "Sırada",
   "languageNote": "Dil değişince sticker’larındaki yazılar değişmez.",
   "dayGroups": {
     "today": "Bugün",
@@ -944,5 +942,13 @@
   "allOpenDetail": "{n} karakter, reklam yok",
   "watchOneAd": "Bir reklam izle",
   "markNever": "Hiçbir videoda çıkmasın",
-  "withPlus": "Folyo+ ile"
+  "withPlus": "Folyo+ ile",
+  "toHome": "Ana sayfaya dön",
+  "rules": "Kuralları kabul ediyorum",
+  "rulesBody": "Uygunsuz içerik ve taciz yasak",
+  "readRules": "Kuralları oku",
+  "checkedByAi": "Yayınlamadan önce görselleri ve yazıları OpenAI ile kontrol ederiz.",
+  "aiTextNote": "Yazdığın, çizilmesi için OpenAI’a gider.",
+  "agreeLine": "Başlarsan koşulları kabul etmiş olursun.",
+  "mailUs": "E-posta gönder"
 }

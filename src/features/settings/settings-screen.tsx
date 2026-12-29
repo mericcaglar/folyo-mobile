@@ -13,7 +13,7 @@ import { useBuy } from '@/features/plus/use-buy';
 import { useIsPlus } from '@/features/plus/use-plus';
 import { useSession } from '@/features/session/store';
 import { currentLanguage, useLanguage, useStrings } from '@/shared/i18n';
-import { inviteUrl, privacyUrl, rateUrl } from '@/shared/links';
+import { inviteUrl, privacyUrl, rateUrl, rulesUrl } from '@/shared/links';
 import { updateSettings, useSettings } from '@/shared/settings';
 import { colors, continuous, fonts } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -66,7 +66,8 @@ export function SettingsScreen() {
         {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
         {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
-        <Row icon="flag" title={t.legal} onPress={() => Linking.openURL(privacyUrl(currentLanguage()))} />
+        <Row icon="flag" title={t.privacy} onPress={() => Linking.openURL(privacyUrl(currentLanguage()))} />
+        <Row icon="flag" title={t.terms} onPress={() => Linking.openURL(rulesUrl(currentLanguage()))} />
         {me && !me.isGuest ? (
           <Row
             icon="exit" title={t.signOut}

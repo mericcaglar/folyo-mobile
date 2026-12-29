@@ -57,6 +57,7 @@ export function PackReadyScreen() {
           <Button tone="secondary" icon="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />
           {pack && missing <= 0 && !hasOthers(pack) && <Button tone="secondary" icon="globe" label={t.postIt} onPress={() => router.push({ pathname: '/publish/[id]', params: { id } })} style={{ flex: 1, paddingHorizontal: 12 }} />}
         </View>
+        <Button tone="plain" label={t.toHome} onPress={() => router.dismissTo('/')} style={{ marginBottom: -10 }} />
       </View>
     </Screen>
   );

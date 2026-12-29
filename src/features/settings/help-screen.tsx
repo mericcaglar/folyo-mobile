@@ -7,6 +7,7 @@ import { CAN_BUY, usePaid } from '@/features/plus/store';
 import { api } from '@/shared/api/client';
 import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
+import { SUPPORT_EMAIL } from '@/shared/links';
 import { MOVE } from '@/shared/motion';
 import { colors, continuous } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -94,6 +95,7 @@ export function HelpScreen() {
           value={message} onChangeText={setMessage} style={[styles.card, styles.input, continuous]}
         />
         <Button label={t.send} disabled={!ready || busy} onPress={send} />
+        <Button tone="plain" label={`${t.mailUs}: ${SUPPORT_EMAIL}`} onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`).catch(() => toast(SUPPORT_EMAIL))} />
       </View>
     </ListScreen>
   );

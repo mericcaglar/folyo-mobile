@@ -44,6 +44,7 @@
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
     "expo-tracking-transparency": "~58.1.0",
+    "expo-updates": "~58.0.25",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
     "react": "19.3.0",
@@ -78,7 +79,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
-    "test": "jest"
+    "test": "jest",
+    "ota": "sh scripts/ota.sh"
   },
   "private": true,
   "jest": {

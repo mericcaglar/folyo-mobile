@@ -35,6 +35,10 @@ export function SendScreen() {
     router.back();
     showAd();
   };
+  const home = () => {
+    router.dismissTo('/');
+    showAd();
+  };
   const short = useWindowDimensions().height < 720;
   if (!pack) return null;
   const { background, text } = targetColors[target];
@@ -88,6 +92,7 @@ export function SendScreen() {
           <Button icon={target} label={t.goToChat} onPress={send.openChat} background={background} color={text} />
           <Button tone="secondary" label={t.addElsewhere} onPress={() => router.back()} />
           <Button tone="plain" label={t.shareAsVideoToo} onPress={() => router.push({ pathname: '/clip', params: { packId: pack.id, ...(cover && { sticker: cover.id }) } })} />
+          <Button tone="plain" label={t.toHome} onPress={home} />
         </Message>
       )}
     </Screen>

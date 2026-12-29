@@ -274,7 +274,7 @@
   "peopleGotIt_one": "{n} person got it",
   "peopleGotIt_other": "{n} people got it",
   "allWithSound": "all with sound",
-  "withSound": "sound",
+  "withSound": "Sound",
   "packCount_one": "{n} pack",
   "packCount_other": "{n} packs",
   "newPacks_one": "{n} new pack",
@@ -375,7 +375,7 @@
     ],
     "photo": [
       "Do you keep my photo?",
-      "Your phone cuts the sticker, so that photo never reaches us. If you ask AI to draw you, your photo goes through our server to the drawing service. We delete it once the drawing is done."
+      "Your phone cuts the sticker, so that photo never reaches us. If you ask AI to draw you, your photo goes through our server to OpenAI for the drawing. We delete it once the drawing is done."
     ],
     "cancel": [
       "How do I cancel Folyo+?",
@@ -681,7 +681,6 @@
   "onWhatsApp": "On WhatsApp",
   "onTelegram": "On Telegram",
   "whatsAppOld": "WhatsApp has the old one",
-  "withSound": "Sound",
   "toMyPack": "Add to my pack",
   "savePhoto": "Save",
   "reportShort": "Report",
@@ -792,7 +791,7 @@
   "afterTrial_one": "You get {n} a month after the trial.",
   "afterTrial_other": "You get {n} a month after the trial.",
   "changePlan": "Change plan",
-  "changePlanBody": "The new plan starts when the current one ends.",
+  "changePlanBody": "The App Store shows when your new plan starts.",
   "currentPlan": "Your current plan",
   "aiPerMonth_one": "{n} AI pack a month",
   "aiPerMonth_other": "{n} AI packs a month",
@@ -827,7 +826,7 @@
   "rewardLate": "Ad finished. Your sticker is on its way.",
   "yourCall": "Your call",
   "noStrings": "Either is fine",
-  "trackingTitle": "Keep Folyo\nfree",
+  "trackingTitle": "Ads that\nfit you",
   "trackingBody": "If you allow it on the next screen, ads fit you better and we learn which ad brought you here. If you don’t, everything still works.",
   "adsRare": "We keep ads rare",
   "adsRareBody": "Never while you make stickers",
@@ -871,7 +870,6 @@
     "tr": "Turkish",
     "en": "English"
   },
-  "nextLanguages": "Coming next",
   "languageNote": "Changing the language doesn’t change the words on your stickers.",
   "dayGroups": {
     "today": "Today",
@@ -944,5 +942,13 @@
   "allOpenDetail": "{n} characters, no ads",
   "watchOneAd": "Watch one ad",
   "markNever": "Remove from every video",
-  "withPlus": "With Folyo+"
+  "withPlus": "With Folyo+",
+  "toHome": "Back to home",
+  "rules": "I agree to the rules",
+  "rulesBody": "No objectionable content or abuse",
+  "readRules": "Read the rules",
+  "checkedByAi": "We check images and text with OpenAI before posting.",
+  "aiTextNote": "What you type goes to OpenAI to be drawn.",
+  "agreeLine": "By starting you agree to the terms.",
+  "mailUs": "Send us an email"
 }

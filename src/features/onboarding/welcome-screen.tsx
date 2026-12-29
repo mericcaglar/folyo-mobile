@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { type ReactNode, useEffect } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Keyframe, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,7 +12,8 @@ import { Screen } from '@/shared/ui/screen';
 import { Button, text } from '@/shared/ui/primitives';
 import type { CharacterId } from '@/shared/characters';
 import { haptic } from '@/shared/haptics';
-import { useStrings } from '@/shared/i18n';
+import { useLanguage, useStrings } from '@/shared/i18n';
+import { privacyUrl, rulesUrl } from '@/shared/links';
 import { EASE_OUT, PRESS } from '@/shared/motion';
 import { colors } from '@/shared/theme';
 
@@ -59,6 +60,7 @@ function Toy({ turn, children }: { turn: number; children: ReactNode }) {
 
 export function WelcomeScreen() {
   const t = useStrings();
+  const language = useLanguage();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const still = useReducedMotion();
@@ -93,6 +95,12 @@ export function WelcomeScreen() {
       <View style={{ marginTop: 'auto', gap: 10 }}>
         <Button label={t.start} onPress={() => router.push('/onboarding/interests')} />
         <Text style={[text.small, { textAlign: 'center' }]}>{t.noAccount}</Text>
+        <Text maxFontSizeMultiplier={1.3} style={[text.small, { textAlign: 'center' }]}>
+          {t.agreeLine}{' '}
+          <Text accessibilityRole="link" onPress={() => Linking.openURL(rulesUrl(language))} style={{ color: colors.text }}>{t.terms}</Text>
+          {'  '}
+          <Text accessibilityRole="link" onPress={() => Linking.openURL(privacyUrl(language))} style={{ color: colors.text }}>{t.privacy}</Text>
+        </Text>
       </View>
     </Screen>
   );

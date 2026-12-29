@@ -8,6 +8,7 @@
       "distribution": "internal"
     },
     "testflight": {
+      "channel": "testflight",
       "distribution": "store",
       "autoIncrement": true,
       "env": {
@@ -15,6 +16,7 @@
       }
     },
     "production": {
+      "channel": "production",
       "distribution": "store",
       "autoIncrement": true
     }

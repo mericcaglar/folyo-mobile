@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { ScrollView, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 
-import { useStrings } from '@/shared/i18n';
+import { useLanguage, useStrings } from '@/shared/i18n';
+import { privacyUrl } from '@/shared/links';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
 import { Floating } from '@/shared/ui/living';
@@ -14,6 +15,7 @@ import { useDraw, useSelfie } from './use-draw';
 /** Fotoğraf telefondan ilk kez çıkmadan önce sorulur. */
 export function AiConsentScreen() {
   const t = useStrings();
+  const language = useLanguage();
   const photo = useSelfie((s) => s.photo);
   const { busy, draw } = useDraw();
   return (
@@ -27,6 +29,7 @@ export function AiConsentScreen() {
           <Row icon="auto" title={t.consentService} detail={t.consentServiceBody} />
           <Row icon="trash" title={t.consentDeleted} detail={t.consentDeletedBody} />
           <Row icon="lock" title={t.consentPrivate} detail={t.consentPrivateBody} />
+          <Row icon="flag" title={t.privacy} onPress={() => Linking.openURL(privacyUrl(language))} />
         </Rows>
       </ScrollView>
       <Button label={busy ? t.aiStarting : t.consentAllow} disabled={busy || !photo} onPress={() => photo && draw({ kind: 'photo', photo: photo.uri, style: 'pelus' }, allowPhoto)} />

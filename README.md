@@ -11,6 +11,16 @@ npm run ios           # veya npm run android; yerel modül olduğu için Expo Go
 
 Kontroller: `npm run lint`, `npm run typecheck`, `npm test`.
 
+## Mağazaya çıkmadan güncelleme
+
+```bash
+npm run ota -- "ne değişti"
+```
+
+Yalnız kod, yazı ve görsel değişiklikleri böyle gider; uygulama bir sonraki açılışta indirir, ondan sonraki
+açılışta gösterir. Yerel paket eklendiyse, `app.json` izinleri değiştiyse ya da SDK yükseldiyse
+`version` artırılıp mağazaya yeni sürüm yollanır: güncelleme yalnız aynı `version` numaralı uygulamaya ulaşır.
+
 ## Mimari
 
 ```

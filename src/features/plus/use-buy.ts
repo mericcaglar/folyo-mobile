@@ -14,7 +14,11 @@ export function useBuy() {
   const [busy, setBusy] = useState(false);
 
   async function run(work: (userId: string) => Promise<boolean>) {
-    if (busy || !me) return false;
+    if (busy) return false;
+    if (!me) {
+      toast(t.storeClosed);
+      return false;
+    }
     setBusy(true);
     try {
       const done = await work(me.id);

@@ -94,6 +94,7 @@ export function AiTextScreen() {
             ))}
           </ScrollView>
         </ScrollView>
+        <Text maxFontSizeMultiplier={1.3} style={styles.note}>{t.aiTextNote}</Text>
         <Button icon="auto" label={busy ? t.aiStarting : t.aiMake} disabled={busy || prompt.trim().length < MIN_PROMPT} onPress={() => draw({ kind: 'text', prompt: prompt.trim(), style })} />
       </Screen>
     </KeyboardAvoidingView>
@@ -103,6 +104,7 @@ export function AiTextScreen() {
 const styles = StyleSheet.create({
   badge: { borderRadius: 9, overflow: 'hidden', paddingHorizontal: 11, paddingVertical: 5 },
   badgeText: { color: colors.background, fontSize: 13, fontWeight: '800' },
+  note: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', marginVertical: 8 },
   page: { paddingHorizontal: gutter, paddingBottom: 20 },
   head: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4 },
   box: { borderRadius: 28, backgroundColor: colors.surface2, padding: 16, gap: 8 },

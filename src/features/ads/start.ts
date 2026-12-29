@@ -46,6 +46,8 @@ async function begin() {
     return null;
   }
   const ads = lib.default();
+  // Folyo 13+; reklamlar da genel izleyiciye uygun olsun.
+  await ads.setRequestConfiguration({ maxAdContentRating: lib.MaxAdContentRating.PG });
   await ads.initialize();
   ads.setAppMuted(true);
   return lib;

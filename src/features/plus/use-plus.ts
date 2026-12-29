@@ -14,8 +14,16 @@ export function useIsPlus() {
 
 const FRESH = 10 * 60_000;
 export function usePlans() {
-  const id = useMe().data?.id;
-  return useQuery({ queryKey: ['store', 'plans', id], enabled: Boolean(id), staleTime: FRESH, retry: 1, queryFn: () => loadPlans(id!) });
+  const me = useMe();
+  const id = me.data?.id;
+  const plans = useQuery({ queryKey: ['store', 'plans', id], enabled: Boolean(id), staleTime: FRESH, retry: 1, queryFn: () => loadPlans(id!) });
+  // Kişi bilgisi gelmeden mağaza sorulmaz; o da gelmezse ekran sonsuza dek beklemesin.
+  return {
+    data: plans.data,
+    isError: plans.isError || (!id && me.isError),
+    isFetching: plans.isFetching || me.isFetching,
+    refetch: () => (id ? plans.refetch() : me.refetch()),
+  };
 }
 export function useAiPacks(enabled = true) {
   const id = useMe().data?.id;

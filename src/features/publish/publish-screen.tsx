@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { LoadState } from '@/features/discover/load-state';
 import { useMe } from '@/features/people/api';
@@ -10,6 +10,7 @@ import { stickerUri } from '@/shared/files';
 import { compact } from '@/shared/format';
 import { problemText } from '@/shared/api/problem';
 import { useLanguage, useStrings } from '@/shared/i18n';
+import { rulesUrl } from '@/shared/links';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
 import { FoilBag } from '@/shared/ui/foil-bag';
@@ -37,6 +38,7 @@ export function PublishScreen() {
   const [name, setName] = useState(pack?.name ?? '');
   const [category, setCategory] = useState<Category>((published?.category as Category) ?? 'komik');
   const [mine, setMine] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
 
@@ -119,10 +121,13 @@ export function PublishScreen() {
           <Rows>
             {sent.some((s) => s.ai) ? <Row title={t.aiLabel} right={<Text style={{ color: colors.textSecondary, fontSize: 15 }}>{t.always}</Text>} /> : null}
             <SwitchRow title={t.rights} detail={t.rightsBody} value={mine} onChange={setMine} />
+            <SwitchRow title={t.rules} detail={t.rulesBody} value={agreed} onChange={setAgreed} />
+            <Row title={t.readRules} onPress={() => Linking.openURL(rulesUrl(language))} />
           </Rows>
+          <Text style={styles.note}>{t.checkedByAi}</Text>
         </ScrollView>
         <Button
-          label={busy ? t.sending : t.share} disabled={!mine || (!single && !name.trim()) || busy}
+          label={busy ? t.sending : t.share} disabled={!mine || !agreed || (!single && !name.trim()) || busy}
           onPress={() => run(async () => {
             if (single) return publish(pack.id, category, { stickerId: single.id, title: t.singleTitle });
             if (name.trim() !== pack.name) updatePack(pack.id, { name: name.trim() });
@@ -137,6 +142,7 @@ export function PublishScreen() {
 const styles = StyleSheet.create({
   heading: { color: colors.textSecondary, fontSize: 15, fontWeight: '600', marginTop: 20, marginBottom: 9 },
   input: { minHeight: 54, borderRadius: 18, backgroundColor: colors.surface, color: colors.text, fontSize: 17, fontWeight: '600', paddingHorizontal: 16 },
+  note: { color: colors.textSecondary, fontSize: 13, textAlign: 'center', marginTop: 12 },
   chip: { height: 44, paddingHorizontal: 17, borderRadius: 22, backgroundColor: colors.surface2, justifyContent: 'center' },
   chipText: { color: colors.text, fontSize: 15, fontWeight: '600' },
 });
