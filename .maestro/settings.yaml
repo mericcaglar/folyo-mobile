@@ -15,16 +15,19 @@ appId: com.pixel.folyosticker
 - takeScreenshot: s3-settings
 - tapOn: "Bize yaz.*"
 - waitForAnimationToEnd: { timeout: 1500 }
-- tapOn: "Mesajın|Aklında ne var.*"
+# Çok satırlı kutu etiketiyle bulunamıyor.
+- tapOn: { point: "50%, 73%" }
 - inputText: "Maestro denemesi"
 - takeScreenshot: s4-help
-- hideKeyboard
+- tapOn: "Bize yaz"
 - scrollUntilVisible: { element: "Gönder", timeout: 5000 }
 - tapOn: "Gönder"
-- extendedWaitUntil: { visible: "Mesajın bize geldi", timeout: 8000 }
+# Onay yazısı kısa sürer, kaçabilir; kutu yalnız sunucu kabul edince boşalır.
+- extendedWaitUntil: { notVisible: "Maestro denemesi", timeout: 8000 }
+- takeScreenshot: s4-sent
 - tapOn: "Geri"
-- scrollUntilVisible: { element: "Hesabı sil", timeout: 5000 }
-- tapOn: "Hesabı sil"
+- scrollUntilVisible: { element: "Hesabı(mı)? sil.*", timeout: 5000 }
+- tapOn: "Hesabı(mı)? sil.*"
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: s5-delete
 - tapOn: "Vazgeçtim, kalıyorum"

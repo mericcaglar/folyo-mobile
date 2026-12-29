@@ -322,7 +322,7 @@
   "blockBody": "Paketlerini görmezsin, haberi olmaz",
   "blocked": "@{name} engellendi",
   "username": "Kullanıcı adın",
-  "usernameSample": "ornek.gozluk",
+  "usernameSample": "komik.gozluk",
   "usernameRule": "En az 3 karakter; harf, rakam, nokta ve alt çizgi.",
   "usernameTaken": "Bu ad alınmış, başka dene.",
   "usernameRude": "Bunu kullanamazsın, başka dene.",

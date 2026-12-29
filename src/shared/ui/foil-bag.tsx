@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import type { ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
@@ -88,6 +88,8 @@ export function TearableBag({ width, color, cover, children, tear, fly, shine }:
   const strip = height * STRIP;
   const pivot = height * TEAR_LINE;
   const foil = FOILS[foilFor(color)];
+  // Işık yalnız folyonun üstünde görünür; resim gelmeden gri bir kutu olurdu.
+  const [foilShown, setFoilShown] = useState(false);
 
   const loose = useAnimatedStyle(() => {
     const t = tear.get();
@@ -111,11 +113,11 @@ export function TearableBag({ width, color, cover, children, tear, fly, shine }:
   return (
     <View style={{ width, height }}>
       <Shade width={width} height={height} />
-      <Image source={foil.body} contentFit="fill" style={StyleSheet.absoluteFill} />
+      <Image source={foil.body} onDisplay={() => setFoilShown(true)} contentFit="fill" style={StyleSheet.absoluteFill} />
       <Animated.View style={[styles.window, size, fixedWindow]}>
         <Animated.View style={fixedArt}><Image source={foil.strip} contentFit="fill" style={size} /></Animated.View>
       </Animated.View>
-      {shine}
+      {foilShown && shine}
       <View style={[styles.art, { left: '2%', top: '19%', width: '96%' }]}>
         {cover && <StickerArt uri={cover.uri} framed={cover.moves} still size={width * 0.96} />}
         {children}

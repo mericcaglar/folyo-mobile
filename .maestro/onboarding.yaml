@@ -24,7 +24,7 @@ appId: com.pixel.folyosticker
       - takeScreenshot: 02c-free
       - tapOn: "Bu benim|That’s me"
 - runFlow:
-    when: { visible: "Yüzünü seç|Pick a face.*" }
+    when: { visible: "Yüzünü seç|Pick your face" }
     commands:
       - takeScreenshot: 02d-face
       - tapOn: "Şimdi değil|Not now"
@@ -37,7 +37,7 @@ appId: com.pixel.folyosticker
     when: { visible: "Sana uygun.*|Ads that.*" }
     commands:
       - takeScreenshot: 03b-tracking
-      - tapOn: "Devam|Continue"
+      - tapOn: "Devam|Next"
       - extendedWaitUntil: { visible: "(?i).*(takip etmesin|not to track).*", timeout: 8000 }
       - tapOn: "(?i).*(takip etmesin|not to track).*"
 - extendedWaitUntil: { visible: "Yap|Make", timeout: 15000 }

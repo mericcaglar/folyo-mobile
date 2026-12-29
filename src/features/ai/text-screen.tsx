@@ -53,7 +53,7 @@ export function AiTextScreen() {
         <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} right={<QuotaBadge />} />
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={styles.page}>
           <View style={styles.head}>
-            <Title size={34} style={{ flex: 1 }}>{t.aiTitle}</Title>
+            <Title size={34} style={{ flex: 1, marginBottom: 12 }}>{t.aiTitle}</Title>
             <Floating style={{ marginBottom: -14 }}><Character id="avokado" face="kizgin" size={118} style={{ transform: [{ rotate: '8deg' }] }} /></Floating>
           </View>
           <View style={[styles.box, continuous]}>

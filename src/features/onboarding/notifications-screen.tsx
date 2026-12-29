@@ -60,7 +60,7 @@ export function NotificationsScreen() {
         <Sample character="terlik" face="kizgin" color="#295CB7" name={t.sampleMom} time={t.now} body={t.sampleMomBody} />
       </Animated.View>
       <Animated.View entering={dropIn(200)} style={{ marginHorizontal: 12, marginTop: 9 }}>
-        <Sample character="kalp" face="asik" color="#C31D36" name="@ornek.uzay" time={t.twoMinutes} body={t.sampleUserBody} />
+        <Sample character="kalp" face="asik" color="#C31D36" name="@luna" time={t.twoMinutes} body={t.sampleUserBody} />
       </Animated.View>
       <View style={styles.stage}>
         <Ripple size={250} color="#FFC02E" />
