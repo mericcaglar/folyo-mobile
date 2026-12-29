@@ -1,29 +1,98 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { type SharedValue, useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
 import { FollowButton } from '@/features/people/follow-button';
 import { errorCode } from '@/shared/api/errors';
+import { FOILS, foilFor } from '@/shared/foils';
 import { compact } from '@/shared/format';
 import { useLanguage, useStrings } from '@/shared/i18n';
-import { colors, continuous, gutter } from '@/shared/theme';
+import { MOVE } from '@/shared/motion';
+import { colors, continuous, fonts, gutter } from '@/shared/theme';
+import { titleLines } from '@/shared/title-lines';
 import { Empty } from '@/shared/ui/empty';
-import { FoilBag } from '@/shared/ui/foil-bag';
+import { BAG_RATIO, FoilBag } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
-import { Button, IconButton, Title } from '@/shared/ui/primitives';
-import { ScrollHeader, Shrinking, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Icon } from '@/shared/ui/icon';
-import { Touch } from '@/shared/ui/touch';
+import { Button, IconButton } from '@/shared/ui/primitives';
+import { FadingHead, ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
+import { StickerArt } from '@/shared/ui/sticker-art';
+import { Raised, Shine, Tilting, useTilt } from '@/shared/ui/tilt';
 import { toast } from '@/shared/ui/toast';
-import { likePack, usePublicPack } from './api';
+import { Touch } from '@/shared/ui/touch';
+import { likePack, type PackDetail, type RemoteSticker, usePublicPack } from './api';
 import { LoadState } from './load-state';
-import { FALLBACK_COLOR, PublicPackCard } from './pack-card';
-import { takePack } from './take-pack';
+import { FALLBACK_COLOR, PublicPackCard, remoteCover } from './pack-card';
+import { SectionHeading } from './section-heading';
+import { useAddToChat } from './use-add-to-chat';
+
+const BAG = 178;
+const HEAD = 270;
+const SECOND = 65;
+/** Hücrelerin hafif eğrilikleri; sırayla döner. */
+const TURNS = [-6, 3, -3, 5, -4, 4] as const;
+
+/** Elde tutulan poşet. */
+function HeldBag({ pack }: { pack: PackDetail }) {
+  const { x, y, pan, sensor } = useTilt(BAG * 1.5, BAG * BAG_RATIO);
+  const cover = remoteCover(pack);
+  return (
+    <GestureDetector gesture={pan}>
+      <View style={{ width: BAG * 1.5, alignItems: 'center' }}>
+        {sensor}
+        <Tilting x={x} y={y}>
+          <FoilBag width={BAG} color={pack.color ?? FALLBACK_COLOR} />
+          <Shine x={x} style={{ top: '2%', left: '2%', right: '2%', bottom: '2%' }} />
+          <Raised x={x} y={y}>
+            {cover && <View style={{ position: 'absolute', left: '2%', top: '19%' }}><StickerArt uri={cover.uri} framed={cover.moves} size={BAG * 0.96} /></View>}
+          </Raised>
+        </Tilting>
+      </View>
+    </GestureDetector>
+  );
+}
+
+function PackTitle({ children }: { children: string }) {
+  const { width } = useWindowDimensions();
+  const lines = titleLines(children);
+  const size = Math.min(52, (width - 44) / (Math.max(...lines.map((line) => line.length)) * 0.76));
+  return (
+    <View accessible accessibilityRole="header" accessibilityLabel={children} style={{ alignItems: 'center', marginBottom: 14 }}>
+      {lines.map((line, i) => <Text key={i} numberOfLines={1} maxFontSizeMultiplier={1} style={{ fontFamily: fonts.display, color: colors.text, fontSize: size, lineHeight: size * 1.02, letterSpacing: size * -0.07 }}>{line}</Text>)}
+    </View>
+  );
+}
+
+function Cell({ sticker, order, size, onPress }: { sticker: RemoteSticker; order: number; size: number; onPress: () => void }) {
+  return (
+    <Touch accessibilityLabel={sticker.label ?? sticker.emojis.join(' ')} onPress={onPress} style={[styles.cell, { width: size }]}>
+      <View style={{ transform: [{ rotate: `${TURNS[order % TURNS.length]}deg` }] }}>
+        <StickerArt uri={sticker.url} framed={sticker.animated} size={size * 0.94} />
+        {sticker.audioUrl && <View style={styles.sound}><Icon name="sound" size={14} /></View>}
+      </View>
+      {sticker.label && <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.label}>{sticker.label}</Text>}
+    </Touch>
+  );
+}
+
+/** Aşağı kaydırırken ikinci düğme çekilir, yukarı kaydırınca geri gelir. */
+function useTucked(scroll: SharedValue<number>) {
+  const tucked = useSharedValue(0);
+  const goal = useSharedValue(0);
+  useAnimatedReaction(() => scroll.get(), (now, before) => {
+    if (before === null || Math.abs(now - before) < 4) return;
+    const next = now > before && now > 70 ? 1 : 0;
+    if (next === goal.get()) return;
+    goal.set(next);
+    tucked.set(withTiming(next, MOVE));
+  });
+  return tucked;
+}
 
 export function PublicPackScreen() {
   const t = useStrings();
@@ -34,29 +103,18 @@ export function PublicPackScreen() {
   const { scroll, onScroll } = useScrollHeader();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: pack, error, refetch } = usePublicPack(id);
-  const [busy, setBusy] = useState(false);
-  const [taken, setTaken] = useState(false);
+  const { busy, taken, add } = useAddToChat();
   // Sohbete ekleme bitip buraya dönünce sorulur.
   useSignInPrompt(taken);
-  const cell = (width - gutter * 2 - 18) / 3;
-
-  async function add() {
-    if (!pack || busy) return;
-    setBusy(true);
-    try {
-      const local = await takePack(pack);
-      setTaken(true);
-      router.push({ pathname: '/send', params: { id: local } });
-    } catch (problem) {
-      console.warn('Paket indirilemedi', problem);
-      toast(t.downloadFailed);
-    } finally {
-      setBusy(false);
-    }
-  }
+  const tucked = useTucked(scroll);
+  const actions = useAnimatedStyle(() => ({ transform: [{ translateY: tucked.get() * SECOND }] }));
+  const second = useAnimatedStyle(() => ({ opacity: 1 - tucked.get() }));
+  const cell = (width - gutter * 2 - 20) / 3;
 
   // Paylaşılan bağlantı ya da bildirim paketsiz bir sticker'a götürebilir.
   if (pack?.single) return <Redirect href={{ pathname: '/sticker', params: { sticker: pack.stickers[0].id, remote: id, alone: '1' } }} />;
+  const color = pack?.color ?? FALLBACK_COLOR;
+  const foil = FOILS[foilFor(color)];
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -70,69 +128,68 @@ export function PublicPackScreen() {
         <>
           <Animated.ScrollView
             onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: top + 8, paddingBottom: 170 + insets.bottom }}>
-            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height }}><Glow color={pack.color ?? FALLBACK_COLOR} opacity={0.45} y="12%" /></View>
-            <Shrinking scroll={scroll}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-              <View style={{ transform: [{ rotate: '-6deg' }] }}>
-                <FoilBag width={128} color={pack.color ?? FALLBACK_COLOR} title={pack.title} image={pack.covers[0] && { uri: pack.covers[0].url }} />
+            contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: top, paddingBottom: 170 + insets.bottom }}>
+            <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height }}><Glow color={foil.color} opacity={0.5} y="16%" /></View>
+            <FadingHead scroll={scroll} travel={HEAD}>
+              <View style={{ alignItems: 'center' }}>
+                <PackTitle>{pack.title}</PackTitle>
+                <HeldBag pack={pack} />
               </View>
-              <View style={{ flex: 1, alignItems: 'flex-start' }}>
-                <Title size={23}>{pack.title}</Title>
+            </FadingHead>
+            <View style={styles.owner}>
+              <View style={{ flex: 1 }}>
                 {pack.owner.username && (
                   <Text
-                    accessibilityRole="link" style={styles.owner}
+                    accessibilityRole="link" numberOfLines={1} style={styles.ownerName}
                     onPress={() => router.push({ pathname: '/u/[username]', params: { username: pack.owner.username! } })}>
                     @{pack.owner.username}
                   </Text>
                 )}
                 <Text style={styles.meta}>
                   {pack.takeCount ? t.peopleGotIt(compact(pack.takeCount, language)) : t.stickers(pack.stickerCount)}
-                  {pack.aiGenerated && `\n${t.madeWithAi}`}
+                  {pack.aiGenerated && ` · ${t.madeWithAi}`}
                 </Text>
-                {pack.owner.username && <FollowButton username={pack.owner.username} following={pack.following} style={{ marginTop: 10 }} />}
               </View>
+              {pack.owner.username && <FollowButton username={pack.owner.username} following={pack.following} style={{ minHeight: 46, paddingHorizontal: 22 }} />}
             </View>
-            </Shrinking>
-            <View style={styles.grid}>
-              {pack.stickers.map((s) => (
-                <Touch
-                  key={s.id} accessibilityLabel={s.label ?? s.emojis.join(' ')} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, remote: id } })}
-                  style={[styles.cell, continuous, { width: cell, minHeight: cell }]}>
-                  <Image source={{ uri: s.url }} contentFit="contain" transition={120} style={{ width: cell * 0.84, height: cell * 0.84 }} />
-                  {s.label && <Text numberOfLines={1} style={styles.label}>{s.label}</Text>}
-                  {s.audioUrl && <View style={styles.sound}><Icon name="sound" size={14} /></View>}
-                </Touch>
-              ))}
+            <View style={[styles.sheet, continuous]}>
+              <Image source={foil.whole} contentFit="fill" style={styles.texture} />
+              <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(10,10,14,0.46)' }]} />
+              <View style={[StyleSheet.absoluteFill, styles.sheetEdge, continuous]} />
+              <View style={styles.grid}>
+                {pack.stickers.map((s, i) => <Cell key={s.id} sticker={s} order={i} size={cell} onPress={() => router.push({ pathname: '/sticker', params: { sticker: s.id, remote: id } })} />)}
+              </View>
             </View>
             {pack.similar.length > 0 && (
               <>
-                <Text style={styles.heading}>{t.similar}</Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, rowGap: 16 }}>
+                <SectionHeading>{t.similar}</SectionHeading>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, rowGap: 18 }}>
                   {pack.similar.map((item) => <PublicPackCard key={item.id} pack={item} width={(width - gutter * 2 - 12) / 2} />)}
                 </View>
               </>
             )}
           </Animated.ScrollView>
-          <LinearGradient
-            colors={['rgba(15,15,17,0)', 'rgba(15,15,17,0.92)', colors.background]} locations={[0, 0.32, 1]} pointerEvents="box-none"
-            style={[styles.actions, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
-            <Button icon="chat" label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={add} />
-            <Button tone="secondary" label={t.makeMine} onPress={() => router.navigate('/create')} />
-          </LinearGradient>
+          <Animated.View pointerEvents="box-none" style={[styles.actions, actions]}>
+            <LinearGradient
+              colors={['rgba(15,15,17,0)', 'rgba(15,15,17,0.92)', colors.background]} locations={[0, 0.32, 1]} pointerEvents="box-none"
+              style={[styles.fade, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
+              <Button label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={() => add(pack)} />
+              <Animated.View style={second}><Button tone="secondary" label={t.makeSame} onPress={() => router.navigate('/create')} /></Animated.View>
+            </LinearGradient>
+          </Animated.View>
         </>
       )}
       <ScrollHeader
-        scroll={scroll} title={pack?.title ?? ''} icon={pack && <FoilBag width={27} color={pack.color ?? FALLBACK_COLOR} title="" image={pack.covers[0] && { uri: pack.covers[0].url }} />}
-        left={<IconButton name="back" label={t.back} onPress={() => router.back()} />}
+        travel={HEAD} scroll={scroll} title={pack?.title ?? ''} icon={pack && <FoilBag width={28} color={color} cover={remoteCover(pack)} />}
+        left={<IconButton name="back" label={t.back} background="rgba(20,20,22,0.55)" onPress={() => router.back()} />}
         right={pack && (
           <>
             <IconButton
-              name="heart" label={pack.liked ? t.unlike : t.like} color={pack.liked ? '#FF3B5C' : colors.text} filled={pack.liked}
+              name="heart" label={pack.liked ? t.unlike : t.like} color={pack.liked ? '#FF3B5C' : colors.text} filled={pack.liked} background="rgba(20,20,22,0.55)"
               onPress={() => likePack(id, !pack.liked).catch(() => toast(t.actionFailed))}
             />
-            <IconButton name="share" label={t.share} onPress={() => router.push({ pathname: '/share', params: { id, remote: id } })} />
-            <IconButton name="flag" label={t.reportLabel} onPress={() => router.push({ pathname: '/report', params: { type: 'pack', id, ownerId: pack.owner.id, username: pack.owner.username ?? '' } })} />
+            <IconButton name="share" label={t.share} background="rgba(20,20,22,0.55)" onPress={() => router.push({ pathname: '/share', params: { id, remote: id } })} />
+            <IconButton name="flag" label={t.reportLabel} background="rgba(20,20,22,0.55)" onPress={() => router.push({ pathname: '/report', params: { type: 'pack', id, ownerId: pack.owner.id, username: pack.owner.username ?? '' } })} />
           </>
         )}
       />
@@ -141,12 +198,16 @@ export function PublicPackScreen() {
 }
 
 const styles = StyleSheet.create({
-  actions: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: gutter, paddingTop: 34, gap: 9 },
-  owner: { color: colors.text, fontSize: 15, fontWeight: '600', marginTop: 8, paddingVertical: 4 },
-  meta: { color: colors.textSoft, fontSize: 14, lineHeight: 19 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, marginTop: 22 },
-  cell: { borderRadius: 26, backgroundColor: 'rgba(38,38,42,0.86)', alignItems: 'center', justifyContent: 'center', paddingVertical: 8 },
-  sound: { position: 'absolute', right: 8, top: 8, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(15,15,17,0.72)', alignItems: 'center', justifyContent: 'center' },
-  label: { color: colors.text, fontSize: 13, fontWeight: '700', paddingHorizontal: 8 },
-  heading: { color: colors.text, fontSize: 20, fontWeight: '800', marginTop: 28, marginBottom: 12 },
+  actions: { position: 'absolute', left: 0, right: 0, bottom: 0 },
+  fade: { paddingHorizontal: gutter, paddingTop: 34, gap: 9 },
+  owner: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 26 },
+  ownerName: { color: colors.text, fontSize: 17, fontWeight: '700', paddingVertical: 2 },
+  meta: { color: '#CFCFD8', fontSize: 14, lineHeight: 19 },
+  sheet: { borderRadius: 34, overflow: 'hidden', marginTop: 18, backgroundColor: colors.surface },
+  sheetEdge: { borderRadius: 34, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
+  texture: { position: 'absolute', left: '-6%', top: '-12%', width: '112%', height: '124%' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 10, paddingTop: 16, paddingBottom: 18, rowGap: 8 },
+  cell: { minHeight: 128, alignItems: 'center', justifyContent: 'center' },
+  sound: { position: 'absolute', right: 4, top: 4, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(15,15,17,0.72)', alignItems: 'center', justifyContent: 'center' },
+  label: { color: colors.text, fontSize: 13, fontWeight: '700', paddingHorizontal: 4, marginTop: 2 },
 });

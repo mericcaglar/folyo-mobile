@@ -5,7 +5,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { chatShare } from '@/modules/chat-share';
-import { usePacks } from '@/features/packs/store';
+import { coverOf, usePacks } from '@/features/packs/store';
 import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
@@ -62,7 +62,7 @@ export function ChooseAppScreen() {
       </View>
       <View style={styles.stage}>
         <View style={{ transform: [{ rotate: '-4deg' }] }}>
-          <FoilBag width={150} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} image={{ uri: stickerUri(pack.stickers[0].file) }} />
+          <FoilBag width={150} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} cover={coverOf(pack.stickers[0])} />
         </View>
       </View>
       <View style={[styles.panel, continuous, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>

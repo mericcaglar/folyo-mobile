@@ -1,13 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { text } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { SheetBody } from '@/shared/ui/screen';
-import { hasOthers, isOwn, MIN_STICKERS, usePacks } from './store';
+import { coverOf, hasOthers, isOwn, MIN_STICKERS, usePacks } from './store';
 
 export function PackMenuSheet() {
   const t = useStrings();
@@ -19,7 +18,7 @@ export function PackMenuSheet() {
   return (
     <SheetBody>
       <View style={styles.head}>
-        <FoilBag width={52} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
+        <FoilBag width={52} color={pack.color} title="" cover={coverOf(pack.stickers[0])} />
         <View style={{ flex: 1 }}>
           <Text numberOfLines={2} accessibilityRole="header" style={[text.strong, { fontSize: 18 }]}>{pack.name}</Text>
           <Text style={[text.small, { fontSize: 14 }]}>{sounds ? t.stickersWithSound(pack.stickers.length, sounds) : t.stickers(pack.stickers.length)}</Text>

@@ -23,7 +23,7 @@ export const useHeaderHeight = () => useSafeAreaInsets().top + 6 + BAR;
  * Üstte sabit duran çubuk: kaydırınca zemini buzlanır, sayfadaki büyük başlığın yerine adı ortaya gelir.
  * İçeriğin üstünde durur; listeden SONRA çizilmeli.
  */
-export function ScrollHeader({ scroll, title, icon, left, right, always = false, inline = false }: {
+export function ScrollHeader({ scroll, title, icon, left, right, always = false, inline = false, travel = TRAVEL }: {
   scroll: SharedValue<number>; title: string; left?: ReactNode; right?: ReactNode;
   /** Adın yanındaki küçük resim: avatar ya da poşet. */
   icon?: ReactNode;
@@ -31,11 +31,13 @@ export function ScrollHeader({ scroll, title, icon, left, right, always = false,
   always?: boolean;
   /** Yer kaplar, içerik altından geçmez. Listenin kendi yapışkan başlığı varsa gerekir. */
   inline?: boolean;
+  /** Sayfadaki büyük baş daha uzunsa adın geleceği yer. */
+  travel?: number;
 }) {
   const { top } = useSafeAreaInsets();
   const ground = useAnimatedStyle(() => ({ opacity: interpolate(scroll.get(), [0, TRAVEL], [0, 1], 'clamp') }));
   const name = useAnimatedStyle(() => {
-    const shown = always ? 1 : interpolate(scroll.get(), [TRAVEL * 0.62, TRAVEL], [0, 1], 'clamp');
+    const shown = always ? 1 : interpolate(scroll.get(), [travel * 0.62, travel], [0, 1], 'clamp');
     return { opacity: shown, transform: [{ translateY: (1 - shown) * 10 }] };
   });
   return (
@@ -54,13 +56,23 @@ export function ScrollHeader({ scroll, title, icon, left, right, always = false,
 }
 
 /** Sayfadaki büyük başlık: kaydıkça küçülüp söner, yerini çubuktaki ada bırakır. */
-export function Shrinking({ scroll, children }: { scroll: SharedValue<number>; children: ReactNode }) {
+export function Shrinking({ scroll, from = '50%', children }: { scroll: SharedValue<number>; /** Küçülürken sabit kalan kenar. */ from?: '0%' | '50%'; children: ReactNode }) {
   const still = useReducedMotion();
   const style = useAnimatedStyle(() => {
     const k = interpolate(scroll.get(), [0, TRAVEL], [0, 1], 'clamp');
     return { opacity: Math.max(0, 1 - k * 1.25), transform: still ? [] : [{ translateY: k * 18 }, { scale: 1 - k * 0.22 }] };
   });
-  return <Animated.View style={[{ transformOrigin: '50% 100%' }, style]}>{children}</Animated.View>;
+  return <Animated.View style={[{ transformOrigin: `${from} 100%` }, style]}>{children}</Animated.View>;
+}
+
+/** Poşet ya da kart gibi büyük baş: kaydıkça geride kalır, küçülür ve söner. */
+export function FadingHead({ scroll, travel, children }: { scroll: SharedValue<number>; travel: number; children: ReactNode }) {
+  const still = useReducedMotion();
+  const style = useAnimatedStyle(() => {
+    const k = interpolate(scroll.get(), [0, travel], [0, 1], 'clamp');
+    return { opacity: Math.max(0, 1 - k * 1.15), transform: still ? [] : [{ translateY: k * 80 }, { scale: 1 - k * 0.24 }] };
+  });
+  return <Animated.View style={[{ transformOrigin: '50% 70%' }, style]}>{children}</Animated.View>;
 }
 
 /**

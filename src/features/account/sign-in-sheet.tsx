@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import * as Apple from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
@@ -33,7 +34,7 @@ export function SignInSheet() {
         </Svg>
         <Animated.View entering={still ? undefined : move} style={styles.bag}>
           <View style={{ transform: [{ rotate: '7deg' }] }}>
-            <FoilBag width={94} color="#FFC21F" title="" image={require('@/assets/foto/pug.webp')} />
+            <FoilBag width={94} color="#FFC21F" ><Image source={require('@/assets/foto/pug.webp')} contentFit="contain" style={{ width: 88, height: 88 }} /></FoilBag>
           </View>
         </Animated.View>
       </View>

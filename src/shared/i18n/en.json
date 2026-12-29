@@ -895,5 +895,21 @@
   "hasOthers": "Has someone else’s sticker, can’t be posted",
   "watchForPack": "Watch an ad for 1 more pack",
   "adLoading": "Loading ad…",
-  "extraPackReady": "You can make 1 more pack"
+  "extraPackReady": "You can make 1 more pack",
+  "pullToRip": "Pull to rip",
+  "addAllToChat": "Add all to chat",
+  "howAreYou": "How are you today?",
+  "seeStickers": "See stickers",
+  "everyoneTakes": "Everyone’s getting these",
+  "friendsMade": "Made by friends",
+  "singlesToo": "One by one, too",
+  "makeSame": "I can make one too",
+  "scanToFollow": "Scan to follow",
+  "flipCard": "Flip the card",
+  "onDiscover": "On Explore",
+  "aiBanner": "Describe it,\nAI makes the pack",
+  "readyWithThis_one": "{n} sticker, this one makes it ready",
+  "readyWithThis_other": "{n} stickers, this one makes it ready",
+  "topSearches": "Most searched",
+  "gotItShort": "{n} got it"
 }

@@ -5,9 +5,8 @@ import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-nat
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import { useFullScreenAd } from '@/features/ads/full-screen';
-import { usePacks } from '@/features/packs/store';
+import { coverOf, usePacks } from '@/features/packs/store';
 import type { CharacterId, FaceId } from '@/shared/characters';
-import { stickerUri } from '@/shared/files';
 import { useStrings } from '@/shared/i18n';
 import { appear } from '@/shared/motion';
 import { colors } from '@/shared/theme';
@@ -51,7 +50,7 @@ export function SendScreen() {
         <>
           <View style={styles.hero}>
             <View style={{ transform: [{ rotate: '-7deg' }], zIndex: 1 }}>
-              <FoilBag width={short ? 130 : 176} color={pack.color} title={pack.name} subtitle={t.stickers(sent.length)} image={{ uri: stickerUri(cover.file) }} />
+              <FoilBag width={short ? 130 : 176} color={pack.color} title={pack.name} subtitle={t.stickers(sent.length)} cover={coverOf(cover)} />
             </View>
             <AppTile target={target} size={104} style={styles.app} />
           </View>

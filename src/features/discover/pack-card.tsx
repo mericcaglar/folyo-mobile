@@ -8,10 +8,12 @@ import type { PackCard } from './api';
 
 export const FALLBACK_COLOR = '#7A5CFF';
 
-export function PublicPackCard({ pack, width }: { pack: PackCard; width: number }) {
+/** Kapaktaki sticker. */
+export const remoteCover = ({ covers: [first] }: PackCard) => first && { uri: first.url, moves: first.animated };
+
+export function PublicPackCard({ pack, width, subtitle }: { pack: PackCard; width: number; subtitle?: string }) {
   const t = useStrings();
   const language = useLanguage();
-  const cover = pack.covers[0]?.url;
   return (
     <Touch
       accessibilityLabel={`${pack.title}, ${t.stickers(pack.stickerCount)}`}
@@ -20,8 +22,8 @@ export function PublicPackCard({ pack, width }: { pack: PackCard; width: number 
         width={width}
         color={pack.color ?? FALLBACK_COLOR}
         title={pack.title}
-        subtitle={pack.takeCount ? t.gotIt(compact(pack.takeCount, language)) : t.stickers(pack.stickerCount)}
-        image={cover ? { uri: cover } : undefined}
+        subtitle={subtitle ?? (pack.takeCount ? t.gotIt(compact(pack.takeCount, language)) : t.stickers(pack.stickerCount))}
+        cover={remoteCover(pack)}
       />
     </Touch>
   );

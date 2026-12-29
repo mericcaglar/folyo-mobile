@@ -73,7 +73,7 @@ export const CHARACTERS = [
 
 export type CharacterId = (typeof CHARACTERS)[number]['id'];
 
-/** Her surat ayrı bir 1600 px atlas; içinde 64 karakterin hepsi var. */
+/** Her surat ayrı bir 1920 px atlas; içinde 64 karakterin hepsi var. */
 export const FACES = {
   gulen: require('@/assets/karakter/gulen.webp'),
   kizgin: require('@/assets/karakter/kizgin.webp'),
@@ -92,7 +92,7 @@ export const FACES = {
 export type FaceId = keyof typeof FACES;
 export const FACE_IDS = Object.keys(FACES) as FaceId[];
 export const ATLAS_GRID = 8;
-export const ATLAS_CELL = 200;
+export const ATLAS_CELL = 240;
 
 const INDEX = new Map<string, number>(CHARACTERS.map((c, i) => [c.id, i]));
 

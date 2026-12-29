@@ -4,7 +4,7 @@ import type { Fonts } from '@/features/editor/assets';
 import { writeTemporary } from '@/shared/files';
 import { hologram, mix } from '@/shared/theme';
 import { BAG_RATIO } from '@/shared/ui/foil-bag';
-import { titleLines } from './title-lines';
+import { titleLines } from '@/shared/title-lines';
 
 export const CARD = { width: 270, height: 480 };
 export const CARD_STYLES = ['color', 'hologram', 'white'] as const;

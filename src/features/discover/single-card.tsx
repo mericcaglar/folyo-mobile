@@ -1,10 +1,10 @@
-import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Icon } from '@/shared/ui/icon';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { Touch } from '@/shared/ui/touch';
 import { type SingleSticker, useSinglesOf } from './api';
 
@@ -16,7 +16,7 @@ export function SingleCard({ sticker, size }: { sticker: SingleSticker; size: nu
       onPress={() => router.push({ pathname: '/sticker', params: { sticker: sticker.id, remote: sticker.pack.id, alone: '1' } })}
       style={[styles.card, continuous, { width: size, height: size }]}>
       {/* Küçük resim durağandır; hareketlinin kendisi gösterilir. */}
-      <Image source={{ uri: sticker.animated ? sticker.url : sticker.thumbUrl }} contentFit="contain" transition={120} style={{ width: size * 0.8, height: size * 0.8 }} />
+      <StickerArt uri={sticker.animated ? sticker.url : sticker.thumbUrl} framed={sticker.animated} size={size * 0.86} />
       {sticker.audioUrl && <View style={styles.sound}><Icon name="sound" size={14} /></View>}
     </Touch>
   );

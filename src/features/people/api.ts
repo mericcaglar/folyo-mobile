@@ -7,6 +7,8 @@ import { queryClient } from '@/shared/api/query';
 export type Me = {
   id: string; isGuest: boolean; username: string | null; bio: string | null; avatarUrl: string | null;
   interests: string[]; aiPhotoConsent: boolean; takeCount: number; followerCount: number; followingCount: number;
+  /** Kaçıncı üye olduğu; sunucu göndermezse kartta yazmaz. */
+  memberNumber?: number;
 };
 export type Profile = Omit<Me, 'isGuest' | 'interests' | 'aiPhotoConsent' | 'username'> & {
   username: string; packCount: number; following: boolean; isMe: boolean;

@@ -9,10 +9,10 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { EASE_IN_OUT, EASE_OUT } from '@/shared/motion';
 import { gutter, hologram } from '@/shared/theme';
-import { FoilBag } from '@/shared/ui/foil-bag';
+import { BAG_RATIO, TornBody, TornStrip } from '@/shared/ui/foil-bag';
 import { Glow } from '@/shared/ui/glow';
 import { Floating } from '@/shared/ui/living';
-import type { Pack } from './store';
+import { coverOf, type Pack } from './store';
 
 /** Sahne 350 x 496; bütün yerler ona göre. */
 export const STAGE = { width: 350, height: 496 };
@@ -67,8 +67,7 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
   const t = useStrings();
   const still = useReducedMotion();
   const width = BAG.width * scale;
-  const height = Math.round(width * 1.266);
-  const strip = height * STRIP;
+  const strip = width * BAG_RATIO * STRIP;
 
   useEffect(() => {
     if (still) {
@@ -78,8 +77,6 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
     const timers = [setTimeout(haptic.tap, SWAY), setTimeout(haptic.cut, TEAR), setTimeout(haptic.success, RISE + 200)];
     return () => timers.forEach(clearTimeout);
   }, [still]);
-
-  const bag = <FoilBag width={width} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} image={{ uri: stickerUri(pack.stickers[0].file) }} />;
 
   return (
     <View style={{ width: STAGE.width * scale, height: STAGE.height * scale }}>
@@ -109,11 +106,9 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
         );
       })}
       <Animated.View entering={still ? undefined : drop} style={{ position: 'absolute', left: BAG.x * scale, top: BAG.y * scale }}>
-        <View style={{ marginTop: strip, marginHorizontal: -24, paddingHorizontal: 24, height: height - strip + 40, marginBottom: -40, overflow: 'hidden' }}>
-          <View style={{ marginTop: -strip }}>{bag}</View>
-        </View>
+        <TornBody width={width} color={pack.color} title={pack.name} subtitle={t.stickers(pack.stickers.length)} cover={coverOf(pack.stickers[0])} />
         {/* Bitince görünmez kalır: poşetin üstü açılmıştır. */}
-        <Animated.View entering={still ? undefined : rip} style={{ position: 'absolute', left: 0, top: 0, width, height: strip, overflow: 'hidden', opacity: 0 }}>{bag}</Animated.View>
+        <Animated.View entering={still ? undefined : rip} style={{ position: 'absolute', left: 0, top: 0, opacity: 0 }}><TornStrip width={width} color={pack.color} /></Animated.View>
       </Animated.View>
     </View>
   );

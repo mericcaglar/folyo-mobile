@@ -2,7 +2,7 @@ import * as Crypto from 'expo-crypto';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { deleteStickerFile } from '@/shared/files';
+import { deleteStickerFile, stickerUri } from '@/shared/files';
 import { storage } from '@/shared/storage';
 
 /** `file` yalnız dosya adıdır; iOS güncellemede klasörün tam yolunu değiştirir. */
@@ -41,6 +41,9 @@ export const isOwn = (pack: Pack) => !pack.from && !pack.singles;
 export const hasOthers = (pack: Pack) => pack.stickers.some((s) => s.origin);
 /** İçinden sticker çıkarılabilir mi? */
 export const canEdit = (pack: Pack) => !pack.from;
+
+/** Poşetin önüne konan sticker. */
+export const coverOf = (sticker: Sticker | undefined) => sticker && { uri: stickerUri(sticker.file), moves: sticker.animated };
 
 export const newSticker = (file: string, emojis: string[]): Sticker => ({
   id: Crypto.randomUUID(), file, emojis,

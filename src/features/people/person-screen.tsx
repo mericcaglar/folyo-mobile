@@ -7,23 +7,31 @@ import { LoadState } from '@/features/discover/load-state';
 import { PublicPackCard } from '@/features/discover/pack-card';
 import { SinglesRow } from '@/features/discover/single-card';
 import { errorCode } from '@/shared/api/errors';
+import { queryClient } from '@/shared/api/query';
+import { FOILS } from '@/shared/foils';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
 import { Glow } from '@/shared/ui/glow';
-import { Body, IconButton, Title } from '@/shared/ui/primitives';
-import { ScrollHeader, Shrinking, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
+import { IconButton } from '@/shared/ui/primitives';
+import { PullRefresh } from '@/shared/ui/pull-refresh';
+import { pairUp, RailRow, useHangingWidth, useSway } from '@/shared/ui/rail';
+import { FadingHead, ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { useProfile, useProfilePacks } from './api';
 import { Avatar } from './avatar';
 import { FollowButton } from './follow-button';
-import { Stats } from './stats';
+import { foilOf, MemberCard } from './member-card';
+
+const HEAD = 250;
 
 export function PersonScreen() {
   const t = useStrings();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const top = useHeaderHeight();
-  const { scroll, onScroll } = useScrollHeader();
+  const { scroll } = useScrollHeader();
+  const sway = useSway(scroll);
+  const bag = useHangingWidth();
   const { username } = useLocalSearchParams<{ username: string }>();
   const { data: person, error, refetch } = useProfile(username);
   const packs = useProfilePacks(username);
@@ -36,13 +44,16 @@ export function PersonScreen() {
             : <LoadState error={error} retry={refetch} />}
         </View>
       ) : (
+        <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['person', username] }), queryClient.invalidateQueries({ queryKey: ['singles', username] })])}>{(pull) => (
         <Animated.FlatList
-          onScroll={onScroll} scrollEventThrottle={16}
-          data={packs.data?.pages.flatMap((page) => page.items) ?? []}
-          numColumns={2} keyExtractor={(pack) => pack.id} showsVerticalScrollIndicator={false}
-          columnWrapperStyle={{ gap: 12, marginBottom: 16 }}
-          contentContainerStyle={{ paddingTop: top, paddingHorizontal: gutter, paddingBottom: insets.bottom + 24 }}
-          renderItem={({ item }) => <PublicPackCard pack={item} width={(width - gutter * 2 - 12) / 2} />}
+          {...pull}
+          data={pairUp(packs.data?.pages.flatMap((page) => page.items) ?? [])}
+          keyExtractor={([first]) => first.id} showsVerticalScrollIndicator={false}
+          contentInsetAdjustmentBehavior="never"
+          contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 24 }}
+          renderItem={({ item }) => (
+            <RailRow sway={sway} width={bag}>{item.map((pack) => <PublicPackCard key={pack.id} pack={pack} width={bag} subtitle={t.stickers(pack.stickerCount)} />)}</RailRow>
+          )}
           onEndReached={() => {
             if (packs.hasNextPage && !packs.isFetchingNextPage) packs.fetchNextPage();
           }}
@@ -51,28 +62,26 @@ export function PersonScreen() {
             ? <Empty character="hayalet" face="uykulu" size={120} titleSize={20} title={t.noPublicPacks} style={{ paddingVertical: 24 }} />
             : <LoadState error={packs.error} retry={packs.refetch} />}
           ListHeaderComponent={
-            <View style={{ alignItems: 'center', paddingBottom: 22 }}>
-              <View pointerEvents="none" style={{ position: 'absolute', left: -gutter, right: -gutter, top: -top, height }}><Glow color="#2CA8D9" opacity={0.45} y="16%" /></View>
-              <Shrinking scroll={scroll}>
-              <View style={{ alignItems: 'center', marginTop: -30 }}>
-              <Avatar url={person.avatarUrl} name={person.username} size={124} />
-              <Title size={26} style={{ marginTop: 12 }}>@{person.username}</Title>
-              {person.bio && <Body style={{ textAlign: 'center', marginTop: 6 }}>{person.bio}</Body>}
-              </View>
-              </Shrinking>
-              <Stats items={[
-                { value: person.takeCount, label: t.statTaken }, { value: person.followerCount, label: t.statFollowers }, { value: person.packCount, label: t.statPacks },
-              ]} />
-              <FollowButton username={person.username} following={person.following} style={{ alignSelf: 'stretch', minHeight: 52 }} />
+            <View style={{ alignItems: 'center', paddingHorizontal: gutter, paddingBottom: 30 }}>
+              <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -top, height }}><Glow color={FOILS[foilOf(person.username)].color} opacity={0.5} y="24%" /></View>
+              <FadingHead scroll={scroll} travel={HEAD}>
+                <MemberCard
+                  title={`@${person.username}`} bio={person.bio} foil={foilOf(person.username)} username={person.username} number={person.memberNumber}
+                  picture={<Avatar bare url={person.avatarUrl} name={person.username} size={196} />}
+                  stats={[{ value: person.takeCount, label: t.statTaken }, { value: person.followerCount, label: t.statFollowers }, { value: person.packCount, label: t.statPacks }]}
+                />
+              </FadingHead>
+              <FollowButton username={person.username} following={person.following} style={{ width: 220, minHeight: 48, marginTop: 22 }} />
               <SinglesRow username={person.username} />
             </View>
           }
         />
+        )}</PullRefresh>
       )}
       <ScrollHeader
-        scroll={scroll} title={person ? `@${person.username}` : ''} icon={person && <Avatar url={person.avatarUrl} name={person.username} size={34} />}
-        left={<IconButton name="back" label={t.back} onPress={() => router.back()} />}
-        right={person && !person.isMe && <IconButton name="more" label={t.more} onPress={() => router.push({ pathname: '/u/menu', params: { username, id: person.id } })} />}
+        travel={HEAD} scroll={scroll} title={person ? `@${person.username}` : ''} icon={person && <Avatar url={person.avatarUrl} name={person.username} size={34} />}
+        left={<IconButton name="back" label={t.back} background="rgba(20,20,22,0.55)" onPress={() => router.back()} />}
+        right={person && !person.isMe && <IconButton name="more" label={t.more} background="rgba(20,20,22,0.55)" onPress={() => router.push({ pathname: '/u/menu', params: { username, id: person.id } })} />}
       />
     </View>
   );

@@ -16,7 +16,7 @@ import { Button, IconButton, text } from '@/shared/ui/primitives';
 import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { addNextTo } from './next-pack';
-import { canEdit, isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
+import { coverOf, canEdit, isOwn, MAX_STICKERS, MIN_STICKERS, type Pack, usePacks } from './store';
 
 const GAP = 9;
 const reflow = LinearTransition.duration(220).easing(EASE_IN_OUT);
@@ -61,7 +61,7 @@ export function PackScreen() {
         automaticallyAdjustKeyboardInsets contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: top + 8, paddingBottom: 24 }}>
         <View style={styles.head}>
           <View style={{ transform: [{ rotate: '-5deg' }] }}>
-            <FoilBag width={104} color={pack.color} title="" image={pack.stickers[0] && { uri: stickerUri(pack.stickers[0].file) }} />
+            <FoilBag width={104} color={pack.color} title="" cover={coverOf(pack.stickers[0])} />
           </View>
           <View style={{ flex: 1, gap: 7 }}>
             <Text style={text.small}>{own ? t.packName : pack.singles ? t.singlesPackHint : pack.from?.username ? `@${pack.from.username}` : t.discover}</Text>

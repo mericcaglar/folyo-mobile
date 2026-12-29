@@ -6,13 +6,20 @@ import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 
 /** Fotoğrafı olmayana adından hep aynı çıkan bir karakter verilir. */
-export function Avatar({ url, name, size }: { url: string | null; name: string; size: number }) {
+export function Avatar({ url, name, size, bare }: {
+  url: string | null; name: string; size: number;
+  /** Karakter daire içine alınmaz; kendi başına durur. */
+  bare?: boolean;
+}) {
   const seed = Array.from(name).reduce((sum, letter) => sum + letter.charCodeAt(0), 0);
+  const character = CHARACTERS[seed % CHARACTERS.length].id;
+  if (bare && !url) return <Character id={character} face="gulen" size={size} />;
+  if (bare) return <View style={{ borderRadius: size, borderWidth: 5, borderColor: '#FFFFFF' }}><Avatar url={url} name={name} size={size * 0.86} /></View>;
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
       {url
         ? <Image source={{ uri: url }} contentFit="cover" transition={120} style={{ width: size, height: size }} />
-        : <Character id={CHARACTERS[seed % CHARACTERS.length].id} face="gulen" size={size * 0.84} />}
+        : <Character id={character} face="gulen" size={size * 0.84} />}
     </View>
   );
 }

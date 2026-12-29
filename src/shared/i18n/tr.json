@@ -34,7 +34,7 @@
     "fine": "İyiyim",
     "laughing": "Koptum",
     "angry": "Sinirliyim",
-    "love": "Âşık",
+    "love": "Âşığım",
     "sleepy": "Uykum var",
     "done": "Bittim",
     "cool": "Havalı"
@@ -895,5 +895,21 @@
   "hasOthers": "İçinde başkasının sticker’ı var, konamaz",
   "watchForPack": "Reklam izle, 1 paket daha aç",
   "adLoading": "Reklam geliyor…",
-  "extraPackReady": "1 paket daha açabilirsin"
+  "extraPackReady": "1 paket daha açabilirsin",
+  "pullToRip": "Çek, yırt",
+  "addAllToChat": "Hepsini sohbete ekle",
+  "howAreYou": "Bugün nasılsın?",
+  "seeStickers": "Sticker’ları gör",
+  "everyoneTakes": "Herkes bunu alıyor",
+  "friendsMade": "Arkadaşların yaptı",
+  "singlesToo": "Tek tek de var",
+  "makeSame": "Aynısından ben de yaparım",
+  "scanToFollow": "Okut, takip et",
+  "flipCard": "Kartı çevir",
+  "onDiscover": "Keşfet’te",
+  "aiBanner": "Anlat, paketini\nAI yapsın",
+  "readyWithThis_one": "{n} sticker, bununla hazır olur",
+  "readyWithThis_other": "{n} sticker, bununla hazır olur",
+  "topSearches": "En çok arananlar",
+  "gotItShort": "{n} aldı"
 }
