@@ -2,6 +2,6 @@
   "ios": {
     "NSPhotoLibraryUsageDescription": "Sticker yapacağın fotoğrafı seçmen için galerine bakıyoruz.",
     "NSPhotoLibraryAddUsageDescription": "Sticker’ını ve paylaşım kartını galerine kaydetmek için.",
-    "NSUserTrackingUsageDescription": "İzin verirsen sana daha alakalı reklam çıkar. Vermezsen her şey aynen çalışır."
+    "NSUserTrackingUsageDescription": "İzin verirsen reklamlar sana daha uygun olur ve Folyo’yu hangi reklamdan bulduğunu ölçeriz. Vermezsen her şey aynen çalışır."
   }
 }

@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import type { CustomerInfo, PurchasesPackage } from 'react-native-purchases';
 import { create } from 'zustand';
 
+import { adjustId, track } from '@/features/analytics/adjust';
 import { queryClient } from '@/shared/api/query';
 import { PLAN_IDS, type Plan, type PlanId, trialDays } from './plans';
 import { cachedSubscription, syncSubscription } from './subscription';
@@ -49,11 +50,27 @@ export function connect(userId: string) {
       Purchases.addCustomerInfoUpdateListener(remember);
     }
     user = userId;
+    refreshAdIds();
     return Purchases;
   };
   const next = line.then(run, run);
   line = next.catch(() => {});
   return next;
+}
+
+/**
+ * RevenueCat satın almaları Adjust'a bu numaralarla yazar. Bağlanınca ve izin cevabından sonra çağrılır;
+ * izin verilmediyse iPhone reklam kimliğini zaten vermez.
+ */
+export function refreshAdIds() {
+  if (!user) return;
+  const work = async () => {
+    const { default: Purchases } = await import('react-native-purchases');
+    await Purchases.collectDeviceIdentifiers();
+    const id = await adjustId();
+    if (id) await Purchases.setAdjustID(id);
+  };
+  work().catch((error) => console.warn('Ölçüm numarası mağazaya verilemedi', error));
 }
 
 export async function loadPlans(userId: string): Promise<Plan[]> {
@@ -87,6 +104,7 @@ export async function buy(userId: string, pkg: PurchasesPackage, change = false)
   const Purchases = await connect(userId);
   const { PURCHASES_ERROR_CODE, STORE_REPLACEMENT_MODE } = await import('react-native-purchases');
   const old = change && Platform.OS === 'android' ? usePaid.getState().paid?.products[0]?.split(':')[0] : undefined;
+  track('checkout_started', { product: pkg.product.identifier });
   try {
     const { customerInfo } = await Purchases.purchasePackage(pkg, null, old ? { oldProductIdentifier: old, replacementMode: STORE_REPLACEMENT_MODE.DEFERRED } : null);
     remember(customerInfo);

@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { track } from '@/features/analytics/adjust';
 import { useStrings } from '@/shared/i18n';
 import { legalUrl, termsUrl } from '@/shared/links';
 import { colors, continuous, gutter, hologram } from '@/shared/theme';
@@ -73,6 +74,7 @@ export function PlusScreen() {
   const insets = useSafeAreaInsets();
   const { data: plans, isError, refetch, isFetching } = usePlans();
   const { busy, buy, restore } = useBuy();
+  useEffect(() => track('paywall_view'), []);
   const [choice, setChoice] = useState<PlanId>('yearly');
   const plan = plans?.find((p) => p.id === choice) ?? plans?.[0];
   const monthly = plans?.find((p) => p.id === 'monthly');

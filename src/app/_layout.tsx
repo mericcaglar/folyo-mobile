@@ -13,6 +13,7 @@ import { ToastHost } from '@/shared/ui/toast';
 import { Body, Button } from '@/shared/ui/primitives';
 import { useLanguage, useStrings, useStringsRefresh } from '@/shared/i18n';
 import { ApiProvider } from '@/shared/api/query';
+import { useAnalytics } from '@/features/analytics/use-analytics';
 import { useProfileSync } from '@/features/people/use-profile-sync';
 import { usePush } from '@/features/people/use-push';
 import { usePlusSync } from '@/features/plus/use-plus';
@@ -46,6 +47,7 @@ export default function RootLayout() {
   const { onboarded, guest, guestFailed, startGuest } = useSession();
   const ready = (fontsLoaded || fontError) && (guest || guestFailed);
 
+  useAnalytics();
   useStringsRefresh(useLanguage());
   useMessagesSync();
   useProfileSync();
@@ -85,6 +87,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding/username" />
           <Stack.Screen name="onboarding/avatar" />
           <Stack.Screen name="onboarding/notifications" />
+          <Stack.Screen name="onboarding/tracking" options={{ gestureEnabled: false }} />
         </Stack.Protected>
         <Stack.Protected guard={onboarded}>
           <Stack.Screen name="(tabs)" />

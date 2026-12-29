@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import { track } from '@/features/analytics/adjust';
 import { errorCode } from '@/shared/api/errors';
 import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
@@ -14,6 +15,7 @@ export function useAppleSignIn(onDone?: () => void) {
     setBusy(true);
     try {
       if (!(await signInWithApple())) return;
+      track('account_saved');
       onDone?.();
       toast(t.signedIn);
     } catch (error) {

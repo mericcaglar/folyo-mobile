@@ -10,6 +10,7 @@ import { Screen } from '@/shared/ui/screen';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
+import { shouldAskTracking } from '@/features/ads/tracking';
 import { registerDevice } from '@/features/people/use-push';
 import { useSession } from '@/features/session/store';
 import { dropIn } from '@/shared/motion';
@@ -32,18 +33,22 @@ function Sample({ character, face, color, name, time, body }: {
   );
 }
 
-/** Karşılamanın son adımı; "Şimdi değil" diyene 3. paketinden sonra `/notify` olarak bir kez daha gelir. */
+/** Karşılamanın bildirim adımı, iPhone'da ardından reklam izni gelir; "Şimdi değil" diyene 3. paketinden sonra `/notify` olarak bir kez daha gelir. */
 export function NotificationsScreen() {
   const t = useStrings();
   const { onboarded, finishOnboarding, setAskNotifyLater } = useSession();
   const [asking, setAsking] = useState(false);
-  const finish = () => (onboarded ? router.back() : finishOnboarding());
+  const finish = async () => {
+    if (onboarded) router.back();
+    else if (await shouldAskTracking().catch(() => false)) router.replace('/onboarding/tracking');
+    else finishOnboarding();
+  };
   const allow = async () => {
     setAsking(true);
     // Reddetse de, sistem hata verse de ekran kapanır.
     await Notifications.requestPermissionsAsync().catch(() => null);
     if (onboarded) registerDevice().catch((error) => console.warn('Bildirim kaydı olmadı', error));
-    finish();
+    await finish();
   };
   const later = () => {
     if (!onboarded) setAskNotifyLater(true);

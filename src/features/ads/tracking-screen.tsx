@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
+import { useSession } from '@/features/session/store';
 import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -20,23 +21,28 @@ function Note({ color, children }: { color: string; children: string }) {
   );
 }
 
-/** Apple kuralı: bu ekrandan sistem sorusuna tek bir "Devam" ile geçilir, atlanmaz. */
+/**
+ * Apple kuralı: bu ekrandan sistem sorusuna tek bir "Devam" ile geçilir, atlanmaz; izin için yalvarılmaz,
+ * karşılığında bir şey vaat edilmez. Tasarımdaki ağlayan kedi ve "Lütfen" notları bu yüzden yok.
+ */
 export function TrackingScreen() {
   const t = useStrings();
+  const { onboarded, finishOnboarding } = useSession();
   const [busy, setBusy] = useState(false);
   async function next() {
     setBusy(true);
     await askTracking().catch((error) => console.warn('İzleme izni istenemedi', error));
-    router.back();
+    if (onboarded) router.back();
+    else finishOnboarding();
   }
   return (
     <Screen>
       <Glow color="#5C6BFF" opacity={0.27} y="36%" />
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
         <View style={{ width: 300, height: 290, alignItems: 'center', justifyContent: 'center' }}>
-          <Floating><Character id="kedi" face="aglayan" size={270} /></Floating>
-          <View style={{ position: 'absolute', left: 0, top: 10, transform: [{ rotate: '-9deg' }] }}><Note color="#FFFFFF">{t.please}</Note></View>
-          <View style={{ position: 'absolute', right: 0, bottom: 44, transform: [{ rotate: '8deg' }] }}><Note color="#FFD23F">{t.pleease}</Note></View>
+          <Floating><Character id="kedi" face="gulen" size={270} /></Floating>
+          <View style={{ position: 'absolute', left: 0, top: 10, transform: [{ rotate: '-9deg' }] }}><Note color="#FFFFFF">{t.yourCall}</Note></View>
+          <View style={{ position: 'absolute', right: 0, bottom: 44, transform: [{ rotate: '8deg' }] }}><Note color="#FFD23F">{t.noStrings}</Note></View>
         </View>
       </View>
       <Title size={32}>{t.trackingTitle}</Title>

@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 
 import { chatShare } from '@/modules/chat-share';
 import { useAdHistory } from '@/features/ads/history';
+import { track } from '@/features/analytics/adjust';
 import { askForReview } from '@/features/growth/review-prompt';
 import { type Pack, usePacks } from '@/features/packs/store';
 import { stickerFile, stickerUri, writeTemporary } from '@/shared/files';
@@ -49,6 +50,7 @@ export function useSend(target: ChatApp, pack: Pack | undefined) {
   function finish() {
     if (target === 'whatsapp' && pack) markInWhatsApp(pack.id);
     useAdHistory.setState(({ packsSent }) => ({ packsSent: packsSent + 1 }));
+    track('pack_sent', { to: target });
     haptic.success();
     setStep('done');
     askForReview();
