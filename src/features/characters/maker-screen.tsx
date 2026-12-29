@@ -154,7 +154,8 @@ export function MakerScreen() {
           left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={name}
           right={<IconButton name="shuffle" label={t.shuffle} disabled={rolling || busy !== null} onPress={shuffle} />}
         />
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 14 }}>
+        {/* Büyüyen surat kenarda kesilmesin diye kaydırma alanı ekranın kenarına uzanır. */}
+        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: 14 }}>
           <View style={[styles.stage, continuous, { backgroundColor: mix(color, '#1A1A1D', 0.45) }]}>
             <Swap on={rolling ? 'roll' : `${id}-${face}`} style={{ marginTop: -26 }}>
               <Character id={id} face={face} size={270} />

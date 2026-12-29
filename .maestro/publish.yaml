@@ -1,19 +1,25 @@
 appId: com.pixel.folyosticker
 ---
-# make-pack'ten sonra koşulur: misafir ad seçer, paketi Keşfet'e yollar.
+# make-pack'ten sonra koşulur: paketi Keşfet'e yollar.
 - tapOn: "Paketlerim"
-- tapOn: "Benim paketim"
-- tapOn: "Keşfet’e koy"
-- extendedWaitUntil: { visible: "Paketi kim.*", timeout: 8000 }
+- tapOn: "Benim paketim, Paket menüsü"
 - waitForAnimationToEnd: { timeout: 1500 }
-- tapOn: "Kullanıcı adın"
-- inputText: "Deneme ${Math.floor(Math.random() * 1000000)}"
-- takeScreenshot: b1-name
-- tapOn: "Devam"
+- takeScreenshot: b0-menu
+- tapOn: "Keşfet’e koy.*"
+# Adı olmayan misafire önce ad sorulur.
+- runFlow:
+    when: { visible: "Paketi kim.*" }
+    commands:
+      - tapOn: "Kullanıcı adın"
+      - inputText: "Deneme ${Math.floor(Math.random() * 1000000)}"
+      - takeScreenshot: b1-name
+      - tapOn: "Devam"
 - extendedWaitUntil: { visible: "Nerede çıksın.*", timeout: 10000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: "Hayvan"
 - tapOn: "Görseller ve sesler bana ait.*"
+- scrollUntilVisible: { element: "Kuralları kabul ediyorum.*", timeout: 5000 }
+- tapOn: "Kuralları kabul ediyorum.*"
 - takeScreenshot: b2-form
 - tapOn: "Paylaş"
 - extendedWaitUntil: { visible: "Yolda", timeout: 20000 }

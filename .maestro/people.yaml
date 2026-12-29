@@ -1,14 +1,15 @@
 appId: com.pixel.folyosticker
 ---
 # Akıştaki bir paketten sahibine, oradan şikâyete.
-- tapOn: "Keşfet"
+- launchApp
+- extendedWaitUntil: { visible: "Ara", timeout: 20000 }
 - tapOn: "Ara"
 - waitForAnimationToEnd: { timeout: 1500 }
 - inputText: "kahve"
 - tapOn: "Kahve şart.*"
 - extendedWaitUntil: { visible: "@ornek.kedi", timeout: 8000 }
 - tapOn: "@ornek.kedi"
-- extendedWaitUntil: { visible: "Takipçi", timeout: 8000 }
+- extendedWaitUntil: { visible: ".*Takipçi.*", timeout: 8000 }
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: p1-person
 - tapOn: "Diğer"

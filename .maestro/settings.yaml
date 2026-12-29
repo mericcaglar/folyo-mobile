@@ -1,5 +1,8 @@
 appId: com.pixel.folyosticker
 ---
+- launchApp
+- extendedWaitUntil: { visible: "Profil", timeout: 20000 }
+- waitForAnimationToEnd: { timeout: 4000 }
 - tapOn: "Profil"
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: s1-profile
@@ -12,7 +15,7 @@ appId: com.pixel.folyosticker
 - takeScreenshot: s3-settings
 - tapOn: "Bize yaz.*"
 - waitForAnimationToEnd: { timeout: 1500 }
-- tapOn: "Mesajın"
+- tapOn: "Mesajın|Aklında ne var.*"
 - inputText: "Maestro denemesi"
 - takeScreenshot: s4-help
 - hideKeyboard

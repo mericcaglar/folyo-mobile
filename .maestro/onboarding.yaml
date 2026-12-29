@@ -23,9 +23,23 @@ appId: com.pixel.folyosticker
       - waitForAnimationToEnd: { timeout: 2500 }
       - takeScreenshot: 02c-free
       - tapOn: "Bu benim|That’s me"
-- extendedWaitUntil: { visible: "Şimdi değil|Not now", timeout: 8000 }
+- runFlow:
+    when: { visible: "Yüzünü seç|Pick a face.*" }
+    commands:
+      - takeScreenshot: 02d-face
+      - tapOn: "Şimdi değil|Not now"
+- extendedWaitUntil: { visible: "Bildirimleri aç|Turn on.*", timeout: 8000 }
 - waitForAnimationToEnd
 - takeScreenshot: 03-notify
 - tapOn: "Şimdi değil|Not now"
-- waitForAnimationToEnd
+- waitForAnimationToEnd: { timeout: 3000 }
+- runFlow:
+    when: { visible: "Sana uygun.*|Ads that.*" }
+    commands:
+      - takeScreenshot: 03b-tracking
+      - tapOn: "Devam|Continue"
+      - extendedWaitUntil: { visible: "(?i).*(takip etmesin|not to track).*", timeout: 8000 }
+      - tapOn: "(?i).*(takip etmesin|not to track).*"
+- extendedWaitUntil: { visible: "Yap|Make", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 04-discover

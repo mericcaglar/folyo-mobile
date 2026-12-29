@@ -1,16 +1,24 @@
 appId: com.pixel.folyosticker
 ---
-- tapOn: "Keşfet"
-- extendedWaitUntil: { visible: "Günün paketi.*", timeout: 15000 }
+# Ana sayfa, bütün paketler, tek tek sticker'lar, arama, paket ayrıntısı, beğenme ve takip.
+- launchApp
+- extendedWaitUntil: { visible: "Çek, yırt.*", timeout: 20000 }
 - waitForAnimationToEnd: { timeout: 2000 }
-- takeScreenshot: d1-feed
+- takeScreenshot: d1-home
+- swipe: { start: "24%, 74%", end: "80%, 74%", duration: 900 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: d1b-torn
+- swipe: { start: "50%, 80%", end: "50%, 25%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: d1c-scroll
+- openLink: folyo://browse
+- extendedWaitUntil: { visible: "Tek tek", timeout: 8000 }
 - tapOn: "Tek tek"
-- waitForAnimationToEnd: { timeout: 2000 }
+- waitForAnimationToEnd: { timeout: 2500 }
 - takeScreenshot: d2-singles
 - tapOn: "Uykum var"
 - waitForAnimationToEnd: { timeout: 2000 }
 - takeScreenshot: d3-mood
-- tapOn: "Uykum var"
 - tapOn: "Ara"
 - waitForAnimationToEnd: { timeout: 1500 }
 - inputText: "pazartesi"
@@ -26,10 +34,7 @@ appId: com.pixel.folyosticker
 - tapOn: "Beğen"
 - extendedWaitUntil: { visible: "Beğeniyi geri al", timeout: 5000 }
 - takeScreenshot: d6-followed
-- tapOn: "Sohbete ekle"
+- tapOn: "Sohbete ekle.*"
 - extendedWaitUntil: { visible: "Nereye ekleyelim.*", timeout: 15000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: d7-send
-- tapOn: "Kapat"
-- tapOn: "Geri"
-- tapOn: "Vazgeç"

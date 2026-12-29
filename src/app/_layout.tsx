@@ -133,6 +133,7 @@ export default function RootLayout() {
           <Stack.Screen name="p/[id]" />
           <Stack.Screen name="u/[username]" />
           <Stack.Screen name="u/menu" options={sheet} />
+          <Stack.Screen name="browse" />
           <Stack.Screen name="search" options={{ animation: 'fade' }} />
           <Stack.Screen name="report" options={{ animation: 'fade_from_bottom' }} />
           <Stack.Screen name="notifications" />

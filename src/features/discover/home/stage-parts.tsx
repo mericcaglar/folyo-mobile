@@ -17,6 +17,8 @@ import { clamp, spillAt, wrap } from './stage-math';
 export const STAGE = 650;
 export const BAG = { width: 222, height: Math.round(222 * BAG_RATIO), top: 183 };
 const CENTER = 195;
+/** Adın yeri: üst çubuğun altı ile poşetin ağzı arası. */
+const TITLE = { height: BAG.top - 56 - 12, line: 1.02 };
 /** Yırtılırken poşetin titremesi: tam yırtılınca sıfırda biter. */
 const TREMBLE = Math.PI * 12;
 
@@ -52,7 +54,9 @@ export function StageGlow({ pack, index, count, state }: Place) {
 /** Poşetin arkasındaki dev ad. */
 export function StageTitle({ pack, index, count, state, top }: Place & { top: number }) {
   const { width } = useWindowDimensions();
-  const { lines, size } = fitTitle(pack.title, { width: width - 44, size: 64, spacing: -0.07 });
+  const fit = fitTitle(pack.title, { width: width - 44, size: 64, spacing: -0.07 });
+  // İki satır üst çubuğa taşmasın.
+  const size = Math.min(fit.size, TITLE.height / (fit.lines.length * TITLE.line));
   const move = useAnimatedStyle(() => {
     const d = wrap(index - state.pos.get(), count);
     return {
@@ -61,9 +65,9 @@ export function StageTitle({ pack, index, count, state, top }: Place & { top: nu
     };
   });
   return (
-    <Animated.View pointerEvents="none" style={[styles.title, { top, height: BAG.top - 56 - 12 }, move]}>
-      {lines.map((line, i) => (
-        <Text key={i} numberOfLines={1} maxFontSizeMultiplier={1} style={[styles.titleText, { fontSize: size, lineHeight: size * 1.02, letterSpacing: size * -0.07 }]}>{line}</Text>
+    <Animated.View pointerEvents="none" style={[styles.title, { top, height: TITLE.height }, move]}>
+      {fit.lines.map((line, i) => (
+        <Text key={i} numberOfLines={1} maxFontSizeMultiplier={1} style={[styles.titleText, { fontSize: size, lineHeight: size * TITLE.line, letterSpacing: size * -0.07 }]}>{line}</Text>
       ))}
     </Animated.View>
   );

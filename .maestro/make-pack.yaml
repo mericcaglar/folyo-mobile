@@ -6,20 +6,42 @@ appId: com.pixel.folyosticker
     times: 3
     commands:
       - tapOn: "Yap"
+      # Paylaş menüsü ipucu bir kez çıkar.
+      - waitForAnimationToEnd: { timeout: 2000 }
+      - runFlow:
+          when: { visible: "Fotoğraflardan da olur" }
+          commands:
+            - tapOn: "Tamam"
       - scrollUntilVisible: { element: "Kedi", timeout: 8000 }
       - tapOn: "Kedi"
-      - extendedWaitUntil: { visible: "Yazı ekle", timeout: 6000 }
-      - tapOn: "Yazı ekle"
-      - tapOn: "Bitti"
+      - extendedWaitUntil: { visible: "Sadece bunu al", timeout: 6000 }
+      - takeScreenshot: maker
+      - tapOn: "Sadece bunu al"
       - extendedWaitUntil: { visible: "Yeni paket.*", timeout: 8000 }
       - tapOn: { text: "Pakete koy", index: 1 }
       - extendedWaitUntil: { visible: "😂", timeout: 5000 }
-      - tapOn: "😂"
+      - waitForAnimationToEnd: { timeout: 1500 }
+      - takeScreenshot: emoji
       - tapOn: "Tamam, pakete koy"
+      - extendedWaitUntil: { visible: "Paketin hazır|Misafir kalayım|Geri yükle", timeout: 8000 }
+      # İlk pakette bir kez giriş önerilir.
+      - waitForAnimationToEnd: { timeout: 2500 }
+      - runFlow:
+          when: { visible: "Misafir kalayım" }
+          commands:
+            - tapOn: "Misafir kalayım"
+      # İlk tamamlanan pakette bir kez Folyo+ gösterilir.
+      - runFlow:
+          when: { visible: "Geri yükle" }
+          commands:
+            - takeScreenshot: plus
+            - tapOn: "Kapat"
       - extendedWaitUntil: { visible: "Paketin hazır", timeout: 8000 }
       - takeScreenshot: ready
-      - tapOn: "Paketlerime dön"
-- tapOn: "Benim paketim"
+      - tapOn: "Ana sayfaya dön"
+      - extendedWaitUntil: { visible: "Günün paketi.*|Keşfet", timeout: 8000 }
+- tapOn: "Paketlerim"
+- tapOn: "Benim paketim, [0-9]+.*"
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: pack
 - tapOn: "Sohbete ekle"
