@@ -75,6 +75,7 @@
       "expo-font",
       "expo-asset",
       "@bacons/apple-targets",
+      "./plugins/messages-product-type.js",
       "./plugins/share-extension-name.js",
       [
         "expo-sharing",
