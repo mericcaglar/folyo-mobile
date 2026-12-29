@@ -1,6 +1,5 @@
-import { useAudioPlayer } from 'expo-audio';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { knownSticker, recordStickerTake, usePublicPack } from '@/features/discover/api';
@@ -15,6 +14,7 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { saveToPhotos } from '@/shared/save-image';
 import { useSettings } from '@/shared/settings';
+import { useSound } from '@/shared/sound';
 import { colors, continuous } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
 import { Icon, type IconName } from '@/shared/ui/icon';
@@ -49,15 +49,7 @@ export function StickerSheet() {
   const inPack = shared ? !shared.single : known && !known.single;
   const uri = local ? stickerUri(local.file) : far?.url;
   const sound = local?.sound ? stickerUri(local.sound) : (far?.audioUrl ?? null);
-  const player = useAudioPlayer(sound);
-  useEffect(() => {
-    if (sound && autoplaySound) player.play();
-  }, [player, sound, autoplaySound]);
-
-  function play() {
-    player.seekTo(0);
-    player.play();
-  }
+  const play = useSound(sound, autoplaySound);
 
   async function run(work: () => Promise<void>) {
     if (busy) return;

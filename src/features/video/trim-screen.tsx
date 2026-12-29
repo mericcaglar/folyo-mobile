@@ -1,8 +1,8 @@
 import { useEventListener } from 'expo';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useVideoPlayer, type VideoPlayer, VideoView } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -10,6 +10,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/shared/haptics';
 import { useLanguage, useStrings } from '@/shared/i18n';
+import { releaseSound } from '@/shared/sound';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Body, Button, IconButton, TopBar } from '@/shared/ui/primitives';
 import { Rows, SwitchRow } from '@/shared/ui/rows';
@@ -94,8 +95,17 @@ export function TrimScreen() {
   const player = useVideoPlayer(video.uri, (p) => {
     p.loop = true;
     p.timeUpdateEventInterval = 0.1;
-    p.play();
+    // Arkada çalan müzik durmaz, yalnız ses açıkken kısılır.
+    p.audioMixingMode = 'duckOthers';
   });
+  // Düzenleyici üstüne açılınca bu ekran altta kalır; sesi orada sürmesin.
+  useFocusEffect(useCallback(() => {
+    player.play();
+    return () => {
+      player.pause();
+      releaseSound();
+    };
+  }, [player]));
   const seconds = (value: number) => value.toLocaleString(language, { maximumFractionDigits: 1 });
 
   useEventListener(player, 'timeUpdate', ({ currentTime }) => {
@@ -119,9 +129,9 @@ export function TrimScreen() {
       console.warn('Video hazırlanamadı', error);
       haptic.warning();
       toast(code === 'ERR_NO_SUBJECT' ? t.videoNoSubject : code === 'ERR_CUTOUT_UNAVAILABLE' ? t.videoCutUnavailable : t.videoFailed);
+      player.play();
     } finally {
       setBusy(false);
-      player.play();
     }
   }
 
