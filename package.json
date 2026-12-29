@@ -8,6 +8,7 @@
     "@expo-google-fonts/unbounded": "^0.4.1",
     "@expo/ui": "~58.2.1",
     "@react-native-community/netinfo": "12.0.1",
+    "@react-native-google-mobile-ads/vungle": "^17.6.1",
     "@shopify/react-native-skia": "2.14.0",
     "@tanstack/react-query": "^5.109.0",
     "expo": "~58.1.5",

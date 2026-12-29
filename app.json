@@ -159,6 +159,7 @@
       "@bacons/apple-targets",
       "./plugins/messages-product-type.js",
       "./plugins/share-extension-name.js",
+      "./plugins/vungle-android-adapter.js",
       [
         "expo-sharing",
         {
@@ -260,7 +261,61 @@
           "userTrackingPermission": "İzin verirsen reklamlar sana daha uygun olur ve Folyo’yu hangi reklamdan bulduğunu ölçeriz. Vermezsen her şey aynen çalışır."
         }
       ],
-      "react-native-adjust"
+      "react-native-adjust",
+      [
+        "@react-native-google-mobile-ads/vungle",
+        {
+          "skAdNetworkItems": [
+            "4pfyvq9l8r.skadnetwork",
+            "cg4yq2srnc.skadnetwork",
+            "6xzpu9s2p8.skadnetwork",
+            "krvm3zuq6h.skadnetwork",
+            "g28c52eehv.skadnetwork",
+            "523jb4fst2.skadnetwork",
+            "294l99pt4k.skadnetwork",
+            "ggvn48r87g.skadnetwork",
+            "mls7yz5dvl.skadnetwork",
+            "24t9a8vw3c.skadnetwork",
+            "x44k69ngh6.skadnetwork",
+            "mp6xlyr22a.skadnetwork",
+            "9rd848q2bz.skadnetwork",
+            "m8dbw4sv7c.skadnetwork",
+            "cj5566h2ga.skadnetwork",
+            "9b89h5y424.skadnetwork",
+            "ejvt5qm6ak.skadnetwork",
+            "w9q455wk68.skadnetwork",
+            "a8cz6cu7e5.skadnetwork",
+            "7fmhfwg9en.skadnetwork",
+            "v79kvwwj4g.skadnetwork",
+            "5lm9lj6jb7.skadnetwork",
+            "zmvfpc5aq8.skadnetwork",
+            "mtkv5xtk9e.skadnetwork",
+            "n6fk4nfna4.skadnetwork",
+            "7rz58n8ntl.skadnetwork",
+            "feyaarzu9v.skadnetwork",
+            "7953jerfzd.skadnetwork",
+            "n9x2a789qt.skadnetwork",
+            "zq492l623r.skadnetwork",
+            "5a6flpkh64.skadnetwork",
+            "pwa73g5rt2.skadnetwork",
+            "glqzh8vgby.skadnetwork",
+            "xy9t38ct57.skadnetwork",
+            "424m5254lk.skadnetwork",
+            "qu637u8glc.skadnetwork",
+            "5l3tpt7t6e.skadnetwork",
+            "f7s53z58qe.skadnetwork",
+            "54nzkqm89y.skadnetwork",
+            "9yg77x724h.skadnetwork",
+            "n66cz3y3bx.skadnetwork",
+            "prcb7njmu6.skadnetwork",
+            "5tjdwbrq8w.skadnetwork",
+            "r45fhb6rf7.skadnetwork",
+            "av6w8kgt66.skadnetwork",
+            "32z4fx6l9h.skadnetwork",
+            "9nlqeag3gk.skadnetwork"
+          ]
+        }
+      ]
     ],
     "extra": {
       "eas": {
