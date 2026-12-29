@@ -197,6 +197,7 @@
       "@bacons/apple-targets",
       "./plugins/messages-product-type.js",
       "./plugins/share-extension-name.js",
+      "./plugins/no-dev-network.js",
       "./plugins/vungle-android-adapter.js",
       [
         "expo-sharing",
