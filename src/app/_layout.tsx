@@ -21,8 +21,10 @@ import { Splash } from '@/features/launch/splash';
 import { useMessagesSync } from '@/features/send/use-messages-sync';
 import { useSession } from '@/features/session/store';
 import { colors } from '@/shared/theme';
+import { warmFoils } from '@/shared/warm-foils';
 
 SplashScreen.preventAutoHideAsync();
+warmFoils();
 
 /** Bağlantıdan açılınca da altında sekmeler durur; geri dönecek yer olsun. */
 export const unstable_settings = { anchor: '(tabs)' };

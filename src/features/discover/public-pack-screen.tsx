@@ -26,6 +26,7 @@ import { Raised, Shine, Tilting, useTilt } from '@/shared/ui/tilt';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { likePack, type PackDetail, type RemoteSticker, usePublicPack } from './api';
+import { BlankBag } from './blank-bag';
 import { LoadState } from './load-state';
 import { FALLBACK_COLOR, PublicPackCard, remoteCover } from './pack-card';
 import { SectionHeading } from './section-heading';
@@ -124,7 +125,7 @@ export function PublicPackScreen() {
         <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: gutter }}>
           {errorCode(error) === 'pack_not_found'
             ? <Empty character="hayalet" face="saskin" title={t.packGone} body={t.packGoneBody} />
-            : <LoadState error={error} retry={refetch} />}
+            : <LoadState error={error} retry={refetch} waiting={<BlankBag width={220} style={{ alignSelf: 'center' }} />} />}
         </View>
       ) : (
         <>

@@ -22,8 +22,10 @@ import { Shelf } from '@/shared/ui/rail';
 import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { toastDone } from '@/shared/ui/toast';
 import { feedPacks, type PackCard, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
+import { BlankBag } from './blank-bag';
 import { MoodCard } from './home/mood-card';
 import { PackStage, type StageHandle } from './home/pack-stage';
+import { StageLoading } from './home/stage-loading';
 import { Scattered } from './home/scattered';
 import { LoadState } from './load-state';
 import { countNew } from './new-packs';
@@ -79,7 +81,9 @@ export function DiscoverScreen() {
           {...pull} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
           {!packs.data || daily.isPending ? (
-            <View style={{ paddingTop: top + 60, paddingHorizontal: gutter }}><LoadState error={packs.error} retry={packs.refetch} /></View>
+            packs.error
+              ? <View style={{ paddingTop: top + 60, paddingHorizontal: gutter }}><LoadState error={packs.error} retry={packs.refetch} /></View>
+              : <StageLoading />
           ) : stage.length > 0 ? (
             // Sahnedeki paketler değişince baştan kurulur; eski yırtık yenisine kalmasın.
             <PackStage ref={onStage} key={stage.map((pack) => pack.id).join()} packs={stage} dailyId={daily.data?.pack?.id} />
@@ -90,6 +94,12 @@ export function DiscoverScreen() {
           )}
           <View style={{ paddingHorizontal: gutter }}>
             <MoodCard />
+            {!packs.data && !packs.error && (
+              <>
+                <SectionHeading>{t.everyoneTakes}</SectionHeading>
+                <Shelf>{[0, 1, 2].map((i) => <BlankBag key={i} width={SHELF_BAG} />)}</Shelf>
+              </>
+            )}
             {shelf.length > 0 && (
               <>
                 <SectionHeading onMore={() => router.push('/browse')}>{t.everyoneTakes}</SectionHeading>

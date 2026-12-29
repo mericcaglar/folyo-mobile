@@ -4,6 +4,7 @@ import { type ReactNode, useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { ApiError } from './errors';
+import { rememberFeed } from './remember';
 
 /** Sunucunun kendi cevabıysa yeniden denenmez. `http_404` gibi kodlar ağ geçidinden gelir; sunucu yenilenirken geçicidir. */
 const isFinal = (error: unknown) => error instanceof ApiError && error.status < 500 && !error.code.startsWith('http_');
@@ -20,6 +21,8 @@ export const queryClient = new QueryClient({
     mutations: { networkMode: 'always' },
   },
 });
+
+rememberFeed(queryClient);
 
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((state) => setOnline(state.isConnected !== false)));
 

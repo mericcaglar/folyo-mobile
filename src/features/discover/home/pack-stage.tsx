@@ -15,7 +15,7 @@ import { colors } from '@/shared/theme';
 import { Button, IconButton } from '@/shared/ui/primitives';
 import { useTilt } from '@/shared/ui/tilt';
 import { Touch } from '@/shared/ui/touch';
-import { type PackCard, usePublicPack } from '../api';
+import { type PackCard, preparePack, usePublicPack } from '../api';
 import { useAddToChat } from '../use-add-to-chat';
 import { landed, restingAt, wrap } from './stage-math';
 import { BAG, SPILL, Spilled, STAGE, StageBag, StageGlow, type StageState, StageTitle } from './stage-parts';
@@ -43,6 +43,11 @@ export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?
   const pack = packs[index];
   const { data: detail } = usePublicPack(pack.id);
   const { busy, add } = useAddToChat();
+  // Sıradaki paketin sticker'ları önceden iner; döndüğünde yerinde olurlar.
+  const upcoming = packs[(index + 1) % count].id;
+  useEffect(() => {
+    if (focused) preparePack(upcoming, SPILL + 1);
+  }, [focused, upcoming]);
 
   const { x, y, sensor } = useTilt(BAG.width, BAG.height);
   const pos = useSharedValue(0);

@@ -18,7 +18,7 @@ export function Avatar({ url, name, size, bare }: {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' }}>
       {url
-        ? <Image source={{ uri: url }} contentFit="cover" transition={120} style={{ width: size, height: size }} />
+        ? <Image source={{ uri: url }} cachePolicy="memory-disk" contentFit="cover" transition={{ duration: 120, skipOnCacheHit: 'memory' }} style={{ width: size, height: size }} />
         : <Character id={character} face="gulen" size={size * 0.84} />}
     </View>
   );

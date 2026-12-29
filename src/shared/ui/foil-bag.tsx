@@ -32,7 +32,7 @@ export function FoilBag(props: Labelled) {
   return (
     <View style={{ width, height }}>
       {width > 60 && <Shade width={width} height={height} />}
-      <Image source={FOILS[foilFor(props.color)].whole} contentFit="fill" style={StyleSheet.absoluteFill} />
+      <Image source={FOILS[foilFor(props.color)].whole} cachePolicy="memory-disk" contentFit="fill" style={StyleSheet.absoluteFill} />
       <Front {...props} />
     </View>
   );
@@ -45,7 +45,7 @@ export function TornBody(props: Labelled) {
   return (
     <View style={{ width, height }}>
       <Shade width={width} height={height} />
-      <Image source={FOILS[foilFor(props.color)].body} contentFit="fill" style={StyleSheet.absoluteFill} />
+      <Image source={FOILS[foilFor(props.color)].body} cachePolicy="memory-disk" contentFit="fill" style={StyleSheet.absoluteFill} />
       <Front {...props} />
     </View>
   );
@@ -113,18 +113,18 @@ export function TearableBag({ width, color, cover, children, tear, fly, shine }:
   return (
     <View style={{ width, height }}>
       <Shade width={width} height={height} />
-      <Image source={foil.body} onDisplay={() => setFoilShown(true)} contentFit="fill" style={StyleSheet.absoluteFill} />
+      <Image source={foil.body} cachePolicy="memory-disk" onDisplay={() => setFoilShown(true)} contentFit="fill" style={StyleSheet.absoluteFill} />
       <Animated.View style={[styles.window, size, fixedWindow]}>
-        <Animated.View style={fixedArt}><Image source={foil.strip} contentFit="fill" style={size} /></Animated.View>
+        <Animated.View style={fixedArt}><Image source={foil.strip} cachePolicy="memory-disk" contentFit="fill" style={size} /></Animated.View>
       </Animated.View>
       {foilShown && shine}
       <View style={[styles.art, { left: '2%', top: '19%', width: '96%' }]}>
-        {cover && <StickerArt uri={cover.uri} framed={cover.moves} still size={width * 0.96} />}
+        {cover && <StickerArt uri={cover.uri} framed={cover.moves} still first size={width * 0.96} />}
         {children}
       </View>
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0 }, size, loose]}>
         <Animated.View style={[styles.window, size, looseWindow]}>
-          <Animated.View style={looseArt}><Image source={foil.strip} contentFit="fill" style={size} /></Animated.View>
+          <Animated.View style={looseArt}><Image source={foil.strip} cachePolicy="memory-disk" contentFit="fill" style={size} /></Animated.View>
         </Animated.View>
       </Animated.View>
     </View>

@@ -20,6 +20,7 @@ import { PullRefresh } from '@/shared/ui/pull-refresh';
 import { Pinned, ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
 import { Touch } from '@/shared/ui/touch';
 import { type Mood, type PackCard, type SingleSticker, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
+import { BlankGrid } from './blank-bag';
 import { LoadState } from './load-state';
 import { MOODS } from './moods';
 import { PublicPackCard } from './pack-card';
@@ -84,7 +85,7 @@ export function BrowseScreen() {
           <Button icon="plus" label={t.makeSticker} onPress={() => router.navigate('/create')} />
         </Empty>
       )
-  ) : <LoadState error={list.error} retry={() => list.refetch()} />;
+  ) : <LoadState error={list.error} retry={() => list.refetch()} waiting={<BlankGrid width={column} singles={tab === 'singles'} />} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>

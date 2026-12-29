@@ -1,4 +1,5 @@
-import { type InfiniteData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { type InfiniteData, queryOptions, useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { Image } from 'expo-image';
 
 import { api } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query';
@@ -60,8 +61,15 @@ export const feedPacks = () =>
 export const useDailyPack = () =>
   useQuery({ queryKey: ['feed', 'daily'], queryFn: ({ signal }) => api<{ pack: PackCard | null }>('/feed/daily', { signal }) });
 
-export const usePublicPack = (id: string, enabled = true) =>
-  useQuery({ enabled, queryKey: ['pack', id], queryFn: ({ signal }) => api<PackDetail>(`/packs/${id}`, { signal }) });
+const packQuery = (id: string) => queryOptions({ queryKey: ['pack', id], queryFn: ({ signal }) => api<PackDetail>(`/packs/${id}`, { signal }) });
+export const usePublicPack = (id: string, enabled = true) => useQuery({ ...packQuery(id), enabled });
+
+/** Paketi ve ilk küçük resimlerini önceden indirir. Olmazsa sırası gelince yine denenir. */
+export async function preparePack(id: string, count: number) {
+  await queryClient.prefetchQuery(packQuery(id));
+  const thumbs = queryClient.getQueryData(packQuery(id).queryKey)?.stickers.slice(0, count).map((sticker) => sticker.thumbUrl);
+  if (thumbs?.length) await Image.prefetch(thumbs, 'memory-disk').catch(() => false);
+}
 
 export const useSearch = (q: string) =>
   useQuery({

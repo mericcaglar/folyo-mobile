@@ -15,7 +15,7 @@ export function StickerCarousel({ items, current, onChange }: { items: Shown[]; 
       <Carousel
         items={items} keyOf={(item) => item.id} index={items.findIndex((s) => s.id === current)} step={SIZE + 14} width={width}
         onChange={(i) => onChange(items[i].id)}
-        render={(item) => <Image source={{ uri: item.uri }} accessibilityLabel={item.label} contentFit="contain" transition={120} style={{ width: SIZE, height: SIZE }} />}
+        render={(item) => <Image source={{ uri: item.uri }} accessibilityLabel={item.label} cachePolicy="memory-disk" contentFit="contain" transition={{ duration: 120, skipOnCacheHit: 'memory' }} style={{ width: SIZE, height: SIZE }} />}
       />
     </View>
   );

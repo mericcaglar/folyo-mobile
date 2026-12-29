@@ -3,6 +3,7 @@ import { ActivityIndicator, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BlankGrid } from '@/features/discover/blank-bag';
 import { LoadState } from '@/features/discover/load-state';
 import { packSize, PublicPackCard } from '@/features/discover/pack-card';
 import { SinglesRow } from '@/features/discover/single-card';
@@ -60,7 +61,7 @@ export function PersonScreen() {
           ListFooterComponent={packs.isFetchingNextPage ? <ActivityIndicator color={colors.textSecondary} /> : undefined}
           ListEmptyComponent={packs.data
             ? <Empty character="hayalet" face="uykulu" size={120} titleSize={20} title={t.noPublicPacks} style={{ paddingVertical: 24 }} />
-            : <LoadState error={packs.error} retry={packs.refetch} />}
+            : <LoadState error={packs.error} retry={packs.refetch} waiting={<BlankGrid width={bag} gap={22} />} />}
           ListHeaderComponent={
             <View style={{ alignItems: 'center', paddingHorizontal: gutter, paddingBottom: 30 }}>
               <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -top, height }}><Glow color={FOILS[foilOf(person.username)].color} opacity={0.5} y="24%" /></View>
