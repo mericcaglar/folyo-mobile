@@ -1,4 +1,7 @@
 import { Platform, TurboModuleRegistry } from 'react-native';
+import type { PaidEvent } from 'react-native-google-mobile-ads';
+
+import { trackAdRevenue } from '@/features/analytics/adjust';
 
 export type AdLib = typeof import('react-native-google-mobile-ads');
 type Format = 'NATIVE' | 'REWARDED' | 'INTERSTITIAL';
@@ -14,6 +17,10 @@ const TEST_ADS = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
 export const adUnit = (lib: AdLib, format: Format) => (TEST_ADS ? lib.TestIds[format] : UNITS[format]);
 export const HAS_ADS = TEST_ADS || Object.values(UNITS).some(Boolean);
 export const HAS_REWARDED = TEST_ADS || Boolean(UNITS.REWARDED);
+
+/** Reklamın `PAID` olayına bağlanır; kazancı Adjust'a yazar. */
+export const reportPaid = (unit: string, placement: string) => ({ value, currency, responseInfo }: PaidEvent) =>
+  trackAdRevenue({ value, currency, unit, placement, network: responseInfo?.loadedAdapterResponse?.adSourceName || undefined });
 
 let started: Promise<AdLib | null> | null = null;
 

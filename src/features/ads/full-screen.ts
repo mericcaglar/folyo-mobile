@@ -6,7 +6,7 @@ import { useSubscription } from '@/features/plus/subscription';
 import { useConfig } from '@/shared/api/config';
 import { useAdHistory } from './history';
 import { AD_DEFAULTS, canShowFullScreen } from './rules';
-import { adUnit, startAds } from './start';
+import { adUnit, reportPaid, startAds } from './start';
 
 /**
  * Paket sohbete eklendikten sonra, kişi bitiş ekranından çıkarken gösterilen tam ekran reklam.
@@ -32,6 +32,7 @@ export function useFullScreenAd(done: boolean) {
       ad.addAdEventListener(lib.AdEventType.ERROR, () => {
         ready.current = null;
       });
+      ad.addAdEventListener(lib.AdEventType.PAID, reportPaid(unit, 'after_send'));
       ad.load();
     });
     return () => {

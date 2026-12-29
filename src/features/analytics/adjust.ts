@@ -61,6 +61,24 @@ export function track(name: EventName, details: Record<string, string> = {}) {
     .catch((error) => console.warn('Olay gönderilemedi', name, error));
 }
 
+/** AdMob'un gösterim başına bildirdiği tahmini kazanç. Hangi reklamdan gelen kişinin ne kazandırdığı buradan çıkar. */
+export function trackAdRevenue({ value, currency, network, unit, placement }: {
+  value: number; currency: string; network?: string; unit: string; placement: string;
+}) {
+  started
+    ?.then((lib) => {
+      if (!lib) return;
+      const revenue = new lib.AdjustAdRevenue('admob_sdk');
+      revenue.setRevenue(value, currency);
+      revenue.setAdImpressionsCount(1);
+      if (network) revenue.setAdRevenueNetwork(network);
+      revenue.setAdRevenueUnit(unit);
+      revenue.setAdRevenuePlacement(placement);
+      lib.Adjust.trackAdRevenue(revenue);
+    })
+    .catch((error) => console.warn('Reklam kazancı gönderilemedi', error));
+}
+
 /** RevenueCat'in satın almayı doğru kuruluma yazması için gereken numara. İlk ölçüm gidene dek beklenir. */
 export async function adjustId(): Promise<string | null> {
   const lib = await started;

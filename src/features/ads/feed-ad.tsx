@@ -7,7 +7,7 @@ import { create } from 'zustand';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
 import { Touch } from '@/shared/ui/touch';
-import { type AdLib, adUnit, startAds } from './start';
+import { type AdLib, adUnit, reportPaid, startAds } from './start';
 
 type Loaded = { lib: AdLib; ad: NativeAd };
 
@@ -21,7 +21,10 @@ function load(slot: number) {
   if (known) return known;
   const loading = startAds().then(async (lib): Promise<Loaded | null> => {
     const unit = lib && adUnit(lib, 'NATIVE');
-    return lib && unit ? { lib, ad: await lib.NativeAd.createForAdRequest(unit, { adChoicesPlacement: lib.NativeAdChoicesPlacement.TOP_RIGHT }) } : null;
+    if (!lib || !unit) return null;
+    const ad = await lib.NativeAd.createForAdRequest(unit, { adChoicesPlacement: lib.NativeAdChoicesPlacement.TOP_RIGHT });
+    ad.addAdEventListener(lib.NativeAdEventType.PAID, reportPaid(unit, 'feed'));
+    return { lib, ad };
   }).catch((error) => {
     console.warn('Akış reklamı gelmedi', error);
     return null;

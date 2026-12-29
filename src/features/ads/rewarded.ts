@@ -1,5 +1,5 @@
 import { useAdHistory } from './history';
-import { adUnit, startAds } from './start';
+import { adUnit, reportPaid, startAds } from './start';
 
 /** Ödülü sunucuda yazılanlar. */
 export type RewardKind = 'ai_sticker' | 'character_unlock' | 'watermark';
@@ -34,6 +34,7 @@ export async function watchAd(kind: RewardKind | 'extra_pack', userId: string): 
         clearTimeout(timer);
         resolve('missing');
       });
+      ad.addAdEventListener(lib.AdEventType.PAID, reportPaid(unit, kind));
       ad.load();
     });
   } finally {
