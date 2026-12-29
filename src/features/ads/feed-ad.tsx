@@ -67,7 +67,7 @@ function AdCard({ lib, ad, slot }: Loaded & { slot: number }) {
           </NativeAsset>
         ) : null}
       </NativeAdView>
-      <Touch onPress={() => router.push({ pathname: '/plus/no-ads', params: { slot: String(slot) } })} style={styles.off}>
+      <Touch onPress={() => router.push({ pathname: '/plus/no-ads', params: { slot: String(slot), ad: [ad.headline, ad.advertiser].filter(Boolean).join(' · ') } })} style={styles.off}>
         <Text maxFontSizeMultiplier={1.3} style={styles.offText}>{t.noAdsQuestion}</Text>
       </Touch>
     </View>

@@ -48,6 +48,7 @@
   "stickers_one": "{n} sticker",
   "stickers_other": "{n} sticker",
   "createTitle": "Ne yapıyoruz?",
+  "photoCardWord": "ÜŞÜDÜM",
   "photoCard": "Fotoğrafını\nsticker yap",
   "gallery": "Galeriden seç",
   "videoCard": "Videonu\nsticker yap",
@@ -56,6 +57,7 @@
   "aiCardBody": "AI’a yaptır",
   "ai3d": "Beni 3D yap",
   "ai3dBody": "Selfie’den",
+  "seeAll64": "64’ünü gör",
   "characters": "Karakter dolabı",
   "photoFailed": "Fotoğraf açılamadı, başka birini dene.",
   "saveFailed": "Kaydedilemedi, bir daha dene.",
@@ -113,6 +115,7 @@
     "pembe"
   ],
   "edge": "Kenar",
+  "recut": "Yeniden kes",
   "edges": [
     "beyaz",
     "siyah",
@@ -243,6 +246,7 @@
   "emptyPacksBody": "İlk sticker’ını yap, paketi biz kuralım.",
   "makeSticker": "Sticker yap",
   "deletePack": "Paketi sil",
+  "packDeleted": "Paket silindi",
   "deleteTitle": "Silinsin mi?",
   "deleteBody_one": "{n} sticker gider, geri gelmez. Sohbetlerine eklediklerin orada kalır.",
   "deleteBody_other": "{n} sticker gider, geri gelmez. Sohbetlerine eklediklerin orada kalır.",
@@ -269,6 +273,12 @@
   "gotIt_other": "{n} kez alındı",
   "peopleGotIt_one": "{n} kişi aldı",
   "peopleGotIt_other": "{n} kişi aldı",
+  "allWithSound": "hepsi sesli",
+  "withSound": "sesli",
+  "packCount_one": "{n} paket",
+  "packCount_other": "{n} paket",
+  "newPacks_one": "{n} yeni paket",
+  "newPacks_other": "{n} yeni paket",
   "madeWithAi": "AI ile yapıldı",
   "downloadFailed": "Paket inmedi, bir daha dene.",
   "downloading": "İniyor…",
@@ -365,7 +375,11 @@
     ],
     "photo": [
       "Fotoğrafım saklanıyor mu?",
-      "Sticker’ı telefonun keser, fotoğrafın bize gelmez."
+      "Sticker’ı telefonun keser, fotoğrafın bize gelmez. AI’a çizdirirsen fotoğrafın sunucumuzdan geçip çizimi yapan servise gider; çizim bitince bizden silinir."
+    ],
+    "cancel": [
+      "Folyo+ aboneliğini nasıl iptal ederim?",
+      "Mağazanın Abonelikler sayfasından. İptal edersen dönem sonuna kadar açık kalır."
     ]
   },
   "whatHappened": "Neler oldu?",
@@ -632,8 +646,8 @@
   "selfieMake_one": "{n} ifademi yap",
   "selfieMake_other": "{n} ifademi yap",
   "consentTitle": "Fotoğrafın nereye gidiyor?",
-  "consentService": "Çizimi bir AI servisi yapıyor",
-  "consentServiceBody": "Fotoğraf sadece ona gider",
+  "consentService": "Çizimi OpenAI yapıyor",
+  "consentServiceBody": "Fotoğraf sunucumuzdan geçip ona gider",
   "consentDeleted": "Çizim bitince fotoğraf silinir",
   "consentDeletedBody": "Bizde kopyası kalmaz",
   "consentPrivate": "Sonucu sadece sen görürsün",
@@ -665,6 +679,7 @@
   "lookInside": "İçine bak",
   "anyoneCanGet": "Herkes alabilir",
   "onWhatsApp": "WhatsApp’ta",
+  "onTelegram": "Telegram’da",
   "whatsAppOld": "WhatsApp’taki eski",
   "withSound": "Sesli",
   "toMyPack": "Paketime ekle",
@@ -713,6 +728,7 @@
   "videoCutUnavailable": "Bu telefonda arka plan silinemiyor.",
   "videoNoSound": "Sesi alınamadı, sessiz devam ediyoruz.",
   "shareAsVideo": "Video olarak paylaş",
+  "shareAsVideoToo": "Video olarak da paylaş",
   "madeWithFolyo": "Folyo ile yapıldı",
   "markRow": "“Folyo ile yapıldı” yazmasın",
   "markTitle": "Yazıyı kaldır",
@@ -805,6 +821,8 @@
   "noAdsPlus": "Reklamsız Folyo+",
   "hideAd": "Bu reklamı gizle",
   "reportAd": "Reklamı şikâyet et",
+  "adHidden": "Gizlendi",
+  "adReportThanks": "Teşekkürler, bakacağız",
   "noAdNow": "Şu an reklam yok, biraz sonra dene.",
   "rewardLate": "Reklam bitti, hakkın birazdan gelir.",
   "yourCall": "Karar senin",

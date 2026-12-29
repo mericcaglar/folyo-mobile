@@ -12,7 +12,7 @@ import { Checkerboard } from '@/shared/ui/checkerboard';
 import { Icon } from '@/shared/ui/icon';
 import { LayerArt, layerSize } from './art';
 import type { Fonts, Images } from './assets';
-import { clampScale, hitTest, type Layer, type Placement, type Size, snapRotation, STAGE, toLocal } from './layers';
+import { clampCenter, clampScale, hitTest, type Layer, type Placement, type Size, snapRotation, STAGE, toLocal } from './layers';
 
 /** Parmak altındaki katmanın anlık hali; bırakınca kalıcı duruma yazılır. */
 type Live = Placement & Size & { id: string };
@@ -131,7 +131,7 @@ export function Stage({ width, layers, selected, fonts, images, onSelect, onPlac
       const dx = e.translationX / k;
       const dy = e.translationY / k;
       if (!resizing.get()) {
-        live.set({ ...l, x: from.x + dx, y: from.y + dy });
+        live.set({ ...l, ...clampCenter(from.x + dx, from.y + dy) });
         return;
       }
       const x = e.x / k - from.x;

@@ -6,6 +6,7 @@ import { createVideoPlayer } from 'expo-video';
 
 import { preparePhoto } from '@/features/create/pick-photo';
 import { exportCut } from '@/features/cut/art';
+import { type CutFailure, failureOf } from '@/features/cut/use-cut';
 import type { LocalImage } from '@/features/draft/store';
 import { loadFonts, loadImages } from '@/features/editor/assets';
 import { exportSticker } from '@/features/editor/export';
@@ -14,7 +15,7 @@ import { createMaskAsync } from '@/modules/subject-cutout';
 
 export type Incoming = { photos: string[]; video: string | null };
 /** `cutout` null ise nesne bulunamadı; kişi parmağıyla çizer. */
-export type CutPhoto = { photo: LocalImage; cutout: LocalImage | null };
+export type CutPhoto = { photo: LocalImage; cutout: LocalImage | null; /** Neden kesilemedi. */ failure?: CutFailure };
 
 const MAX_PHOTOS = 10;
 const LOAD_TIMEOUT = 8000;
@@ -47,14 +48,14 @@ export async function cutPhoto(uri: string): Promise<CutPhoto> {
     return { photo, cutout: await exportCut(picture, { x: 0, y: 0, width: photo.width, height: photo.height }, [{ kind: 'auto', mask }]) };
   } catch (error) {
     if (__DEV__) console.warn('Paylaşılan fotoğraf kesilemedi', error);
-    return { photo, cutout: null };
+    return { photo, cutout: null, failure: failureOf(error) };
   }
 }
 
 /** Süslemeden, yalnız beyaz kenarıyla sticker yapar; dosya adını döner. */
 export async function plainSticker({ uri, width, height }: LocalImage) {
   const layer: PhotoLayer = {
-    id: 'plain', type: 'photo', uri, width, height, edge: 3, x: STAGE.width / 2, y: STAGE.height / 2, scale: 250 / PHOTO_SIZE, rotation: 0, flipped: false,
+    id: 'plain', type: 'photo', uri, width, height, edge: 0, x: STAGE.width / 2, y: STAGE.height / 2, scale: 250 / PHOTO_SIZE, rotation: 0, flipped: false,
   };
   const [fonts, images] = await Promise.all([loadFonts(), loadImages([layer])]);
   if (!images.size) throw new Error('Kesilen fotoğraf okunamadı');

@@ -32,7 +32,7 @@ const allMoving = (pack: Pack, stickers: ReturnType<typeof payload>) =>
 /** Sohbet uygulamasına gidiş ve dönüş. */
 export function useSend(target: ChatApp, pack: Pack | undefined) {
   const t = useStrings();
-  const markInWhatsApp = usePacks((s) => s.markInWhatsApp);
+  const { markInWhatsApp, markInTelegram } = usePacks.getState();
   const [step, setStep] = useState<SendStep>('ready');
   const [busy, setBusy] = useState(false);
   const away = useRef(false);
@@ -49,6 +49,7 @@ export function useSend(target: ChatApp, pack: Pack | undefined) {
 
   function finish() {
     if (target === 'whatsapp' && pack) markInWhatsApp(pack.id);
+    if (target === 'telegram' && pack) markInTelegram(pack.id);
     useAdHistory.setState(({ packsSent }) => ({ packsSent: packsSent + 1 }));
     track('pack_sent', { to: target });
     haptic.success();

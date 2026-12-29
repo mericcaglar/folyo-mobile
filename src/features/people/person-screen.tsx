@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { LoadState } from '@/features/discover/load-state';
-import { PublicPackCard } from '@/features/discover/pack-card';
+import { packSize, PublicPackCard } from '@/features/discover/pack-card';
 import { SinglesRow } from '@/features/discover/single-card';
 import { errorCode } from '@/shared/api/errors';
 import { queryClient } from '@/shared/api/query';
@@ -44,7 +44,7 @@ export function PersonScreen() {
             : <LoadState error={error} retry={refetch} />}
         </View>
       ) : (
-        <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['person', username] }), queryClient.invalidateQueries({ queryKey: ['singles', username] })])}>{(pull) => (
+        <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['person', username] }, { throwOnError: true }), queryClient.invalidateQueries({ queryKey: ['singles', username] }, { throwOnError: true })])}>{(pull) => (
         <Animated.FlatList
           {...pull}
           data={pairUp(packs.data?.pages.flatMap((page) => page.items) ?? [])}
@@ -52,7 +52,7 @@ export function PersonScreen() {
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 24 }}
           renderItem={({ item }) => (
-            <RailRow sway={sway} width={bag}>{item.map((pack) => <PublicPackCard key={pack.id} pack={pack} width={bag} subtitle={t.stickers(pack.stickerCount)} />)}</RailRow>
+            <RailRow sway={sway} width={bag}>{item.map((pack) => <PublicPackCard key={pack.id} pack={pack} width={bag} subtitle={packSize(pack, t)} />)}</RailRow>
           )}
           onEndReached={() => {
             if (packs.hasNextPage && !packs.isFetchingNextPage) packs.fetchNextPage();

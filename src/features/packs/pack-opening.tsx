@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe, useReducedMotion } from 'react-native-reanimated';
 import Svg, { Ellipse } from 'react-native-svg';
@@ -29,9 +29,18 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => {
 const MOUTH = { x: 175, y: 262 };
 
 /** ms: poşet iner, iki yana sallanır, üstü yırtılır, sticker'lar çıkar. Hepsi 2,3 saniye. */
-const SWAY = 360;
+const LAND = 360;
 const TEAR = 1000;
 const RISE = 1240;
+/** Yere konur, sallanırken çıt çıt, üç dişte yırtılır, her sticker çıkarken bir tık, sonda yumuşak. */
+const beats = (stickers: number): [number, () => void][] => [
+  [LAND, haptic.cut],
+  ...[580, 690, 800, 910].map((at): [number, () => void] => [at, haptic.select]),
+  ...[0, 32, 64].map((at): [number, () => void] => [TEAR + at, haptic.toggle]),
+  [TEAR + 110, haptic.cut],
+  ...Array.from({ length: stickers }, (_, i): [number, () => void] => [RISE + 20 + i * 75, haptic.tap]),
+  [2150, haptic.select],
+];
 /** Yırtılan şeridin yüksekliği, poşet boyuna oran. */
 const STRIP = 0.13;
 
@@ -67,6 +76,7 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
   const t = useStrings();
   const still = useReducedMotion();
   const width = BAG.width * scale;
+  const [count] = useState(() => Math.min(pack.stickers.length, SPOTS.length));
   const strip = width * BAG_RATIO * STRIP;
 
   useEffect(() => {
@@ -74,9 +84,9 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
       haptic.success();
       return;
     }
-    const timers = [setTimeout(haptic.tap, SWAY), setTimeout(haptic.cut, TEAR), setTimeout(haptic.success, RISE + 200)];
+    const timers = beats(count).map(([at, play]) => setTimeout(play, at));
     return () => timers.forEach(clearTimeout);
-  }, [still]);
+  }, [still, count]);
 
   return (
     <View style={{ width: STAGE.width * scale, height: STAGE.height * scale }}>
@@ -97,7 +107,7 @@ export function PackOpening({ pack, scale }: { pack: Pack; scale: number }) {
         const side = size * scale;
         return (
           <Animated.View
-            key={sticker.id} entering={still ? undefined : rise((x + size / 2 - MOUTH.x) * scale, (y + size / 2 - MOUTH.y) * scale).duration(700).delay(RISE + i * 60)}
+            key={sticker.id} entering={still ? undefined : rise((x + size / 2 - MOUTH.x) * scale, (y + size / 2 - MOUTH.y) * scale).duration(700).delay(RISE + i * 75)}
             style={{ position: 'absolute', left: x * scale, top: y * scale }}>
             <Floating delay={RISE + 800 + i * 220}>
               <View style={{ transform: [{ rotate: `${turn}deg` }] }}><StickerArt uri={stickerUri(sticker.file)} framed={sticker.animated} size={side} /></View>

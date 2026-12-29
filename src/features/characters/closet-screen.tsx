@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CHARACTERS, type CharacterGroup, FACE_IDS, type FaceId } from '@/shared/characters';
+import { haptic } from '@/shared/haptics';
 import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -15,11 +16,16 @@ import { ScrollHeader, Shrinking, useScrollHeader } from '@/shared/ui/scroll-hea
 import { Touch } from '@/shared/ui/touch';
 import { useCharacterAccess } from './access';
 import { ClosetShelf } from './closet-shelf';
+import { pulses } from './pulses';
 
 type Item = (typeof CHARACTERS)[number];
 type Row = 'intro' | 'filters' | 'empty' | Item[];
 const GROUPS: (CharacterGroup | null)[] = [null, 'hayvanlar', 'yemek', 'fantastik'];
 const COLUMNS = 3;
+/** Listede raflardan önceki satırlar. */
+const HEAD = 2;
+/** Yüz değişince ilk tıktan sonra dalgayla gelen tıklar (ms). */
+const WAVE_TICKS = [55, 110, 165];
 
 const inRows = (items: Item[]) => Array.from({ length: Math.ceil(items.length / COLUMNS) }, (_, i) => items.slice(i * COLUMNS, (i + 1) * COLUMNS));
 
@@ -33,6 +39,7 @@ export function ClosetScreen() {
   /** Süzgeç satırı bu kadar kayınca üstte sabitlenir; yüzler o sırada küçülür. */
   const stuckAt = useSharedValue(1000);
   const small = useAnimatedStyle(() => ({ transform: [{ scale: interpolate(scroll.get(), [stuckAt.get() - 24, stuckAt.get()], [1, 0.84], 'clamp') }] }));
+  const still = useReducedMotion();
   const { isLocked, open } = useCharacterAccess();
   const [query, setQuery] = useState('');
   const [group, setGroup] = useState<CharacterGroup | null>(null);
@@ -45,7 +52,16 @@ export function ClosetScreen() {
     return ['intro', 'filters', ...(found.length ? inRows(found) : (['empty'] as const))];
   }, [query, group, language, t]);
 
-  const renderRow = ({ item: row }: { item: Row }) => {
+  const stopTicks = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopTicks.current?.(), []);
+  const changeFace = (next: FaceId) => {
+    if (next === face) return;
+    setFace(next);
+    stopTicks.current?.();
+    if (!still) stopTicks.current = pulses(WAVE_TICKS, haptic.select);
+  };
+
+  const renderRow = ({ item: row, index }: { item: Row; index: number }) => {
     if (row === 'intro') {
       return (
         <View style={{ paddingHorizontal: gutter, paddingTop: 4, paddingBottom: 6 }}>
@@ -68,7 +84,7 @@ export function ClosetScreen() {
             {FACE_IDS.map((id) => (
               <Touch
                 key={id} feedback="select" accessibilityRole="radio" accessibilityLabel={t.faceNames[id]} accessibilityState={{ checked: id === face }}
-                onPress={() => setFace(id)} style={[styles.face, id === face && { borderColor: colors.text }]}>
+                onPress={() => changeFace(id)} style={[styles.face, id === face && { borderColor: colors.text }]}>
                 <Animated.View style={small}><Character id="kedi" face={id} size={46} /></Animated.View>
               </Touch>
             ))}
@@ -91,7 +107,7 @@ export function ClosetScreen() {
     if (row === 'empty') return <View style={{ paddingTop: 30, paddingHorizontal: gutter }}><Empty character="hayalet" face="saskin" title={t.noCharacter} /></View>;
     return (
       <ClosetShelf
-        items={row} face={face} cell={cell} isLocked={isLocked}
+        items={row} first={(index - HEAD) * COLUMNS} face={face} cell={cell} isLocked={isLocked}
         onPick={(id) => open(id, () => router.push({ pathname: '/characters/[id]', params: { id, face } }))}
       />
     );

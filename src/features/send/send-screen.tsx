@@ -87,6 +87,7 @@ export function SendScreen() {
         <Message character="kedi" face="kahkaha" title={t.goSend} body={t.goSendBody[target]}>
           <Button icon={target} label={t.goToChat} onPress={send.openChat} background={background} color={text} />
           <Button tone="secondary" label={t.addElsewhere} onPress={() => router.back()} />
+          <Button tone="plain" label={t.shareAsVideoToo} onPress={() => router.push({ pathname: '/clip', params: { packId: pack.id, ...(cover && { sticker: cover.id }) } })} />
         </Message>
       )}
     </Screen>

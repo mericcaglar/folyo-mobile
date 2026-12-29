@@ -114,6 +114,9 @@ export function PublicPackScreen() {
   if (pack?.single) return <Redirect href={{ pathname: '/sticker', params: { sticker: pack.stickers[0].id, remote: id, alone: '1' } }} />;
   const color = pack?.color ?? FALLBACK_COLOR;
   const foil = FOILS[foilFor(color)];
+  // Hareketli sticker yalnız videodan çıkar. Karakter mi fotoğraf mı olduğunu sunucu söylemez.
+  const video = pack?.stickers.length ? pack.stickers.every((s) => s.animated) : false;
+  const sound = !pack?.hasAudio ? null : pack.stickers.every((s) => s.audioUrl) ? t.allWithSound : t.withSound;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
@@ -146,6 +149,7 @@ export function PublicPackScreen() {
                 )}
                 <Text style={styles.meta}>
                   {pack.takeCount ? t.peopleGotIt(compact(pack.takeCount, language)) : t.stickers(pack.stickerCount)}
+                  {sound && `, ${sound}`}
                   {pack.aiGenerated && ` · ${t.madeWithAi}`}
                 </Text>
               </View>
@@ -173,7 +177,7 @@ export function PublicPackScreen() {
               colors={['rgba(15,15,17,0)', 'rgba(15,15,17,0.92)', colors.background]} locations={[0, 0.32, 1]} pointerEvents="box-none"
               style={[styles.fade, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}>
               <Button label={busy ? t.downloading : t.addToChat} disabled={busy} onPress={() => add(pack)} />
-              <Animated.View style={second}><Button tone="secondary" label={t.makeSame} onPress={() => router.navigate('/create')} /></Animated.View>
+              <Animated.View style={second}><Button tone="secondary" label={video ? t.makeMine : t.makeSame} onPress={() => router.navigate('/create')} /></Animated.View>
             </LinearGradient>
           </Animated.View>
         </>

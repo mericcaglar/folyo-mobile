@@ -37,6 +37,16 @@ export function CutToolbar({ value, hasCut, disabled, onChange }: {
   );
 }
 
+/** Yalnız kesileni gösterir; çevresindeki soluk fotoğraf gizlenir. */
+export function PreviewToggle({ on, onChange }: { on: boolean; onChange: (on: boolean) => void }) {
+  const t = useStrings();
+  return (
+    <Touch accessibilityState={{ selected: on }} onPress={() => onChange(!on)} style={[styles.preview, { backgroundColor: on ? colors.text : 'rgba(15,15,17,0.72)' }]}>
+      <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={[styles.previewText, { color: on ? colors.background : colors.text }]}>{t.preview}</Text>
+    </Touch>
+  );
+}
+
 export function BrushSize({ value, onChange }: { value: number; onChange: (size: number) => void }) {
   const t = useStrings();
   return (
@@ -52,6 +62,8 @@ export function BrushSize({ value, onChange }: { value: number; onChange: (size:
 const styles = StyleSheet.create({
   tool: { flex: 1, height: 66, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
   toolText: { color: colors.text, fontSize: 13, fontWeight: '600' },
+  preview: { position: 'absolute', right: 12, bottom: 12, minHeight: 44, borderRadius: 22, paddingHorizontal: 16, justifyContent: 'center' },
+  previewText: { fontSize: 14, fontWeight: '700' },
   brush: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   sample: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 });

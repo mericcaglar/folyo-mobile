@@ -13,7 +13,11 @@ export const EDGE_COLORS = ['#FFFFFF', '#0F0F11', '#C6FF3D', null] as const;
 export const TEXT_COLORS = ['#FFFFFF', '#0F0F11', '#FF3B5C', '#FFD23F', '#30D158', '#5C6BFF', '#FF6FB0'] as const;
 export const TEXT_SIZES = [40, 38, 50] as const;
 
-export type PhotoLayer = Base & { type: 'photo'; uri: string; width: number; height: number; edge: EdgeId };
+export type PhotoLayer = Base & {
+  type: 'photo'; uri: string; width: number; height: number; edge: EdgeId;
+  /** Kesilmeden önceki fotoğraf; "Yeniden kes" bunu açar. Eski taslaklarda yoktur. */
+  original?: { uri: string; width: number; height: number };
+};
 export type CharacterLayer = Base & { type: 'character'; character: CharacterId; face: FaceId };
 export type TextLayer = Base & { type: 'text'; text: string; color: string; font: 0 | 1 | 2; style: 0 | 1 | 2 };
 export type Layer = PhotoLayer | CharacterLayer | TextLayer;
@@ -33,6 +37,12 @@ export const contrast = (color: string) => (LIGHT.has(color) ? '#0F0F11' : '#FFF
 export const clampScale = (scale: number) => {
   'worklet';
   return Math.min(3, Math.max(0.3, scale));
+};
+
+/** Merkez sahnenin dışına çıkmaz; katman hep geri tutulabilir. */
+export const clampCenter = (x: number, y: number) => {
+  'worklet';
+  return { x: Math.min(STAGE.width, Math.max(0, x)), y: Math.min(STAGE.height, Math.max(0, y)) };
 };
 
 /** Düze 4 dereceden yakınsa düze oturur. */

@@ -7,7 +7,7 @@ import { colors, continuous, gutter } from '@/shared/theme';
 import { Body, Button, IconButton, text, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toastDone } from '@/shared/ui/toast';
 import { aiPacksOf } from './plans';
 import { PlusCard } from './plus-card';
 import { planOf, usePaid } from './store';
@@ -63,7 +63,7 @@ export function ManagePlusScreen() {
             {aiPacks && (
               <Row
                 icon="star" title={t.moreAiPacks} detail={aiPacks.product.priceString}
-                onPress={async () => { if (!busy && (await buy(aiPacks))) toast(t.aiPacksAdded); }}
+                onPress={async () => { if (!busy && (await buy(aiPacks))) toastDone(t.aiPacksAdded); }}
               />
             )}
           </Rows>

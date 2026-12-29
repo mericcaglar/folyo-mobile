@@ -1,4 +1,4 @@
-import { clampScale, type History, hitTest, type Layer, record, redo, snapRotation, undo, unionBounds } from './layers';
+import { clampCenter, clampScale, type History, hitTest, type Layer, record, redo, snapRotation, undo, unionBounds } from './layers';
 
 const box = (id: string, x: number, extra = {}) => ({ id, x, y: 100, scale: 1, rotation: 0, width: 100, height: 50, ...extra });
 
@@ -24,6 +24,11 @@ test('ölçek sınırlanır, düze yakın açı oturur', () => {
   expect(clampScale(0.1)).toBe(0.3);
   expect(snapRotation(0.05)).toBe(0);
   expect(snapRotation(0.2)).toBe(0.2);
+});
+
+test('katmanın merkezi sahnede kalır', () => {
+  expect(clampCenter(-40, 900)).toEqual({ x: 0, y: 372 });
+  expect(clampCenter(175, 186)).toEqual({ x: 175, y: 186 });
 });
 
 test('geri al ve ileri al aynı duruma döner, yeni adım ileriyi siler', () => {

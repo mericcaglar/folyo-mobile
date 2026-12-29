@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 
 import type { CharacterId, FaceId } from '@/shared/characters';
+import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { appear } from '@/shared/motion';
 import { colors } from '@/shared/theme';
@@ -22,6 +23,9 @@ const CROWD: { id: CharacterId; face: FaceId; x: number; y: number; size: number
   { id: 'robot', face: 'gulen', x: -26, y: 230, size: 138, turn: -10 }, { id: 'avokado', face: 'kahkaha', x: 234, y: 226, size: 146, turn: 10 },
 ];
 
+/** Satın alma titreşiminin ardından gelen küçük tıklar, ms. */
+const TICKS = Array.from({ length: 8 }, (_, i) => 320 + i * 80);
+
 export function PlusWelcomeScreen() {
   const t = useStrings();
   const still = useReducedMotion();
@@ -30,6 +34,12 @@ export function PlusWelcomeScreen() {
   const trial = Number(params.trial) || 0;
   const { width, height } = useWindowDimensions();
   const k = Math.min((width - 40) / 350, (height * 0.5) / 400);
+
+  useEffect(() => {
+    if (still) return;
+    const timers = TICKS.map((at) => setTimeout(haptic.select, at));
+    return () => timers.forEach(clearTimeout);
+  }, [still]);
 
   useEffect(() => {
     if (!trial) return;

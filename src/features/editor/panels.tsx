@@ -6,9 +6,10 @@ import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Icon, type IconName } from '@/shared/ui/icon';
-import { Segments } from '@/shared/ui/primitives';
 import { Touch } from '@/shared/ui/touch';
-import { type CharacterLayer, type EdgeId, type Layer, MAX_TEXT, type PhotoLayer, TEXT_COLORS, type TextLayer } from './layers';
+import type { Images } from './assets';
+import { type CharacterLayer, type Layer, MAX_TEXT, type PhotoLayer, TEXT_COLORS, type TextLayer } from './layers';
+import { PhotoPanel } from './photo-panel';
 import type { Editor } from './use-editor';
 
 type Patch = (next: Parameters<Editor['patch']>[1]) => void;
@@ -45,16 +46,6 @@ function Choices({ options, value, onChange }: { options: readonly string[]; val
           </Touch>
         );
       })}
-    </View>
-  );
-}
-
-function PhotoPanel({ layer, onChange }: { layer: PhotoLayer; onChange: Patch }) {
-  const t = useStrings();
-  return (
-    <View style={{ gap: 8 }}>
-      <Text style={styles.label}>{t.edge}</Text>
-      <Segments options={t.edges} value={layer.edge} onChange={(i) => onChange({ edge: i as EdgeId })} />
     </View>
   );
 }
@@ -114,7 +105,9 @@ function TextPanel({ layer, onChange }: { layer: TextLayer; onChange: Patch }) {
   );
 }
 
-export function LayerPanel({ layer, editor }: { layer: Layer; editor: Editor }) {
+export function LayerPanel({ layer, editor, images, onRecut }: {
+  layer: Layer; editor: Editor; images: Images; onRecut: (layer: PhotoLayer) => void;
+}) {
   const t = useStrings();
   const onChange: Patch = (next) => editor.patch(layer.id, next);
   return (
@@ -125,7 +118,7 @@ export function LayerPanel({ layer, editor }: { layer: Layer; editor: Editor }) 
         <Chip icon="forward" label={t.forward} onPress={() => editor.toFront(layer.id)} />
         <Chip icon="mirror" label={t.mirror} onPress={() => onChange({ flipped: !layer.flipped })} />
       </ScrollView>
-      {layer.type === 'photo' && <PhotoPanel layer={layer} onChange={onChange} />}
+      {layer.type === 'photo' && <PhotoPanel layer={layer} images={images} onEdge={(edge) => onChange({ edge })} onRecut={onRecut} />}
       {layer.type === 'character' && <CharacterPanel layer={layer} onChange={onChange} />}
       {layer.type === 'text' && <TextPanel layer={layer} onChange={onChange} />}
     </View>
@@ -161,7 +154,6 @@ const styles = StyleSheet.create({
   choice: { flex: 1, minHeight: 44, borderRadius: 22, paddingHorizontal: 8, backgroundColor: colors.surface2, alignItems: 'center', justifyContent: 'center' },
   tool: { flex: 1, minHeight: 56, borderRadius: 20, alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4 },
   toolText: { color: colors.text, fontSize: 13, fontWeight: '600' },
-  label: { color: colors.textSecondary, fontSize: 14, fontWeight: '600' },
   faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   face: { flexBasis: '15%', flexGrow: 1, height: 56, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   input: { minHeight: 50, borderRadius: 18, backgroundColor: colors.surface2, color: colors.text, fontSize: 18, fontWeight: '700', paddingHorizontal: 16 },

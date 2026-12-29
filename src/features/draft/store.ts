@@ -16,6 +16,8 @@ type Draft = {
   photo: LocalImage | null;
   /** Kesim bitince dolar; editör alıp boşaltır. */
   cutout: LocalImage | null;
+  /** "Yeniden kes"te kesilen katman; yeni katman açılmaz, bunun resmi değişir. */
+  recutting: string | null;
   character: CharacterId | null;
   /** Videodan yapılıyorsa kareleri; ilki `cutout` ile aynıdır. */
   motion: Motion | null;
@@ -29,7 +31,7 @@ type Draft = {
   savedId: string | null;
 };
 
-const EMPTY: Draft = { photo: null, cutout: null, character: null, motion: null, result: null, resultKind: {}, color: '#7A5CFF', layers: null, savedId: null };
+const EMPTY: Draft = { photo: null, cutout: null, recutting: null, character: null, motion: null, result: null, resultKind: {}, color: '#7A5CFF', layers: null, savedId: null };
 
 export const useDraft = create<Draft>(() => EMPTY);
 

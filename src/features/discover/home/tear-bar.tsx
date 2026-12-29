@@ -15,11 +15,17 @@ const WIDTH = 278;
 const HEIGHT = 62;
 const KNOB = 58;
 const TRAVEL = WIDTH - KNOB - 4;
-/** Yırtılırken bu kadar parçada bir tık hissedilir. */
-const TEETH = 24;
+/** Yırtılırken bu kadar parçada bir tık hissedilir; son altısı daha serttir. */
+const TEETH = 16;
+const HARD = 10;
 
 /** Topuzu sağa çektikçe poşetin ağzı yırtılır. */
-export function TearBar({ tear, onTorn, onTouch }: { tear: SharedValue<number>; onTorn: () => void; onTouch: () => void }) {
+export function TearBar({ tear, nudge, onTorn, onTouch }: {
+  tear: SharedValue<number>;
+  /** Dokunulmadan önceki kıpırtı, piksel. */
+  nudge: SharedValue<number>;
+  onTorn: () => void; onTouch: () => void;
+}) {
   const t = useStrings();
   const pan = usePanGesture({
     activeOffsetX: [-6, 6],
@@ -43,10 +49,11 @@ export function TearBar({ tear, onTorn, onTouch }: { tear: SharedValue<number>; 
     },
   });
   useAnimatedReaction(() => Math.floor(tear.get() * TEETH), (tooth, before) => {
-    if (before !== null && tooth > before) scheduleOnRN(haptic.select);
+    // Son diş, kopma titreşimiyle çakışmasın.
+    if (before !== null && tooth > before && tooth < TEETH) scheduleOnRN(tooth > HARD ? haptic.toggle : haptic.select);
   });
-  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: tear.get() * TRAVEL }] }));
-  const filled = useAnimatedStyle(() => ({ transform: [{ translateX: tear.get() * TRAVEL - WIDTH + KNOB + 4 }] }));
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: tear.get() * TRAVEL + nudge.get() }] }));
+  const filled = useAnimatedStyle(() => ({ transform: [{ translateX: tear.get() * TRAVEL + nudge.get() - WIDTH + KNOB + 4 }] }));
   const label = useAnimatedStyle(() => ({ opacity: 1 - clamp(tear.get() * 2.4) }));
   return (
     <GestureDetector gesture={pan}>

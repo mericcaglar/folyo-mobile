@@ -10,18 +10,8 @@ import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
-import { loadFonts, loadImages } from './assets';
-import { drawSticker, encodeWebp } from './export';
-import { isFilled } from './layers';
-
-/** Taslağın küçük resmi; sticker'ın kendisi değildir. */
-async function drawPreview() {
-  const layers = (useDraft.getState().layers ?? []).filter(isFilled);
-  if (!layers.length) return null;
-  const [fonts, images] = await Promise.all([loadFonts(), loadImages(layers)]);
-  return encodeWebp(await drawSticker(layers, fonts, images), 80);
-}
+import { toast, toastDone } from '@/shared/ui/toast';
+import { drawPreview } from './unfinished';
 
 export function LeaveSheet() {
   const t = useStrings();
@@ -30,7 +20,7 @@ export function LeaveSheet() {
 
   useEffect(() => {
     let live = true;
-    drawPreview()
+    drawPreview(useDraft.getState().layers ?? [])
       .then(async (bytes) => bytes && { bytes, uri: await writeTemporary(bytes, 'webp') })
       .then((next) => live && setPreview(next), (error) => console.warn('Taslak resmi çizilemedi', error));
     return () => {
@@ -51,7 +41,7 @@ export function LeaveSheet() {
       await saveDraft(layers, motion, preview.bytes, savedId);
       haptic.success();
       close();
-      toast(t.draftSaved);
+      toastDone(t.draftSaved);
     } catch (error) {
       console.warn('Taslak kaydedilemedi', error);
       toast(t.saveFailed);

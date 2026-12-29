@@ -16,6 +16,8 @@ export type Profile = Omit<Me, 'isGuest' | 'interests' | 'aiPhotoConsent' | 'use
 export type Blocked = { id: string; username: string | null; avatarUrl: string | null };
 export type Notification = {
   id: string; type: string; title: string; body: string; packId: string | null; packColor: string | null;
+  /** AI bildirimlerinde çizimin kimliği; sunucu göndermezse AI ekranı açılır. */
+  jobId?: string | null;
   actor: { username: string; avatarUrl: string | null } | null; read: boolean; createdAt: string;
 };
 

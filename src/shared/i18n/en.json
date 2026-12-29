@@ -48,6 +48,7 @@
   "stickers_one": "{n} sticker",
   "stickers_other": "{n} stickers",
   "createTitle": "What are we making?",
+  "photoCardWord": "SO COLD",
   "photoCard": "Turn a photo\ninto a sticker",
   "gallery": "Pick from gallery",
   "videoCard": "Turn a video\ninto a sticker",
@@ -56,6 +57,7 @@
   "aiCardBody": "Let AI do it",
   "ai3d": "Make me 3D",
   "ai3dBody": "From a selfie",
+  "seeAll64": "See all 64",
   "characters": "Characters",
   "photoFailed": "Couldn’t open that photo, try another.",
   "saveFailed": "Couldn’t save, try again.",
@@ -113,6 +115,7 @@
     "pink"
   ],
   "edge": "Edge",
+  "recut": "Cut again",
   "edges": [
     "white",
     "black",
@@ -243,6 +246,7 @@
   "emptyPacksBody": "Make your first sticker and we’ll set up the pack.",
   "makeSticker": "Make a sticker",
   "deletePack": "Delete pack",
+  "packDeleted": "Pack deleted",
   "deleteTitle": "Delete it?",
   "deleteBody_one": "{n} sticker will be gone for good. The ones in your chats stay.",
   "deleteBody_other": "{n} stickers will be gone for good. The ones in your chats stay.",
@@ -269,6 +273,12 @@
   "gotIt_other": "Added {n} times",
   "peopleGotIt_one": "{n} person got it",
   "peopleGotIt_other": "{n} people got it",
+  "allWithSound": "all with sound",
+  "withSound": "sound",
+  "packCount_one": "{n} pack",
+  "packCount_other": "{n} packs",
+  "newPacks_one": "{n} new pack",
+  "newPacks_other": "{n} new packs",
   "madeWithAi": "Made with AI",
   "downloadFailed": "The pack didn’t download, try again.",
   "downloading": "Downloading…",
@@ -365,7 +375,11 @@
     ],
     "photo": [
       "Do you keep my photo?",
-      "Your phone cuts the sticker. Your photo never reaches us."
+      "Your phone cuts the sticker, so that photo never reaches us. If you ask AI to draw you, your photo goes through our server to the drawing service. We delete it once the drawing is done."
+    ],
+    "cancel": [
+      "How do I cancel Folyo+?",
+      "On your store’s Subscriptions page. If you cancel, it stays on until the period ends."
     ]
   },
   "whatHappened": "What’s new?",
@@ -632,8 +646,8 @@
   "selfieMake_one": "Make my {n} face",
   "selfieMake_other": "Make my {n} faces",
   "consentTitle": "Where does your photo go?",
-  "consentService": "An AI service does the drawing",
-  "consentServiceBody": "Your photo goes only there",
+  "consentService": "OpenAI does the drawing",
+  "consentServiceBody": "Your photo goes to it through our server",
   "consentDeleted": "Photo is deleted after drawing",
   "consentDeletedBody": "We keep no copy",
   "consentPrivate": "Only you see the result",
@@ -665,6 +679,7 @@
   "lookInside": "Look inside",
   "anyoneCanGet": "Anyone can get it",
   "onWhatsApp": "On WhatsApp",
+  "onTelegram": "On Telegram",
   "whatsAppOld": "WhatsApp has the old one",
   "withSound": "Sound",
   "toMyPack": "Add to my pack",
@@ -713,6 +728,7 @@
   "videoCutUnavailable": "This phone can’t remove backgrounds.",
   "videoNoSound": "We couldn’t get the sound, so it’ll be silent.",
   "shareAsVideo": "Share as video",
+  "shareAsVideoToo": "Share as a video too",
   "madeWithFolyo": "Made with Folyo",
   "markRow": "Remove “made with Folyo”",
   "markTitle": "Remove the mark",
@@ -805,6 +821,8 @@
   "noAdsPlus": "Folyo+, no ads",
   "hideAd": "Hide this ad",
   "reportAd": "Report ad",
+  "adHidden": "Hidden",
+  "adReportThanks": "Thanks, we’ll take a look",
   "noAdNow": "No ad right now. Try again in a bit.",
   "rewardLate": "Ad finished. Your sticker is on its way.",
   "yourCall": "Your call",

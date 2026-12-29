@@ -10,7 +10,7 @@ import { ChoiceRow } from '@/shared/ui/choice-row';
 import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toastDone } from '@/shared/ui/toast';
 
 export function LockedSheet() {
   const t = useStrings();
@@ -20,7 +20,7 @@ export function LockedSheet() {
   async function unlock() {
     if (!(await start())) return;
     router.replace({ pathname: '/characters/[id]', params: { id } });
-    toast(t.unlockedForDay);
+    toastDone(t.unlockedForDay);
   }
 
   return (

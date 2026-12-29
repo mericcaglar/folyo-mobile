@@ -12,6 +12,7 @@ import { haptic } from '@/shared/haptics';
 import { EASE_OUT } from '@/shared/motion';
 import { hologram } from '@/shared/theme';
 import { Character } from './character';
+import { buzzLost } from './connection-lost';
 
 const CROWD: CharacterId[] = ['kedi', 'panda', 'tilki', 'donut', 'hayalet', 'dunya'];
 const PLAY: FaceId[] = ['dil', 'goz', 'kahkaha', 'havali'];
@@ -40,6 +41,7 @@ export function PullRefresh({ top = 0, scroll: outside, onRefresh, children, pin
   top?: number;
   /** Kaydırma yeri başka yerde de lazımsa buraya da yazılır. */
   scroll?: SharedValue<number>;
+  /** Hata verirse yenilenmedi sayılır. Döndürdüğü işlev, yenilik yerine otururken çağrılır. */
   onRefresh: () => Promise<unknown>; children: (list: ListProps) => ReactNode;
   /** Listenin üstünde duran, çekince onunla inen parça. */
   pinned?: ReactNode;
@@ -68,12 +70,14 @@ export function PullRefresh({ top = 0, scroll: outside, onRefresh, children, pin
     setFace(PLAY[0]);
     const timer = setInterval(() => setFace(PLAY[++i % PLAY.length]), FACE_TIME);
     // Hata olursa liste kendi hata ekranını gösterir; burada yalnız hareket biter.
-    await Promise.all([onRefresh().catch(() => {}), pause(FACE_TIME * PLAY.length)]);
+    const [result] = await Promise.all([onRefresh().then((landed) => ({ landed }), () => null), pause(FACE_TIME * PLAY.length)]);
     clearInterval(timer);
-    setFace('asik');
+    setFace(result ? 'asik' : 'aglayan');
     await pause(330);
-    haptic.success();
-    if (!still) {
+    if (result) haptic.success();
+    else buzzLost();
+    if (typeof result?.landed === 'function') result.landed();
+    if (result && !still) {
       arriving.set(1);
       arriving.set(withTiming(0, { duration: 280, easing: EASE_OUT }));
     }

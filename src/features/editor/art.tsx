@@ -1,4 +1,4 @@
-import { BlendColor, Group, Image, Paint, rect, RoundedRect, Text } from '@shopify/react-native-skia';
+import { BlendColor, Group, Image, Paint, rect, RoundedRect, type SamplingOptions, type SkImage, Text } from '@shopify/react-native-skia';
 
 import { ATLAS_CELL, ATLAS_GRID, atlasCell } from '@/shared/characters';
 import { imageKey, type Fonts, type Images } from './assets';
@@ -6,10 +6,7 @@ import { CHARACTER_SIZE, contrast, EDGE_COLORS, PHOTO_SIZE, type Layer, type Siz
 
 export const OUTLINE = 4;
 const STEPS = 20;
-const RING = Array.from({ length: STEPS }, (_, i) => {
-  const angle = (i / STEPS) * Math.PI * 2;
-  return [{ translateX: Math.cos(angle) * OUTLINE }, { translateY: Math.sin(angle) * OUTLINE }];
-});
+const RING = Array.from({ length: STEPS }, (_, i) => (i / STEPS) * Math.PI * 2);
 
 export function layerSize(layer: Layer, fonts: Fonts): Size {
   if (layer.type === 'character') return { width: CHARACTER_SIZE, height: CHARACTER_SIZE };
@@ -43,6 +40,23 @@ function TextArt({ layer, fonts }: { layer: TextLayer; fonts: Fonts }) {
   );
 }
 
+/** Kenarıyla fotoğraf, merkezi (0,0). `sampling` küçük önizlemede kırılmayı önler. */
+export function EdgedPhoto({ image, width, height, edge, outline = OUTLINE, sampling }: Size & {
+  image: SkImage; edge: string | null; outline?: number; sampling?: SamplingOptions;
+}) {
+  const photo = <Image image={image} x={-width / 2} y={-height / 2} width={width} height={height} fit="fill" sampling={sampling} />;
+  return (
+    <Group>
+      {edge && (
+        <Group layer={<Paint><BlendColor color={edge} mode="srcIn" /></Paint>}>
+          {RING.map((angle) => <Group key={angle} transform={[{ translateX: Math.cos(angle) * outline }, { translateY: Math.sin(angle) * outline }]}>{photo}</Group>)}
+        </Group>
+      )}
+      {photo}
+    </Group>
+  );
+}
+
 /** Katmanın kendisi, merkezi (0,0). Hem sahne hem dışa aktarma bunu çizer. */
 export function LayerArt({ layer, fonts, images }: { layer: Layer; fonts: Fonts; images: Images }) {
   const flip = layer.flipped ? [{ scaleX: -1 }] : [];
@@ -63,16 +77,5 @@ export function LayerArt({ layer, fonts, images }: { layer: Layer; fonts: Fonts;
     );
   }
 
-  const edge = EDGE_COLORS[layer.edge];
-  const photo = <Image image={image} x={-width / 2} y={-height / 2} width={width} height={height} fit="fill" />;
-  return (
-    <Group transform={flip}>
-      {edge && (
-        <Group layer={<Paint><BlendColor color={edge} mode="srcIn" /></Paint>}>
-          {RING.map((transform, i) => <Group key={i} transform={transform}>{photo}</Group>)}
-        </Group>
-      )}
-      {photo}
-    </Group>
-  );
+  return <Group transform={flip}><EdgedPhoto image={image} width={width} height={height} edge={EDGE_COLORS[layer.edge]} /></Group>;
 }

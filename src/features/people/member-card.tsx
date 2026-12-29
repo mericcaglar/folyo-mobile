@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { FOILS, type FoilId } from '@/shared/foils';
@@ -22,6 +22,9 @@ import { Shine, useTilt } from '@/shared/ui/tilt';
 export const CARD = { width: 282, height: 352 };
 const EDGE = 7;
 const FOIL_IDS: FoilId[] = ['camgobegi', 'indigo', 'pembe', 'yesil', 'turuncu', 'mavi', 'mor', 'kirmizi', 'fistik'];
+
+/** Kart ekrana arkası yarı dönük girer, önüne döner. */
+const ENTER = { from: -150, delay: 160, duration: 800 };
 
 /** Addaki harf aralığı, punto cinsinden. */
 const SPACING = -0.07;
@@ -43,9 +46,12 @@ export function MemberCard({ title, bio, foil, number, username, picture, stats 
   const still = useReducedMotion();
   const { x, y, sensor } = useTilt(CARD.width, CARD.height);
   const size = Math.min(24, (CARD.width - EDGE * 2 - 28) / lineWidth(title, SPACING));
-  const turn = useSharedValue(0);
-  const start = useSharedValue(0);
   const flips = Boolean(username);
+  const turn = useSharedValue(flips && !still ? ENTER.from : 0);
+  const start = useSharedValue(0);
+  useEffect(() => {
+    if (turn.get() === ENTER.from) turn.set(withDelay(ENTER.delay, withTiming(0, { duration: ENTER.duration, easing: EASE_OUT })));
+  }, [turn]);
   const settle = (to: number) => {
     'worklet';
     if (Math.round(to / 180) !== Math.round(start.get() / 180)) scheduleOnRN(haptic.cut);

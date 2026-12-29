@@ -1,10 +1,12 @@
 import { useImage } from '@shopify/react-native-skia';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { pickPhoto } from '@/features/create/pick-photo';
 import { useDraft } from '@/features/draft/store';
+import { useUnfinished } from '@/features/editor/unfinished';
+import { photoLayer } from '@/features/editor/use-editor';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { colors, gutter } from '@/shared/theme';
@@ -16,17 +18,17 @@ import { CutStage } from './cut-stage';
 import { BrushSize, CutToolbar } from './cut-toolbar';
 import { contain } from './mask';
 import { NotFound } from './not-found';
-import { useCut } from './use-cut';
+import { type CutFailure, useCut } from './use-cut';
 
 /** Sahnenin dışında kalan her şeyin yüksekliği. */
 const CHROME = 360;
 
 export function CutScreen() {
   const t = useStrings();
-  const { target } = useLocalSearchParams<{ target?: 'layer' }>();
+  const { target, failure } = useLocalSearchParams<{ target?: 'layer'; failure?: CutFailure }>();
   const source = useDraft((s) => s.photo);
   const photo = useImage(source?.uri ?? null, () => toast(t.photoFailed));
-  const cut = useCut(source);
+  const cut = useCut(source, failure);
   const [brush, setBrush] = useState(34);
   const [saving, setSaving] = useState(false);
 
@@ -36,6 +38,15 @@ export function CutScreen() {
   const frame = source ? contain(source.width, source.height, width, height) : { x: 0, y: 0, width, height };
   const busy = saving || cut.cutting;
   const drawing = cut.tool === 'auto' ? null : cut.tool;
+
+  // Editörden gelindiyse yarım iş editöründür; bu ekran onun üstünde durur.
+  const { steps: done } = cut;
+  const { x: left, y: top, width: wide, height: tall } = frame;
+  useUnfinished(useCallback(async () => {
+    if (!photo || !done.length) return [];
+    const cutout = await exportCut(photo, { x: left, y: top, width: wide, height: tall }, done);
+    return cutout ? [photoLayer(cutout, source)] : [];
+  }, [photo, done, source, left, top, wide, tall]), !target);
 
   const finish = async (steps = cut.steps) => {
     if (!photo) return;
@@ -91,8 +102,10 @@ export function CutScreen() {
         right={<Button label={t.next} disabled={!cut.canUndo || busy} onPress={() => finish()} style={styles.next} />}
       />
       <CutStage
-        photo={photo} frame={frame} width={width} height={height} steps={cut.steps}
+        photo={photo} frame={frame} width={width} height={height} steps={cut.steps} ghost={cut.ghost}
         drawing={drawing} brush={brush} disabled={busy} label={t.cutHints[cut.hint]}
+        onPress={(x, y) => cut.press((x - frame.x) / frame.width, (y - frame.y) / frame.height)}
+        onRelease={cut.release}
         onHold={(x, y) => cut.autoCut((x - frame.x) / frame.width, (y - frame.y) / frame.height)}
         onStroke={cut.addStroke}
       />

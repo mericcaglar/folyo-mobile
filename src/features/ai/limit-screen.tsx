@@ -13,7 +13,7 @@ import { FoilBag } from '@/shared/ui/foil-bag';
 import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, text, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toastDone } from '@/shared/ui/toast';
 import { useQuota } from './api';
 
 export function AiLimitScreen() {
@@ -52,7 +52,7 @@ export function AiLimitScreen() {
           label={t.buyAiPacks(aiPacks.product.priceString)} disabled={busy} style={{ marginBottom: 8 }}
           onPress={async () => {
             if (!(await buy(aiPacks))) return;
-            toast(t.aiPacksAdded);
+            toastDone(t.aiPacksAdded);
             router.back();
           }}
         />

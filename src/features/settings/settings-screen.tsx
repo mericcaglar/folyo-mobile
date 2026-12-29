@@ -12,8 +12,8 @@ import { useSubscription } from '@/features/plus/subscription';
 import { useBuy } from '@/features/plus/use-buy';
 import { useIsPlus } from '@/features/plus/use-plus';
 import { useSession } from '@/features/session/store';
-import { useLanguage, useStrings } from '@/shared/i18n';
-import { inviteUrl, legalUrl, rateUrl } from '@/shared/links';
+import { currentLanguage, useLanguage, useStrings } from '@/shared/i18n';
+import { inviteUrl, privacyUrl, rateUrl } from '@/shared/links';
 import { updateSettings, useSettings } from '@/shared/settings';
 import { colors, continuous, fonts } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
@@ -21,7 +21,7 @@ import { ListScreen } from '@/shared/ui/list-screen';
 import { FoilFill } from '@/shared/ui/living';
 import { text } from '@/shared/ui/primitives';
 import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { useNotificationSwitch } from './use-notification-switch';
 
@@ -62,18 +62,18 @@ export function SettingsScreen() {
       </Rows>
       <Rows title={t.account}>
         {plus ? <Row icon="card" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : undefined} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} /> : null}
-        {CAN_BUY ? <Row icon="undo" title={t.restorePurchase} onPress={async () => { if (await restore()) toast(t.restored); }} /> : null}
+        {CAN_BUY ? <Row icon="undo" title={t.restorePurchase} onPress={async () => { if (await restore()) toastDone(t.restored); }} /> : null}
         {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
         {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
-        {legalUrl ? <Row icon="flag" title={t.legal} onPress={() => Linking.openURL(legalUrl)} /> : null}
+        <Row icon="flag" title={t.legal} onPress={() => Linking.openURL(privacyUrl(currentLanguage()))} />
         {me && !me.isGuest ? (
           <Row
             icon="exit" title={t.signOut}
             onPress={async () => {
               await signOut();
               router.back();
-              toast(t.signedOut);
+              toastDone(t.signedOut);
             }}
           />
         ) : null}

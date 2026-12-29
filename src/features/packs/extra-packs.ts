@@ -9,7 +9,7 @@ import { useConfig } from '@/shared/api/config';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { storage } from '@/shared/storage';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 
 /** Sunucu ayarı gelmezse geçerli olan; 0 olursa reklamla paket açılmaz. */
 const PER_DAY = 2;
@@ -40,7 +40,7 @@ export function useEarnPack() {
       if ((await watchAd('extra_pack', me?.id ?? '')) === 'closed') return false;
       useExtraPacks.setState((s) => ({ count: s.count + 1, earnedAt: [...s.earnedAt, Date.now()].slice(-20) }));
       haptic.success();
-      toast(t.extraPackReady);
+      toastDone(t.extraPackReady);
       return true;
     } catch (error) {
       console.warn('Ek paket açılamadı', error);

@@ -1,9 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useIsFocused } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { Easing, FadeIn, FadeOut, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, useAnimatedReaction, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -17,7 +17,7 @@ import { useTilt } from '@/shared/ui/tilt';
 import { Touch } from '@/shared/ui/touch';
 import { type PackCard, usePublicPack } from '../api';
 import { useAddToChat } from '../use-add-to-chat';
-import { restingAt, wrap } from './stage-math';
+import { landed, restingAt, wrap } from './stage-math';
 import { BAG, SPILL, Spilled, STAGE, StageBag, StageGlow, type StageState, StageTitle } from './stage-parts';
 import { TearBar } from './tear-bar';
 
@@ -25,8 +25,10 @@ const AUTO_EVERY = 4600;
 /** Kendiliğinden bu kadar paket döner, sonra durur. */
 const AUTO_TURNS = 3;
 
+export type StageHandle = { /** Sıradaki pakete geçer; açık paket yerinde kalır. */ next: () => void };
+
 /** Keşfet'in sahnesi: paketler arasında gezilir, ağzı yırtılınca sticker'lar dışarı dökülür. */
-export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: string }) {
+export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?: string; ref?: Ref<StageHandle> }) {
   const t = useStrings();
   const language = useLanguage();
   const inset = useSafeAreaInsets().top;
@@ -55,6 +57,23 @@ export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: str
     if (!still) bob.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }), -1, true));
   }, [still, bob]);
 
+  // İlk dokunuşa kadar topuz arada bir sağa kıpırdar.
+  const nudge = useSharedValue(0);
+  useEffect(() => {
+    if (still || !focused || touched.current) return;
+    const half = { duration: 750, easing: Easing.inOut(Easing.sin) };
+    nudge.set(withDelay(1200, withRepeat(withSequence(withTiming(7, half), withTiming(0, half), withDelay(1500, withTiming(0, { duration: 0 }))), -1)));
+    return () => nudge.set(0);
+  }, [still, focused, nudge]);
+
+  function advance() {
+    const next = Math.round(pos.get()) + 1;
+    pos.set(withTiming(next, { duration: still ? 0 : 620, easing: EASE_IN_OUT }));
+    setTurn(next);
+  }
+  useImperativeHandle(ref, () => ({ next: () => {
+    if (!opened && count > 1) advance();
+  } }));
   function go(next: number) {
     if (next !== turn) haptic.select();
     setTurn(next);
@@ -72,10 +91,11 @@ export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: str
   }, [focused, still, opened, count, pos]);
   const touch = () => {
     touched.current = true;
+    nudge.set(withTiming(0, { duration: 160, easing: EASE_OUT }));
   };
 
   function spill() {
-    haptic.success();
+    haptic.heavy();
     tear.set(1);
     setOpened(true);
     fly.set(withTiming(1, { duration: still ? 0 : 520, easing: Easing.out(Easing.quad) }));
@@ -138,6 +158,10 @@ export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: str
   const inner = detail?.stickers.slice(1, SPILL + 1) ?? [];
   // Az sticker'lı pakette kapaktaki de dışarı çıkar.
   const stickers = inner.length < 3 ? detail?.stickers.slice(0, SPILL) ?? [] : inner;
+  const spilled = stickers.length;
+  useAnimatedReaction(() => landed(open.get(), spilled, SPILL), (now, before) => {
+    if (before !== null && now > before) scheduleOnRN(haptic.tap);
+  });
   const note = pack.id === dailyId ? t.packOfDay : pack.takeCount ? t.gotIt(compact(pack.takeCount, language)) : t.stickers(pack.stickerCount);
 
   return (
@@ -178,7 +202,7 @@ export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: str
             <IconButton name="close" label={t.close} onPress={close} />
             <Button label={busy ? t.downloading : t.addAllToChat} disabled={busy || !detail} onPress={() => add(detail)} style={{ flex: 1 }} />
           </Animated.View>
-        ) : <TearBar tear={tear} onTorn={spill} onTouch={touch} />}
+        ) : <TearBar tear={tear} nudge={nudge} onTorn={spill} onTouch={touch} />}
       </View>
     </View>
   );
@@ -187,7 +211,7 @@ export function PackStage({ packs, dailyId }: { packs: PackCard[]; dailyId?: str
 const styles = StyleSheet.create({
   light: { position: 'absolute', left: 0, right: 0, top: -160, bottom: 0 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 250 },
-  touch: { position: 'absolute', left: 0, right: 0, height: STAGE - 56 - 130 },
+  touch: { position: 'absolute', left: 0, right: 0, height: STAGE - 56 - 130, zIndex: 2 },
   actions: { position: 'absolute', left: 0, right: 0, bottom: 28, zIndex: 14, alignItems: 'center' },
   owner: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 20, marginBottom: -4 },
   ownerText: { color: colors.text, fontSize: 15, fontWeight: '600' },

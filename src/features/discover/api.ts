@@ -11,6 +11,7 @@ export type PackCard = {
   single: boolean;
   stickerCount: number; takeCount: number; likeCount: number; owner: Owner;
   covers: { id: string; url: string; animated: boolean }[];
+  publishedAt?: string | null;
 };
 export type RemoteSticker = {
   id: string; label: string | null; emojis: string[]; animated: boolean; url: string; thumbUrl: string; audioUrl: string | null;
@@ -49,6 +50,12 @@ export const useStickerFeed = (mood: Mood | null, enabled: boolean) =>
 export const useSinglesOf = (username: string, enabled = true) =>
   usePages<SingleSticker>(['singles', username], `/users/${encodeURIComponent(username)}/stickers`, {}, enabled);
 export const useFollowingFeed = (enabled: boolean) => usePages<PackCard>(['feed', 'following'], '/feed/following', {}, enabled);
+
+/** Keşfet'in listelerinde şu an duran paketler. */
+export const feedPacks = () =>
+  [['feed', 'packs', null], ['feed', 'following']]
+    .flatMap((key) => queryClient.getQueryData<InfiniteData<Page<PackCard>>>(key)?.pages ?? [])
+    .flatMap((page) => page.items);
 
 export const useDailyPack = () =>
   useQuery({ queryKey: ['feed', 'daily'], queryFn: ({ signal }) => api<{ pack: PackCard | null }>('/feed/daily', { signal }) });

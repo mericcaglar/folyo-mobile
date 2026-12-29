@@ -8,7 +8,7 @@ import { Character } from '@/shared/ui/character';
 import { Floating } from '@/shared/ui/living';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toastDone } from '@/shared/ui/toast';
 import { savings, yearlyCost } from './plans';
 import { planOf } from './store';
 import { useSubscription } from './subscription';
@@ -54,7 +54,7 @@ export function YearlySheet() {
         onPress={async () => {
           if (!ready || !(await buy(ready.yearly.pkg, true))) return;
           router.back();
-          toast(t.planChanged);
+          toastDone(t.planChanged);
         }}
       />
       <Button tone="plain" label={t.keepPlan} disabled={busy} onPress={() => router.back()} />

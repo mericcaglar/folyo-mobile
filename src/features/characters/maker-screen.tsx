@@ -1,11 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { setResult, startDraft } from '@/features/draft/store';
 import { exportCharacter } from '@/features/editor/export';
-import { MAX_TEXT } from '@/features/editor/layers';
+import { type Layer, MAX_TEXT } from '@/features/editor/layers';
+import { characterLayer, textLayer } from '@/features/editor/use-editor';
 import { WordArt } from '@/features/editor/word-art';
 import { usePackLimits } from '@/features/packs/limits';
 import { MIN_STICKERS } from '@/features/packs/store';
@@ -21,8 +22,12 @@ import { Screen } from '@/shared/ui/screen';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { useCharacterAccess } from './access';
+import { FaceDock } from './face-dock';
 import { makeCharacterPack } from './make-pack';
+import { pulses } from './pulses';
 
+/** Zar gibi yavaşlar (ms); sonuncusunda durur. */
+const ROLL = [60, 130, 220, 340, 500, 720];
 const random = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 
 export function MakerScreen() {
@@ -45,11 +50,29 @@ export function MakerScreen() {
   const chosen = FACE_IDS.filter((f) => !left.has(f));
   const cell = (width - gutter * 2 - 18) / 3;
 
+  const still = useReducedMotion();
+  const [rolling, setRolling] = useState(false);
+  const stopRoll = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopRoll.current?.(), []);
+
   function shuffle() {
-    setId(random(CHARACTERS.filter((c) => c.id !== id && !isLocked(c.id))).id);
-    setFace(random(FACE_IDS));
-    setTyped(null);
-    setLeft(new Set());
+    const open = CHARACTERS.filter((c) => c.id !== id && !isLocked(c.id));
+    const land = () => {
+      setRolling(false);
+      setId(random(open).id);
+      setFace(random(FACE_IDS));
+      setTyped(null);
+      setLeft(new Set());
+      haptic.cut();
+    };
+    if (still) return land();
+    setRolling(true);
+    stopRoll.current?.();
+    stopRoll.current = pulses(ROLL, (i) => {
+      if (i === ROLL.length - 1) return land();
+      setId(random(open).id);
+      haptic.select();
+    });
   }
 
   function toggle(f: FaceId) {
@@ -74,19 +97,21 @@ export function MakerScreen() {
 
   const single = () => run(async () => {
     const file = await exportCharacter(id, face, word.trim());
-    startDraft({ character: id, color });
+    const said = word.trim();
+    // Emoji önerileri suratla yazıdan çıkar.
+    startDraft({ character: id, color, layers: [{ ...characterLayer(id, 2), face } as Layer, ...(said ? [textLayer(said)] : [])] });
     setResult(file);
     router.push('/pack/choose');
   });
 
-  const pack = (next: 'send' | 'publish') => {
+  const pack = (next: 'send' | 'publish' | 'share') => {
     if (full) return router.push('/pack/limit');
     return run(async () => {
       const packId = await makeCharacterPack(id, name, chosen, t.faceWords, setBusy);
       haptic.success();
       router.dismissTo('/packs');
-      if (next === 'send') router.push({ pathname: '/send', params: { id: packId } });
-      else router.push({ pathname: '/publish/[id]', params: { id: packId } });
+      if (next === 'publish') router.push({ pathname: '/publish/[id]', params: { id: packId } });
+      else router.push({ pathname: `/${next}`, params: { id: packId } });
     });
   };
 
@@ -94,7 +119,10 @@ export function MakerScreen() {
     return (
       <Screen>
         <Glow color={color} opacity={0.3} y="8%" />
-        <TopBar left={<IconButton name="back" label={t.back} disabled={busy !== null} onPress={() => setWhole(false)} />} />
+        <TopBar
+          left={<IconButton name="back" label={t.back} disabled={busy !== null} onPress={() => setWhole(false)} />}
+          right={<IconButton name="share" label={t.share} disabled={busy !== null} onPress={() => pack('share')} />}
+        />
         <Animated.View entering={FadeIn.duration(180)} style={{ flex: 1 }}>
           <Title size={28}>{t.packReady}</Title>
           <Body style={{ marginTop: 5 }}>{t.dropUnwanted}</Body>
@@ -124,28 +152,22 @@ export function MakerScreen() {
       <Screen>
         <TopBar
           left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} title={name}
-          right={<IconButton name="shuffle" label={t.shuffle} onPress={shuffle} />}
+          right={<IconButton name="shuffle" label={t.shuffle} disabled={rolling || busy !== null} onPress={shuffle} />}
         />
         <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 12, paddingBottom: 14 }}>
           <View style={[styles.stage, continuous, { backgroundColor: mix(color, '#1A1A1D', 0.45) }]}>
-            <Swap on={`${id}-${face}`} style={{ marginTop: -26 }}>
+            <Swap on={rolling ? 'roll' : `${id}-${face}`} style={{ marginTop: -26 }}>
               <Character id={id} face={face} size={270} />
             </Swap>
             <View style={styles.word}><WordArt text={word} width={width - gutter * 2} height={64} /></View>
           </View>
-          <View style={styles.faces}>
-            {FACE_IDS.map((f) => (
-              <Touch
-                key={f} feedback="select" accessibilityRole="radio" accessibilityLabel={t.faceNames[f]} accessibilityState={{ checked: f === face }}
-                onPress={() => {
-                  setFace(f);
-                  setTyped(null);
-                }}
-                style={[styles.face, continuous, f === face && { borderColor: colors.text }]}>
-                <Character id={id} face={f} size={46} />
-              </Touch>
-            ))}
-          </View>
+          <FaceDock
+            id={id} value={face} disabled={rolling}
+            onChange={(next) => {
+              setFace(next);
+              setTyped(null);
+            }}
+          />
           <View style={[styles.field, continuous]}>
             <Text maxFontSizeMultiplier={1.3} style={{ color: colors.textSecondary, fontSize: 16 }}>{t.itsWord}</Text>
             <TextInput
@@ -156,8 +178,8 @@ export function MakerScreen() {
           </View>
         </ScrollView>
         <View style={{ gap: 9 }}>
-          <Button label={t.allTwelve} disabled={busy !== null} onPress={() => setWhole(true)} />
-          <Button tone="secondary" label={t.justThis} disabled={busy !== null} onPress={single} />
+          <Button label={t.allTwelve} disabled={rolling || busy !== null} onPress={() => setWhole(true)} />
+          <Button tone="secondary" label={t.justThis} disabled={rolling || busy !== null} onPress={single} />
         </View>
       </Screen>
     </KeyboardAvoidingView>
@@ -167,8 +189,6 @@ export function MakerScreen() {
 const styles = StyleSheet.create({
   stage: { height: 320, borderRadius: 36, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   word: { position: 'absolute', left: 0, right: 0, bottom: 8 },
-  faces: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 12 },
-  face: { flexBasis: '14%', flexGrow: 1, height: 54, borderRadius: 19, borderWidth: 2.5, borderColor: 'transparent', backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   field: { marginTop: 11, minHeight: 52, borderRadius: 19, backgroundColor: colors.surface, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 12 },
   input: { flex: 1, color: colors.text, fontSize: 16, fontWeight: '700', paddingVertical: 0 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, paddingVertical: 16 },

@@ -22,7 +22,7 @@ import { Carousel } from '@/shared/ui/carousel';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { IconButton, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { CARD, CARD_STYLES, CardArt, type CardContent, type CardPicture, type CardStyle, exportCard } from './card-art';
 
@@ -91,12 +91,13 @@ export function ShareCardScreen() {
     { icon: 'link', label: t.link, background: colors.surface3, link: true, press: () => run(async () => {
       await Clipboard.setStringAsync(url ?? '');
       haptic.success();
-      toast(t.linkCopied);
+      toastDone(t.linkCopied);
     }) },
     { icon: 'download', label: t.savePhoto, background: colors.surface3, press: () => run(async () => {
       const saved = await saveToPhotos(await draw());
-      if (saved) haptic.success();
-      toast(saved ? t.savedToPhotos : t.photosBlocked);
+      if (!saved) return toast(t.photosBlocked);
+      haptic.success();
+      toastDone(t.savedToPhotos);
     }) },
     { icon: 'more', label: t.moreApps, background: colors.surface3, press: () => run(async () => Sharing.shareAsync(await draw(), { mimeType: 'image/png', UTI: 'public.png' })) },
   ];

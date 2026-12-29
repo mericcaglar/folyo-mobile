@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignInPrompt } from '@/features/account/sign-in-prompt';
-import { PublicPackCard } from '@/features/discover/pack-card';
+import { packSize, PublicPackCard } from '@/features/discover/pack-card';
 import { SinglesRow } from '@/features/discover/single-card';
 import { usePacks } from '@/features/packs/store';
 import { useMe, useProfilePacks } from '@/features/people/api';
@@ -43,7 +43,7 @@ export function ProfileScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all([queryClient.invalidateQueries({ queryKey: ['me'] }), queryClient.invalidateQueries({ queryKey: ['person'] }), queryClient.invalidateQueries({ queryKey: ['singles'] }), queryClient.invalidateQueries({ queryKey: ['notifications'] })])}>{(pull) => (
+      <PullRefresh top={top} scroll={scroll} onRefresh={() => Promise.all(['me', 'person', 'singles', 'notifications'].map((key) => queryClient.invalidateQueries({ queryKey: [key] }, { throwOnError: true })))}>{(pull) => (
       <Animated.FlatList
         {...pull}
         data={pairUp(published.data?.pages.flatMap((page) => page.items) ?? [])}
@@ -51,7 +51,7 @@ export function ProfileScreen() {
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{ paddingTop: top, paddingBottom: insets.bottom + 90 }}
         renderItem={({ item }) => (
-          <RailRow sway={sway} width={bag}>{item.map((pack) => <PublicPackCard key={pack.id} pack={pack} width={bag} subtitle={t.stickers(pack.stickerCount)} />)}</RailRow>
+          <RailRow sway={sway} width={bag}>{item.map((pack) => <PublicPackCard key={pack.id} pack={pack} width={bag} subtitle={packSize(pack, t)} />)}</RailRow>
         )}
         onEndReached={() => {
           if (published.hasNextPage && !published.isFetchingNextPage) published.fetchNextPage();
@@ -60,7 +60,9 @@ export function ProfileScreen() {
           <View style={{ paddingHorizontal: gutter, paddingBottom: 30 }}>
             <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: -top, height }}><Glow color={FOILS[foil].color} opacity={0.5} y="24%" /></View>
             <FadingHead scroll={scroll} travel={HEAD}>
+              {/* Ad sonradan gelince kart baştan kurulur, yine dönerek girer. */}
               <MemberCard
+                key={username}
                 title={username ? `@${username}` : t.guest} bio={username ? me!.bio : t.guestBody} foil={foil} username={username} number={me?.memberNumber}
                 picture={username ? <Avatar bare url={me!.avatarUrl} name={username} size={196} /> : <Character id="uzayli" face="havali" size={196} />}
                 stats={username

@@ -20,7 +20,7 @@ import { Carousel } from '@/shared/ui/carousel';
 import { Icon } from '@/shared/ui/icon';
 import { Screen } from '@/shared/ui/screen';
 import { StickerArt } from '@/shared/ui/sticker-art';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { CLIP_SIZE, ClipArt, type Frame, makeClip, readFrames } from './make-clip';
 import { useMarkPass } from './mark-pass';
@@ -94,8 +94,9 @@ export function ClipScreen() {
   }
   const save = () => make(async (uri) => {
     const saved = await saveVideoToPhotos(uri);
-    if (saved) haptic.success();
-    toast(saved ? t.savedToPhotos : t.photosBlocked);
+    if (!saved) return toast(t.photosBlocked);
+    haptic.success();
+    toastDone(t.savedToPhotos);
   });
   const share = () => make((uri) => Sharing.shareAsync(uri, { mimeType: 'video/mp4', UTI: 'public.mpeg-4' }));
 

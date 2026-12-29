@@ -39,7 +39,7 @@ export function NotificationsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ScrollHeader inline scroll={scroll} title={t.whatHappened} left={<IconButton name="back" label={t.back} onPress={() => router.back()} />} />
-      <PullRefresh scroll={scroll} onRefresh={() => list.refetch()}>{(pull) => (
+      <PullRefresh scroll={scroll} onRefresh={() => list.refetch({ throwOnError: true })}>{(pull) => (
       <Animated.FlatList
         {...pull}
         data={rows} stickyHeaderIndices={rows.flatMap((row, i) => (typeof row === 'string' ? [i + 1] : []))}
@@ -70,7 +70,7 @@ function faceOf({ id, type }: Notification) {
 
 function NotificationRow({ item }: { item: Notification }) {
   const language = useLanguage();
-  const target = notificationTarget({ type: item.type, packId: item.packId, username: item.actor?.username });
+  const target = notificationTarget({ type: item.type, packId: item.packId, username: item.actor?.username, jobId: item.jobId });
   return (
     <Touch disabled={!target} accessibilityLabel={`${item.title}. ${item.body}`} onPress={() => target && router.push(target)} style={[styles.row, continuous, !item.read && { backgroundColor: colors.surface2 }]}>
       {item.actor

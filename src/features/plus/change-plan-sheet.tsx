@@ -6,7 +6,7 @@ import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
 import { Body, Button, text, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { aiPacksOf, type PlanId } from './plans';
 import { planOf } from './store';
@@ -43,7 +43,7 @@ export function ChangePlanSheet() {
         onPress={async () => {
           if (!next || !(await buy(next.pkg, true))) return;
           router.back();
-          toast(t.planChanged);
+          toastDone(t.planChanged);
         }}
       />
       <Button tone="plain" label={t.keepPlan} disabled={busy} onPress={() => router.back()} />

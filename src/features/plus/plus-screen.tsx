@@ -5,8 +5,8 @@ import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, Text, Vie
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { track } from '@/features/analytics/adjust';
-import { useStrings } from '@/shared/i18n';
-import { legalUrl, termsUrl } from '@/shared/links';
+import { currentLanguage, useStrings } from '@/shared/i18n';
+import { privacyUrl, termsUrl } from '@/shared/links';
 import { colors, continuous, gutter, hologram } from '@/shared/theme';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Body, Button, IconButton } from '@/shared/ui/primitives';
@@ -141,8 +141,8 @@ export function PlusScreen() {
         </Text>
       )}
       <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: -10 }}>
-        {termsUrl ? <Button tone="plain" color={colors.textSecondary} label={t.terms} onPress={() => Linking.openURL(termsUrl)} /> : null}
-        {legalUrl ? <Button tone="plain" color={colors.textSecondary} label={t.privacy} onPress={() => Linking.openURL(legalUrl)} /> : null}
+        <Button tone="plain" color={colors.textSecondary} label={t.terms} onPress={() => Linking.openURL(termsUrl(currentLanguage()))} />
+        <Button tone="plain" color={colors.textSecondary} label={t.privacy} onPress={() => Linking.openURL(privacyUrl(currentLanguage()))} />
       </View>
     </Screen>
   );

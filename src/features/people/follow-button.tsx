@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Button } from '@/shared/ui/primitives';
 import { toast } from '@/shared/ui/toast';
 import { follow, useMe } from './api';
+
+const SECOND_BEAT = 110;
 
 export function FollowButton({ username, following, style }: { username: string; following: boolean; style?: StyleProp<ViewStyle> }) {
   const t = useStrings();
@@ -18,6 +21,8 @@ export function FollowButton({ username, following, style }: { username: string;
   async function toggle() {
     if (pending !== null) return;
     setPending(!following);
+    // Kalp atışı: ilk vuruş düğmenin kendisinden gelir.
+    if (!following) setTimeout(haptic.cut, SECOND_BEAT);
     try {
       await follow(username, !following);
     } catch {

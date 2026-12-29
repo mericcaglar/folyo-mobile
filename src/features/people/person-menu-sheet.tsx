@@ -1,31 +1,41 @@
 import { setStringAsync } from 'expo-clipboard';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Share, View } from 'react-native';
+import { Share, Text, View } from 'react-native';
 
-import { useStrings } from '@/shared/i18n';
+import { compact } from '@/shared/format';
+import { useLanguage, useStrings } from '@/shared/i18n';
 import { profileUrl } from '@/shared/links';
-import { Title } from '@/shared/ui/primitives';
+import { text } from '@/shared/ui/primitives';
 import { Row, Rows } from '@/shared/ui/rows';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
-import { setBlocked } from './api';
+import { toast, toastDone } from '@/shared/ui/toast';
+import { setBlocked, useProfile } from './api';
+import { Avatar } from './avatar';
 
 export function PersonMenuSheet() {
   const t = useStrings();
+  const language = useLanguage();
   const { username, id } = useLocalSearchParams<{ username: string; id: string }>();
+  const { data: person } = useProfile(username);
 
   async function block() {
     try {
       await setBlocked(id, true);
       router.dismissTo('/');
-      toast(t.blocked(username));
+      toastDone(t.blocked(username));
     } catch {
       toast(t.actionFailed);
     }
   }
   return (
     <SheetBody>
-      <Title size={22} style={{ marginBottom: 6 }}>@{username}</Title>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 13, marginHorizontal: 2, marginBottom: 6 }}>
+        <Avatar url={person?.avatarUrl ?? null} name={username} size={56} />
+        <View style={{ flex: 1 }}>
+          <Text accessibilityRole="header" numberOfLines={1} maxFontSizeMultiplier={1.3} style={[text.strong, { fontSize: 18, fontWeight: '700' }]}>@{username}</Text>
+          {person && <Text numberOfLines={2} maxFontSizeMultiplier={1.3} style={[text.small, { fontSize: 14 }]}>{t.packCount(person.packCount)} · {t.gotIt(compact(person.takeCount, language))}</Text>}
+        </View>
+      </View>
       <Rows sheet>
         <Row icon="share" title={t.shareProfile} onPress={() => Share.share({ message: profileUrl(username) }).catch(() => {})} />
         <Row
@@ -33,7 +43,7 @@ export function PersonMenuSheet() {
           onPress={async () => {
             await setStringAsync(profileUrl(username));
             router.back();
-            toast(t.linkCopied);
+            toastDone(t.linkCopied);
           }}
         />
       </Rows>

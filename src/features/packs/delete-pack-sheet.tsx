@@ -5,6 +5,7 @@ import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
+import { toastDone } from '@/shared/ui/toast';
 import { usePacks } from './store';
 
 export function DeletePackSheet() {
@@ -23,6 +24,7 @@ export function DeletePackSheet() {
           haptic.error();
           router.dismissTo('/packs');
           usePacks.getState().deletePack(id);
+          toastDone(t.packDeleted);
         }}
       />
       <Button tone="secondary" label={t.cancel} onPress={() => router.back()} />

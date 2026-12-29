@@ -4,7 +4,7 @@ import { track } from '@/features/analytics/adjust';
 import { errorCode } from '@/shared/api/errors';
 import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { signInWithApple } from './sign-in';
 
 export function useAppleSignIn(onDone?: () => void) {
@@ -17,7 +17,7 @@ export function useAppleSignIn(onDone?: () => void) {
       if (!(await signInWithApple())) return;
       track('account_saved');
       onDone?.();
-      toast(t.signedIn);
+      toastDone(t.signedIn);
     } catch (error) {
       console.warn('Apple ile giriş olmadı', error);
       toast(errorCode(error) === 'banned' ? problemText(error, t) : t.signInFailed);

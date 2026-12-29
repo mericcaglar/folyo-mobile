@@ -80,6 +80,7 @@ export function PacksScreen() {
     if (missing > 0) return { label: t.missing(missing), warning: true };
     if (changedSinceWhatsApp(pack) > 0) return { label: t.whatsAppOld, warning: true };
     if (pack.inWhatsApp) return { label: t.onWhatsApp };
+    if (pack.inTelegram) return { label: t.onTelegram };
     if (pack.published) return { label: t.onDiscover };
   }
   const hung = [

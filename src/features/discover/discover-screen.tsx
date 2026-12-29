@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useRef } from 'react';
 import { View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,11 +20,13 @@ import { Button, IconButton } from '@/shared/ui/primitives';
 import { PullRefresh } from '@/shared/ui/pull-refresh';
 import { Shelf } from '@/shared/ui/rail';
 import { ScrollHeader, useHeaderHeight, useScrollHeader } from '@/shared/ui/scroll-header';
-import { type PackCard, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
+import { toastDone } from '@/shared/ui/toast';
+import { feedPacks, type PackCard, useDailyPack, useFollowingFeed, usePackFeed, useStickerFeed } from './api';
 import { MoodCard } from './home/mood-card';
-import { PackStage } from './home/pack-stage';
+import { PackStage, type StageHandle } from './home/pack-stage';
 import { Scattered } from './home/scattered';
 import { LoadState } from './load-state';
+import { countNew } from './new-packs';
 import { PublicPackCard } from './pack-card';
 import { SectionHeading } from './section-heading';
 
@@ -57,9 +60,21 @@ export function DiscoverScreen() {
   const alone = singles.data?.pages[0]?.items ?? [];
   const friends = following.data?.pages[0]?.items ?? [];
 
+  const onStage = useRef<StageHandle>(null);
+  async function refresh() {
+    const before = feedPacks();
+    const since = Math.min(...[packs, following].filter((list) => list.data).map((list) => list.dataUpdatedAt));
+    await queryClient.invalidateQueries({ queryKey: ['feed'] }, { throwOnError: true });
+    const fresh = countNew(before, feedPacks(), since);
+    return () => {
+      onStage.current?.next();
+      if (fresh > 0) toastDone(t.newPacks(fresh));
+    };
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <PullRefresh top={top} scroll={scroll} onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed'] })}>{(pull) => (
+      <PullRefresh top={top} scroll={scroll} onRefresh={refresh}>{(pull) => (
         <Animated.ScrollView
           {...pull} contentInsetAdjustmentBehavior="never" showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: insets.bottom + 100 }}>
@@ -67,7 +82,7 @@ export function DiscoverScreen() {
             <View style={{ paddingTop: top + 60, paddingHorizontal: gutter }}><LoadState error={packs.error} retry={packs.refetch} /></View>
           ) : stage.length > 0 ? (
             // Sahnedeki paketler değişince baştan kurulur; eski yırtık yenisine kalmasın.
-            <PackStage key={stage.map((pack) => pack.id).join()} packs={stage} dailyId={daily.data?.pack?.id} />
+            <PackStage ref={onStage} key={stage.map((pack) => pack.id).join()} packs={stage} dailyId={daily.data?.pack?.id} />
           ) : (
             <Empty character="kedi" face="saskin" size={190} title={t.feedEmpty} body={t.feedEmptyBody} style={{ paddingTop: top + 40, paddingBottom: 40, paddingHorizontal: gutter }}>
               <Button icon="plus" label={t.makeSticker} onPress={() => router.navigate('/create')} />

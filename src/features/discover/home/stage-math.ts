@@ -9,6 +9,22 @@ export const clamp = (value: number, min = 0, max = 1) => {
   return Math.max(min, Math.min(max, value));
 };
 
+/** Sticker'lar bu arayla çıkar; hepsi aynı anda biter gibi durmasın. */
+const SPREAD = 0.085;
+/** `open` ilerledikçe sıradaki sticker'ın yolu, 0-1. */
+export function spillAt(open: number, order: number, total: number) {
+  'worklet';
+  return clamp(open * (1 + SPREAD * (total - 1)) - order * SPREAD);
+}
+
+/** Yerine konmuş sayılan sticker'lar. */
+export function landed(open: number, count: number, total: number) {
+  'worklet';
+  let n = 0;
+  while (n < count && spillAt(open, n, total) >= 0.75) n++;
+  return n;
+}
+
 /** Yırtma bırakılınca kendi tamamlansın mı? Hızlı çekiş yarı yoldan da yeter. */
 export function tears(progress: number, velocity: number) {
   'worklet';

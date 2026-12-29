@@ -84,11 +84,12 @@ function Result({ job }: { job: Job }) {
     setBusy(0);
     try {
       const id = await saveJob(job, chosen, target === NEW ? null : target, job.title ?? t.packDefault, language, setBusy);
-      haptic.success();
       const total = usePacks.getState().packs.find((p) => p.id === id)?.stickers.length ?? 0;
       router.dismissTo('/packs');
-      if (total >= MIN_STICKERS) router.push({ pathname: '/send', params: { id } });
-      else router.push({ pathname: '/pack/[id]', params: { id } });
+      // Poşet açılışının kendi titreşimi var.
+      if (total >= MIN_STICKERS) return router.push({ pathname: '/pack/ready', params: { id } });
+      haptic.success();
+      router.push({ pathname: '/pack/[id]', params: { id } });
     } catch (error) {
       console.warn('AI sticker kaydedilemedi', error);
       toast(t.saveFailed);

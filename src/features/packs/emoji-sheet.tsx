@@ -4,16 +4,19 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { releaseResult, useDraft } from '@/features/draft/store';
 import { countSticker } from '@/features/plus/prompts';
+import { stickerUri } from '@/shared/files';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { colors, continuous } from '@/shared/theme';
 import { Body, Button, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
+import { StickerArt } from '@/shared/ui/sticker-art';
 import { toast } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { forgetNextPack } from './next-pack';
 import { saveStickers } from './save-sticker';
 import { newSticker, usePacks } from './store';
+import { suggestEmojis } from './suggest-emojis';
 
 const EMOJIS = ['🥶', '😴', '😂', '🙄', '😭', '😡', '❤️', '😎', '🤔', '🐶'];
 const MAX = 3;
@@ -21,14 +24,13 @@ const MAX = 3;
 export function EmojiSheet() {
   const t = useStrings();
   const { packId, name, single } = useLocalSearchParams<{ packId?: string; name?: string; single?: string }>();
-  const [chosen, setChosen] = useState<string[]>([]);
+  // Kaydedince taslak boşalır; sayfa kapanırken resim kaybolmasın.
+  const [{ result, resultKind, layers }] = useState(useDraft.getState);
+  const [chosen, setChosen] = useState<string[]>(() => suggestEmojis(layers ?? []));
   const [saving, setSaving] = useState(false);
 
-  const toggle = (emoji: string) => {
-    if (chosen.includes(emoji)) setChosen(chosen.filter((e) => e !== emoji));
-    else if (chosen.length < MAX) setChosen([...chosen, emoji]);
-    else haptic.warning();
-  };
+  /** Dördüncü seçilince en eskisi çıkar. */
+  const toggle = (emoji: string) => setChosen(chosen.includes(emoji) ? chosen.filter((e) => e !== emoji) : [...chosen, emoji].slice(-MAX));
 
   const save = () => {
     const { result, resultKind, color } = useDraft.getState();
@@ -53,8 +55,13 @@ export function EmojiSheet() {
 
   return (
     <SheetBody>
-      <Title size={26}>{t.emojiTitle}</Title>
-      <Body>{t.emojiBody}</Body>
+      <View style={styles.head}>
+        <View style={{ flex: 1, gap: 7 }}>
+          <Title size={25}>{t.emojiTitle}</Title>
+          <Body style={{ fontSize: 15, lineHeight: 21 }}>{t.emojiBody}</Body>
+        </View>
+        {result && <View style={{ transform: [{ rotate: '5deg' }] }}><StickerArt uri={stickerUri(result)} framed={resultKind.animated} size={92} /></View>}
+      </View>
       <View style={styles.grid}>
         {EMOJIS.map((emoji) => {
           const on = chosen.includes(emoji);
@@ -75,6 +82,7 @@ export function EmojiSheet() {
 }
 
 const styles = StyleSheet.create({
+  head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 10 },
   emoji: { flexBasis: '17%', flexGrow: 1, height: 60, borderRadius: 20, borderWidth: 2, borderColor: 'transparent', backgroundColor: '#29292E', alignItems: 'center', justifyContent: 'center' },
 });

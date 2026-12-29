@@ -14,7 +14,7 @@ import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 
 /** Kalabalık: yer ve boy sahne genişliğine orandır. */
@@ -52,7 +52,7 @@ export function InviteScreen() {
           onPress={async () => {
             await Clipboard.setStringAsync(inviteUrl);
             haptic.success();
-            toast(t.linkCopied);
+            toastDone(t.linkCopied);
           }}>
           <Text maxFontSizeMultiplier={1.3} style={styles.url}>{t.copy}</Text>
         </Touch>

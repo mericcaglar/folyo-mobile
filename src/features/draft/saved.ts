@@ -18,14 +18,14 @@ export const useSavedDrafts = create<SavedState>()(persist((): SavedState => ({ 
 
 /** Katmanların ve karelerin kullandığı her dosya, birer kez. */
 export function filesOf(layers: Layer[], motion: Motion | null) {
-  const pictures = layers.flatMap((l) => (l.type === 'photo' ? [l.uri] : []));
+  const pictures = layers.flatMap((l) => (l.type === 'photo' ? [l.uri, ...(l.original ? [l.original.uri] : [])] : []));
   return [...new Set([...pictures, ...(motion?.frames ?? []), ...(motion?.sound ? [motion.sound] : [])])];
 }
 
 /** Dosya adreslerini değiştirir; gerisi aynı kalır. */
 export function withFiles(layers: Layer[], motion: Motion | null, to: (uri: string) => string) {
   return {
-    layers: layers.map((l) => (l.type === 'photo' ? { ...l, uri: to(l.uri) } : l)),
+    layers: layers.map((l) => (l.type === 'photo' ? { ...l, uri: to(l.uri), original: l.original && { ...l.original, uri: to(l.original.uri) } } : l)),
     motion: motion && { ...motion, frames: motion.frames.map(to), sound: motion.sound && to(motion.sound) },
   };
 }

@@ -97,7 +97,7 @@ export function BrowseScreen() {
           </View>
         </Pinned>
       }
-      onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed', { packs: 'packs', singles: 'stickers', following: 'following' }[tab]] })}>{(pull) => (
+      onRefresh={() => queryClient.invalidateQueries({ queryKey: ['feed', { packs: 'packs', singles: 'stickers', following: 'following' }[tab]] }, { throwOnError: true })}>{(pull) => (
     <Animated.FlatList
       {...pull}
       data={rows}

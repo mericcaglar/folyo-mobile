@@ -2,14 +2,15 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { startDraft } from '@/features/draft/store';
+import { keepUnfinished } from '@/features/editor/unfinished';
 import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { type CutPhoto, cutPhoto, takeIncoming, videoLength } from './receive';
 
 export const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-/** Paylaşılanı alır ve keser. Video kırpma ekranına, kesilemeyen tek fotoğraf elle çizmeye gider. */
+/** Paylaşılanı alır ve keser. Video kırpma ekranına, kimse bulunamayan fotoğraf kesme ekranının "bulamadım" haline gider. */
 export function useIncoming() {
   const t = useStrings();
   const [total, setTotal] = useState(0);
@@ -19,6 +20,14 @@ export function useIncoming() {
   useEffect(() => {
     let live = true;
     const run = async () => {
+      // Yarım sticker taslağa gider ve ekranı kapanır; paylaşım henüz okunmadı, yeni açılan bu ekran okur.
+      if (await keepUnfinished()) {
+        toastDone(t.draftSaved);
+        router.dismissTo('/create');
+        if (live) router.push('/incoming');
+        return;
+      }
+      if (!live) return;
       const { photos, video } = await takeIncoming();
       if (video && !photos.length) {
         const duration = await videoLength(video);
@@ -38,9 +47,9 @@ export function useIncoming() {
       const found = done.filter((cut) => cut.cutout);
       if (!found.length) {
         if (!done.length) throw new Error('Hiçbir fotoğraf açılamadı');
-        toast(t.cutHints.notFound);
+        haptic.warning();
         startDraft({ photo: done[0].photo });
-        router.replace('/cut');
+        router.replace({ pathname: '/cut', params: { failure: done[0].failure } });
         return;
       }
       haptic.cut();

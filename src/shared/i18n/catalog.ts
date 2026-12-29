@@ -7,7 +7,7 @@ import tr from './tr.json';
  */
 const PARAMS = {
   readyWithThis: ['n'], allOpenDetail: ['n'], gotItShort: ['n'], interestsSome: ['n'], stickers: ['n'], missing: ['n'], moreForChat: ['n'], addedToPack: ['name'], addedToPackMissing: ['name', 'n'], alreadyInPack: ['name'], packFull: ['max'], limitTitle: ['n'], limitBody: ['n'], stickersWithSound: ['n', 'sound'], stillOnly: ['n'], leftOut: ['n'],
-  deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
+  deleteBody: ['n'], gotIt: ['n'], peopleGotIt: ['n'], packCount: ['n'], newPacks: ['n'], blockPerson: ['name'], blocked: ['name'], unreadNotifications: ['n'],
   liveStats: ['taken', 'liked'], othersFine: ['n'], making: ['n', 'total'], addToChatCount: ['n'], whatsAppBehind: ['n'],
   cuttingMany: ['n', 'total'], cutMany: ['n'], makePackOf: ['n'], stickerNumber: ['number'],
   phoneLanguageNow: ['name'],

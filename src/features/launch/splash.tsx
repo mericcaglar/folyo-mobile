@@ -9,12 +9,17 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '@/shared/haptics';
 import { EASE_IN_OUT } from '@/shared/motion';
 import { colors, hologram } from '@/shared/theme';
+import { useCurtain } from './curtain';
 
 /** Anların başlangıcı, ms: sticker durur, ekranı kaplar, "folyo" yazar, sıyrılır. */
 const FILL = 900;
 const WORD = 1100;
 const PEEL = 1600;
 const END = 2450;
+/** Kaplarken, dolunca, sıyrılırken tırtıklı, bitince. */
+const BEATS: [number, () => void][] = [
+  [FILL, haptic.tap], [WORD + 200, haptic.cut], ...Array.from({ length: 7 }, (_, i): [number, () => void] => [PEEL + 100 + i * 95, haptic.select]), [END - 30, haptic.tap],
+];
 /** app.json'daki `imageWidth` ile aynı; sistem ekranından geçiş belli olmasın. */
 const STICKER = 160;
 const SPLASH = require('../../../assets/images/splash.png');
@@ -34,6 +39,8 @@ export function Splash({ onDone }: { onDone: () => void }) {
   const veil = useSharedValue(1);
   const shown = image !== null;
 
+  useEffect(() => () => useCurtain.setState({ closed: false }), []);
+
   useEffect(() => {
     if (!shown) return;
     SplashScreen.hide();
@@ -44,7 +51,7 @@ export function Splash({ onDone }: { onDone: () => void }) {
     time.set(withTiming(END, { duration: END, easing: Easing.linear }, (finished) => {
       if (finished) scheduleOnRN(onDone);
     }));
-    const timers = [setTimeout(haptic.tap, FILL), setTimeout(haptic.select, PEEL), setTimeout(haptic.cut, END - 80)];
+    const timers = BEATS.map(([at, play]) => setTimeout(play, at));
     return () => timers.forEach(clearTimeout);
   }, [shown, still, onDone, time, veil]);
 

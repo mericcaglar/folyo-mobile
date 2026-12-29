@@ -20,12 +20,12 @@ import { Empty } from '@/shared/ui/empty';
 import { Icon, type IconName } from '@/shared/ui/icon';
 import { Button } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 import { Touch } from '@/shared/ui/touch';
 import { type Shown, StickerCarousel } from './sticker-carousel';
 import { toastAdded } from './added-toast';
 import { roomForTaken, usePackLimits } from './limits';
-import { canEdit, isOwn, type Sticker, usePacks } from './store';
+import { canEdit, isOwn, MIN_STICKERS, type Sticker, usePacks } from './store';
 
 /** Tek sticker'a yakından bakma: Keşfet'teki pakette ya da telefondakinde. */
 export function StickerSheet() {
@@ -85,8 +85,9 @@ export function StickerSheet() {
 
   const save = () => run(() => withFile(async (file) => {
     const saved = await saveToPhotos(file);
-    if (saved) haptic.success();
-    toast(saved ? t.savedToPhotos : t.photosBlocked);
+    if (!saved) return toast(t.photosBlocked);
+    haptic.success();
+    toastDone(t.savedToPhotos);
   }));
   const send = () => run(() => withFile((file) => chatShare.shareImages([file])));
   /** Yeri olan tek paket varsa doğrudan ona girer; birden çoksa ya da hiç yoksa paket ekranı açılır. */
@@ -123,13 +124,13 @@ export function StickerSheet() {
     ? pack.stickers.map((s) => ({ id: s.id, uri: stickerUri(s.file), label: s.emojis.join(' ') }))
     : (alone ? [far!] : shared?.stickers ?? []).map((s) => ({ id: s.id, uri: s.url, label: s.label ?? s.emojis.join(' ') }));
   const animated = local?.animated ?? far?.animated ?? false;
-  const tiles: { icon: IconName; label: string; press: () => void }[] = [
+  const tiles: { icon: IconName; label: string; press: () => void; feedback?: 'warning' }[] = [
     ...(animated ? [] : [{ icon: 'download' as const, label: t.savePhoto, press: save }]),
     ...(local && pack && canEdit(pack) && !local.origin ? [{
       icon: 'globe' as const, label: local.published ? t.discoverStatus : t.shareSingle,
       press: () => router.replace({ pathname: '/publish/[id]', params: { id: pack.id, sticker: local.id } }),
     }] : []),
-    ...(local && pack && canEdit(pack) ? [{ icon: 'trash' as const, label: t.remove, press: () => {
+    ...(local && pack && canEdit(pack) ? [{ icon: 'trash' as const, label: t.remove, feedback: pack.stickers.length === MIN_STICKERS ? 'warning' as const : undefined, press: () => {
       router.back();
       removeSticker(pack.id, local.id);
     } }] : []),
@@ -169,8 +170,8 @@ export function StickerSheet() {
         </View>
       )}
       {tiles.length > 0 && <View style={{ flexDirection: 'row', gap: 8 }}>
-        {tiles.map(({ icon, label: title, press }) => (
-          <Touch key={title} disabled={busy} onPress={press} style={[styles.tile, continuous]}>
+        {tiles.map(({ icon, label: title, press, feedback }) => (
+          <Touch key={title} feedback={feedback} disabled={busy} onPress={press} style={[styles.tile, continuous]}>
             <Icon name={icon} size={22} />
             <Text numberOfLines={1} maxFontSizeMultiplier={1.3} style={styles.tileText}>{title}</Text>
           </Touch>

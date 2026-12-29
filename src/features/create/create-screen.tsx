@@ -14,6 +14,7 @@ import { CHARACTERS, type CharacterId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { useCharacterAccess } from '@/features/characters/access';
 import { DraftsRow } from './drafts-row';
+import { PhotoCard } from './photo-card';
 import { pickPhoto } from './pick-photo';
 import { pickVideo } from '@/features/video/make';
 import { useShareTip } from '@/features/incoming/share-tip';
@@ -64,19 +65,15 @@ export function CreateScreen() {
       contentContainerStyle={{ paddingTop: insets.top + 10, paddingHorizontal: gutter, paddingBottom: insets.bottom + 90, gap: 12 }}>
       <Title size={32} style={{ marginBottom: 8 }}>{t.createTitle}</Title>
       <DraftsRow />
-      <Touch disabled={busy} onPress={fromPhoto} style={[styles.card, continuous, { height: 172, backgroundColor: colors.text }]}>
-        <Text style={[styles.cardTitle, { color: colors.background }]}>{t.photoCard}</Text>
-        <View style={styles.pill}>
-          <Icon name="photo" size={18} />
-          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{t.gallery}</Text>
-        </View>
-        <Image source={require('@/assets/foto/kedi.webp')} contentFit="contain" style={styles.photoArt} />
-      </Touch>
+      <PhotoCard disabled={busy} onPress={fromPhoto} />
       <Touch disabled={busy} onPress={fromVideo}>
         <LinearGradient colors={['#5B3FD9', '#A08BFF']} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.card, continuous, { height: 136 }]}>
-          <Text style={[styles.cardTitle, { fontSize: 19, lineHeight: 23 }]}>{t.videoCard}</Text>
-          <Text style={styles.cardBody}>{t.videoCardBody}</Text>
-          <Image source={require('@/assets/foto/kopek.webp')} contentFit="contain" style={styles.videoArt} />
+          <Text maxFontSizeMultiplier={1.1} style={styles.cardTitle}>{t.videoCard}</Text>
+          <Text numberOfLines={3} maxFontSizeMultiplier={1.2} style={styles.cardBody}>{t.videoCardBody}</Text>
+          <View style={[styles.video, continuous]}>
+            <Image source={require('./sample-video.webp')} contentFit="cover" style={[styles.frame, continuous]} />
+            <View style={styles.play}><Icon name="play" size={21} color="#FFFFFF" filled /></View>
+          </View>
         </LinearGradient>
       </Touch>
       <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -92,8 +89,11 @@ export function CreateScreen() {
         </Touch>
       </View>
       <Touch accessibilityRole="link" onPress={() => router.push('/characters')} style={styles.more}>
-        <Text style={text.strong}>{t.characters}</Text>
-        <Icon name="next" size={20} color={colors.textSecondary} />
+        <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.moreTitle}>{t.characters}</Text>
+        <View style={styles.all}>
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={styles.allText}>{t.seeAll64}</Text>
+          <Icon name="next" size={17} color={colors.textSecondary} />
+        </View>
       </Touch>
       <FlatList
         horizontal
@@ -116,15 +116,18 @@ export function CreateScreen() {
 
 const styles = StyleSheet.create({
   card: { borderRadius: 32, overflow: 'hidden', padding: 20, justifyContent: 'space-between' },
-  cardTitle: { fontFamily: fonts.heading, color: '#FFFFFF', fontSize: 23, lineHeight: 28, letterSpacing: -1 },
+  cardTitle: { fontFamily: fonts.heading, color: '#FFFFFF', fontSize: 19, lineHeight: 23, letterSpacing: -1 },
   cardBody: { color: '#FFFFFF', fontSize: 14, lineHeight: 19, width: '58%' },
-  pill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.background, borderRadius: 20, paddingHorizontal: 15, height: 40 },
-  photoArt: { position: 'absolute', right: -14, bottom: -12, width: 156, height: 156 },
-  videoArt: { position: 'absolute', right: -10, bottom: -14, width: 138, height: 138 },
+  video: { position: 'absolute', right: 16, top: 14, padding: 4, borderRadius: 24, backgroundColor: '#FFFFFF', transform: [{ rotate: '4deg' }], boxShadow: '0 12px 20px rgba(0,0,0,0.4)' },
+  frame: { width: 116, height: 100, borderRadius: 20 },
+  play: { position: 'absolute', left: 40, top: 32, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(15,15,17,0.62)', alignItems: 'center', justifyContent: 'center' },
   small: { flex: 1, height: 108, borderRadius: 26, backgroundColor: colors.surface2, padding: 14, overflow: 'hidden' },
   smallTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
   smallArt: { position: 'absolute', right: 0, bottom: -4 },
-  more: { minHeight: 44, marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  more: { minHeight: 44, marginTop: 4, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  moreTitle: { color: colors.text, fontSize: 21, fontWeight: '800', flexShrink: 1 },
+  all: { flexDirection: 'row', alignItems: 'center', gap: 3 },
+  allText: { color: colors.textSecondary, fontSize: 15, fontWeight: '600' },
   lock: { position: 'absolute', right: 6, top: 6, width: 24, height: 24, borderRadius: 12, backgroundColor: '#CFE3FF', alignItems: 'center', justifyContent: 'center' },
   character: { width: 88, height: 88, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
 });

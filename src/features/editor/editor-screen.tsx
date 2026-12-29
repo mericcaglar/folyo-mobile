@@ -14,15 +14,16 @@ import { toast } from '@/shared/ui/toast';
 import { useEditorAssets } from './assets';
 import { exportSticker } from './export';
 import { exportAnimated, hasMotion } from './export-animated';
-import { isFilled, type Layer } from './layers';
+import { isFilled, type Layer, type PhotoLayer } from './layers';
 import { CharacterPicker, LayerPanel, ToolButton } from './panels';
 import { Stage } from './stage';
+import { useUnfinished } from './unfinished';
 import { characterLayer, photoLayer, useEditor } from './use-editor';
 
 function initialLayers(): Layer[] {
-  const { cutout, character, layers } = useDraft.getState();
+  const { photo, cutout, character, layers } = useDraft.getState();
   if (layers) return layers;
-  if (cutout) return [photoLayer(cutout)];
+  if (cutout) return [photoLayer(cutout, photo)];
   return character ? [characterLayer(character, 2)] : [];
 }
 
@@ -35,10 +36,11 @@ export function EditorScreen() {
   const [saving, setSaving] = useState(false);
   /** Yalnız videoda; kareler tek tek çizilir. */
   const [progress, setProgress] = useState<number | null>(null);
-  const { addPhoto } = editor;
+  const { addPhoto, replacePhoto } = editor;
   const [used, setUsed] = useState(() => useDraft.getState().cutout);
 
   const { layers } = editor;
+  useUnfinished(useCallback(() => layers, [layers]));
   const leave = useCallback(() => {
     useDraft.setState({ layers });
     router.push('/leave');
@@ -54,23 +56,29 @@ export function EditorScreen() {
     }, [leave]),
   );
 
-  // Kesme ekranından yeni bir fotoğrafla dönüldüyse katman olarak eklenir.
+  // Kesme ekranından dönüldüyse: yeni fotoğraf katman olarak eklenir, yeniden kesilenin resmi değişir.
   useFocusEffect(() => {
-    const { cutout } = useDraft.getState();
+    const { photo, cutout, recutting } = useDraft.getState();
     if (!cutout || cutout === used) return;
     setUsed(cutout);
-    addPhoto(cutout);
+    if (layers.some((l) => l.id === recutting)) replacePhoto(recutting!, cutout, photo);
+    else addPhoto(cutout, photo);
   });
 
   const addFromGallery = async () => {
     try {
       const photo = await pickPhoto();
       if (!photo) return;
-      useDraft.setState({ photo });
+      useDraft.setState({ photo, recutting: null });
       router.push({ pathname: '/cut', params: { target: 'layer' } });
     } catch {
       toast(t.photoFailed);
     }
+  };
+
+  const recut = ({ id, uri, width: w, height: h, original }: PhotoLayer) => {
+    useDraft.setState({ photo: original ?? { uri, width: w, height: h }, recutting: id });
+    router.push({ pathname: '/cut', params: { target: 'layer' } });
   };
 
   const finish = async () => {
@@ -85,6 +93,7 @@ export function EditorScreen() {
       } else {
         setResult(await exportSticker(filled, fonts, images));
       }
+      useDraft.setState({ layers: filled });
       router.push('/pack/choose');
     } catch (error) {
       console.warn('Sticker kaydedilemedi', error);
@@ -135,7 +144,7 @@ export function EditorScreen() {
               }}
             />
           ) : editor.selected ? (
-            <LayerPanel layer={editor.selected} editor={editor} />
+            <LayerPanel layer={editor.selected} editor={editor} images={images} onRecut={recut} />
           ) : (
             <Body style={{ textAlign: 'center' }}>{t.editorHint}</Body>
           )}

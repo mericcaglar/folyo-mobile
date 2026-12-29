@@ -51,7 +51,7 @@ function One({ cut }: { cut: CutPhoto }) {
   const side = Math.min(width - gutter * 4, height * 0.4);
 
   const decorate = () => {
-    startDraft({ cutout: cut.cutout });
+    startDraft({ photo: cut.photo, cutout: cut.cutout });
     router.replace('/editor');
   };
   const plain = async () => {

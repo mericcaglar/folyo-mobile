@@ -4,6 +4,7 @@ import { Platform, View } from 'react-native';
 
 import { useSession } from '@/features/session/store';
 import { api } from '@/shared/api/client';
+import { haptic } from '@/shared/haptics';
 import { useStrings } from '@/shared/i18n';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
@@ -11,7 +12,7 @@ import { Floating } from '@/shared/ui/living';
 import { Body, Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Row, Rows, SwitchRow } from '@/shared/ui/rows';
 import { Screen } from '@/shared/ui/screen';
-import { toast } from '@/shared/ui/toast';
+import { toast, toastDone } from '@/shared/ui/toast';
 
 export function DeleteAccountScreen() {
   const t = useStrings();
@@ -25,9 +26,11 @@ export function DeleteAccountScreen() {
     try {
       await api('/me', { method: 'DELETE' });
       await startOver();
+      haptic.error();
       router.dismissTo('/');
-      toast(t.accountDeleted);
+      toastDone(t.accountDeleted);
     } catch {
+      haptic.error();
       toast(t.actionFailed);
       setBusy(false);
     }

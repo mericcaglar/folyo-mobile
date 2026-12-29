@@ -25,6 +25,8 @@ export type Pack = {
   id: string; name: string; color: string; stickers: Sticker[]; createdAt: number; updatedAt: number;
   /** WhatsApp'a son eklenişte pakette olan sticker'lar. */
   inWhatsApp?: string[];
+  /** Kişi Telegram'a eklediğini söyledi. */
+  inTelegram?: boolean;
   /** Keşfet'ten alınan paketin sunucudaki yeri. Bedava paket sınırına girmez. */
   from?: { packId: string; username: string | null };
   /** Paketsiz sticker'ların toplandığı yer. Bedava paket sınırına girmez, bütün olarak Keşfet'e konmaz. */
@@ -60,6 +62,7 @@ type PacksState = {
   addSticker: (packId: string, sticker: Sticker) => void;
   deletePack: (packId: string) => void;
   markInWhatsApp: (packId: string) => void;
+  markInTelegram: (packId: string) => void;
   /** Paketsiz sticker'ı "Tekliler"e koyar; dolduysa yenisini açar. Paketin kimliğini döner. */
   addSingle: (sticker: Sticker, name: string) => string;
   publishSticker: (packId: string, stickerId: string, published: Published) => void;
@@ -123,7 +126,7 @@ export const usePacks = create<PacksState>()(
         const old = get().packs.find((p) => p.from?.packId === pack.from?.packId);
         const id = old?.id ?? Crypto.randomUUID();
         const now = Date.now();
-        const next: Pack = { ...pack, id, inWhatsApp: old?.inWhatsApp, createdAt: old?.createdAt ?? now, updatedAt: now };
+        const next: Pack = { ...pack, id, inWhatsApp: old?.inWhatsApp, inTelegram: old?.inTelegram, createdAt: old?.createdAt ?? now, updatedAt: now };
         set((s) => ({ packs: [next, ...s.packs.filter((p) => p.id !== id)] }));
         old?.stickers.forEach(deleteStickerFiles);
         return id;
@@ -132,6 +135,8 @@ export const usePacks = create<PacksState>()(
         set((s) => ({
           packs: s.packs.map((p) => (p.id === packId ? { ...p, inWhatsApp: p.stickers.map((x) => x.id) } : p)),
         })),
+      markInTelegram: (packId) =>
+        set((s) => ({ packs: s.packs.map((p) => (p.id === packId ? { ...p, inTelegram: true } : p)) })),
       deletePack: (packId) => {
         const pack = get().packs.find((p) => p.id === packId);
         set((s) => ({ packs: s.packs.filter((p) => p.id !== packId) }));
