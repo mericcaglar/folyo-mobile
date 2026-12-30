@@ -58,11 +58,12 @@ export const TornStrip = ({ width, color }: { width: number; color: string }) =>
 function Front({ width, color, title = '', subtitle, cover, children }: Labelled) {
   const height = Math.round(width * BAG_RATIO);
   const ink = mix(FOILS[foilFor(color)].color, '#000000', 0.72);
-  const art = title ? { left: '10%', top: '10%', width: '80%' } as const : { left: '2%', top: '19%', width: '96%' } as const;
+  // Sticker'ın kendi yazısı olabilir; adın iki satırının üstünde biter.
+  const art = title ? { left: '19%', top: '13%', width: '62%' } as const : { left: '2%', top: '19%', width: '96%' } as const;
   return (
     <>
       <View style={[styles.art, art]}>
-        {cover && <StickerArt uri={cover.uri} framed={cover.moves} still size={width * (title ? 0.8 : 0.96)} />}
+        {cover && <StickerArt uri={cover.uri} framed={cover.moves} still size={width * (title ? 0.62 : 0.96)} />}
         {children}
       </View>
       {title ? (
