@@ -16,10 +16,13 @@ export const useSelfie = create<{ photo: LocalImage | null }>(() => ({ photo: nu
 export function useDraw() {
   const t = useStrings();
   const [busy, setBusy] = useState(false);
+  /** İstek kurallara takıldı; yazı değişince kalkar. */
+  const [blocked, setBlocked] = useState(false);
 
   async function draw(order: Order, before?: () => Promise<void>) {
     if (busy) return;
     setBusy(true);
+    setBlocked(false);
     try {
       await before?.();
       const job = await createJob(order);
@@ -30,11 +33,11 @@ export function useDraw() {
       const code = errorCode(error);
       if (code === 'ai_quota_exceeded') router.push('/ai/limit');
       else if (code === 'photo_consent_required') router.push('/ai/consent');
-      else if (code === 'prompt_not_allowed') toast(t.aiNotAllowed);
+      else if (code === 'prompt_not_allowed') setBlocked(true);
       else toast(problemText(error, t));
     } finally {
       setBusy(false);
     }
   }
-  return { busy, draw };
+  return { busy, draw, blocked, unblock: () => setBlocked(false) };
 }

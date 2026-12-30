@@ -10,7 +10,7 @@ import { isOwn, MAX_STICKERS, MIN_STICKERS, usePacks } from '@/features/packs/st
 import { haptic } from '@/shared/haptics';
 import { FOILS, foilFor } from '@/shared/foils';
 import { problemText } from '@/shared/api/problem';
-import { useLanguage, useStrings } from '@/shared/i18n';
+import { type Strings, useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Empty } from '@/shared/ui/empty';
 import { Icon } from '@/shared/ui/icon';
@@ -26,7 +26,16 @@ const INSET = 8;
 /** Sticker'lar elle yapıştırılmış gibi hafif eğik durur. */
 const TURNS = [-6, 4, 5, 3, -4, 6, -5, 4];
 const NEW = 'new';
-const REFUSED = new Set(['photo_not_allowed', 'not_allowed']);
+/** Kurallar yüzünden değil, bizim yüzümüzden olmayanlar. */
+const BROKEN = new Set(['generation_failed', 'timeout']);
+
+function refusal(job: Job, t: Strings) {
+  switch (job.errorCode) {
+    case 'no_face': return t.aiNoFace;
+    case 'minor': return t.aiAdultsOnly;
+    default: return job.kind === 'photo' ? t.aiPhotoBlockedBody : t.aiBlockedBody;
+  }
+}
 
 function Result({ job }: { job: Job }) {
   const t = useStrings();
@@ -101,7 +110,12 @@ function Result({ job }: { job: Job }) {
     <Screen>
       <TopBar
         left={<IconButton name="close" label={t.close} disabled={busy !== null} onPress={() => router.back()} />}
-        right={<IconButton name="undo" label={t.aiAgain} disabled={busy !== null} onPress={again} />}
+        right={(
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <IconButton name="flag" label={t.reportLabel} disabled={busy !== null} onPress={() => router.push({ pathname: '/report', params: { type: 'ai', id: job.id } })} />
+            <IconButton name="undo" label={t.aiAgain} disabled={busy !== null} onPress={again} />
+          </View>
+        )}
       />
       <Animated.View entering={FadeIn.duration(220)} style={{ flex: 1 }}>
         <Title size={28}>{job.title ?? t.packReady}</Title>
@@ -170,14 +184,14 @@ export function AiJobScreen() {
   if (job && (done || (drawing && finished)) && job.stickers.length > 0) return <Result job={job} />;
   const bar = <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />;
   if (!job) return <Screen>{bar}<View style={styles.center}><LoadState error={error} retry={refetch} /></View></Screen>;
-  const refused = REFUSED.has(job.errorCode ?? '');
+  const refused = job.errorCode !== null && !BROKEN.has(job.errorCode);
   return (
     <Screen>
       {bar}
       <View style={styles.center}>
         {done
           ? <Empty character="hayalet" face="uykulu" title={t.aiGone} body={t.aiGoneBody} />
-          : <Empty character="robot" face="hasta" title={t.aiFailed} body={refused ? t.aiNotAllowed : t.aiFailedBody} />}
+          : <Empty character="robot" face="hasta" title={refused ? t.aiBlocked : t.aiFailed} body={refused ? refusal(job, t) : t.aiFailedBody} />}
       </View>
       <Button label={t.aiAgain} onPress={() => router.replace(job.kind === 'photo' ? '/ai/photo' : '/ai')} />
     </Screen>

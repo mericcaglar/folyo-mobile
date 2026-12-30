@@ -663,7 +663,6 @@
   "aiKeep_other": "{n} sticker’ı pakete koy",
   "aiFailed": "Bu sefer çizemedik",
   "aiFailedBody": "Hakkın duruyor, bir daha dene.",
-  "aiNotAllowed": "Bunu çizemiyoruz, başka bir şey dene.",
   "aiClosed": "Çizim şu an kapalı, sonra yine dene.",
   "aiGone": "Bu çizim silindi",
   "aiGoneBody": "Çizimleri 30 gün saklıyoruz.",
@@ -950,5 +949,12 @@
   "checkedByAi": "Yayınlamadan önce görselleri ve yazıları OpenAI ile kontrol ederiz.",
   "aiTextNote": "Yazdığın, çizilmesi için OpenAI’a gider.",
   "agreeLine": "Başlarsan koşulları kabul etmiş olursun.",
-  "mailUs": "E-posta gönder"
+  "mailUs": "E-posta gönder",
+  "aiBlocked": "Bu kurallarımıza uymuyor",
+  "aiBlockedBody": "Çıplaklık, şiddet, nefret, gerçek kişi ve bilinen karakter çizmiyoruz. Başka bir şey dene.",
+  "aiPhotoBlockedBody": "Kendi fotoğrafını kullan. Ünlü, ekran görüntüsü ve çıplaklık olmaz.",
+  "aiNoFace": "Tek kişinin yüzü net görünen bir fotoğraf seç.",
+  "aiAdultsOnly": "Fotoğraftan yalnız yetişkinleri çiziyoruz.",
+  "reportDrawing": "Bu çizimde\nne yanlış?",
+  "reportThanksPack": "Bu paketi bir daha görmeyeceksin. İnceleyip kurallara uymuyorsa kaldıracağız."
 }

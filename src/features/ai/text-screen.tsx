@@ -9,6 +9,7 @@ import { useLanguage, useStrings } from '@/shared/i18n';
 import { colors, continuous, gutter } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { Glow } from '@/shared/ui/glow';
+import { Icon } from '@/shared/ui/icon';
 import { FoilFill, Floating } from '@/shared/ui/living';
 import { Button, IconButton, Title, TopBar } from '@/shared/ui/primitives';
 import { Screen } from '@/shared/ui/screen';
@@ -42,7 +43,12 @@ export function AiTextScreen() {
   const language = useLanguage();
   const [prompt, setPrompt] = useState(useLocalSearchParams<{ prompt?: string }>().prompt ?? '');
   const [style, setStyle] = useState<Style>('pelus');
-  const { busy, draw } = useDraw();
+  const { busy, draw, blocked, unblock } = useDraw();
+
+  function write(next: string) {
+    setPrompt(next);
+    unblock();
+  }
   const ideas = useConfig().data?.aiIdeas[language] ?? [];
   const jobs = (useJobs().data ?? []).filter((job) => isDrawing(job) || job.stickers.length > 0);
 
@@ -58,15 +64,24 @@ export function AiTextScreen() {
           </View>
           <View style={[styles.box, continuous]}>
             <TextInput
-              accessibilityLabel={t.aiPrompt} placeholder={t.aiPromptHint} placeholderTextColor={colors.placeholder} value={prompt} onChangeText={setPrompt}
+              accessibilityLabel={t.aiPrompt} placeholder={t.aiPromptHint} placeholderTextColor={colors.placeholder} value={prompt} onChangeText={write}
               multiline maxLength={200} submitBehavior="blurAndSubmit" returnKeyType="done" style={styles.input}
             />
             <IconButton name="photo" label={t.aiFromPhoto} background={colors.surface3} onPress={() => router.replace('/ai/photo')} />
           </View>
+          {blocked && (
+            <View accessibilityLiveRegion="assertive" style={[styles.blocked, continuous]}>
+              <Icon name="flag" size={20} color={colors.dangerText} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.blockedTitle}>{t.aiBlocked}</Text>
+                <Text style={styles.blockedText}>{t.aiBlockedBody}</Text>
+              </View>
+            </View>
+          )}
           {ideas.length > 0 && <Text accessibilityRole="header" style={styles.heading}>{t.aiIdeasTitle}</Text>}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.wide} contentContainerStyle={{ paddingHorizontal: gutter, gap: 8 }}>
             {ideas.map((idea) => (
-              <Touch key={idea} feedback="select" onPress={() => setPrompt(idea)} style={styles.idea}>
+              <Touch key={idea} feedback="select" onPress={() => write(idea)} style={styles.idea}>
                 <Text maxFontSizeMultiplier={1.3} style={styles.ideaText}>{idea}</Text>
               </Touch>
             ))}
@@ -108,6 +123,9 @@ const styles = StyleSheet.create({
   page: { paddingHorizontal: gutter, paddingBottom: 20 },
   head: { flexDirection: 'row', alignItems: 'flex-end', marginTop: 4 },
   box: { borderRadius: 28, backgroundColor: colors.surface2, padding: 16, gap: 8 },
+  blocked: { flexDirection: 'row', gap: 12, borderRadius: 24, backgroundColor: colors.surface, padding: 16, marginTop: 12 },
+  blockedTitle: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  blockedText: { color: colors.textSecondary, fontSize: 14, lineHeight: 20 },
   input: { minHeight: 82, color: colors.text, fontSize: 20, lineHeight: 27, fontWeight: '600', textAlignVertical: 'top', padding: 0 },
   heading: { color: colors.text, fontSize: 16, fontWeight: '700', marginTop: 22, marginBottom: 10 },
   wide: { marginHorizontal: -gutter, flexGrow: 0 },

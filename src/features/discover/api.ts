@@ -111,7 +111,7 @@ export function knownSticker(id: string): SingleSticker | undefined {
 }
 
 export type ReportReason = 'insult' | 'nudity_violence' | 'my_photo_or_video' | 'stolen_art' | 'spam';
-export async function report(input: { targetType: 'pack' | 'user'; targetId: string; reason: ReportReason; blockOwner: boolean }) {
+export async function report(input: { targetType: 'pack' | 'user' | 'ai'; targetId: string; reason: ReportReason; blockOwner: boolean }) {
   await api('/reports', { method: 'POST', body: input });
   // Şikâyet edilen paket artık hiçbir listede çıkmamalı.
   await Promise.all([queryClient.invalidateQueries({ queryKey: ['feed'] }), queryClient.invalidateQueries({ queryKey: ['singles'] })]);

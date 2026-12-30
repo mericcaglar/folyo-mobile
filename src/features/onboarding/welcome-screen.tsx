@@ -23,9 +23,9 @@ type Item = { x: number; y: number; size: number; turn: number; photo?: number; 
 const PILE: Item[] = [
   { x: -24, y: 270, size: 140, turn: -14, character: 'ayi' },
   { x: 84, y: 256, size: 138, turn: 6, photo: require('@/assets/foto/burger.webp') },
-  { x: 206, y: 304, size: 178, turn: 4, photo: require('@/assets/foto/kameraman.webp') },
+  { x: 206, y: 304, size: 178, turn: 4, character: 'tilki' },
   { x: -26, y: 412, size: 178, turn: -4, photo: require('@/assets/foto/kopek.webp') },
-  { x: 222, y: 468, size: 196, turn: 6, photo: require('@/assets/foto/gulen.webp') },
+  { x: 222, y: 468, size: 196, turn: 6, character: 'panda' },
   { x: 98, y: 426, size: 206, turn: -3, photo: require('@/assets/foto/pug.webp') },
   { x: 8, y: 522, size: 128, turn: -10, character: 'kedi' },
   { x: 132, y: 516, size: 112, turn: 8, photo: require('@/assets/foto/kahve.webp') },

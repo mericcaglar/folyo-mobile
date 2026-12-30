@@ -16,10 +16,11 @@ import { Touch } from '@/shared/ui/touch';
 import { report, type ReportReason } from './api';
 
 const REASONS: ReportReason[] = ['insult', 'nudity_violence', 'my_photo_or_video', 'stolen_art', 'spam'];
+const TITLE = { pack: 'reportPack', user: 'reportPerson', ai: 'reportDrawing' } as const;
 
 export function ReportScreen() {
   const t = useStrings();
-  const { type, id, username } = useLocalSearchParams<{ type: 'pack' | 'user'; id: string; username: string }>();
+  const { type, id, username } = useLocalSearchParams<{ type: 'pack' | 'user' | 'ai'; id: string; username: string }>();
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [block, setBlock] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -41,7 +42,7 @@ export function ReportScreen() {
   if (sent) {
     return (
       <Screen>
-        <Empty character="kopek" face="havali" size={250} titleSize={32} title={t.reportThanks} body={t.reportThanksBody} style={{ flex: 1 }} />
+        <Empty character="kopek" face="havali" size={250} titleSize={32} title={t.reportThanks} body={type === 'pack' ? t.reportThanksPack : t.reportThanksBody} style={{ flex: 1 }} />
         <Button label={t.backToDiscover} onPress={() => router.dismissTo('/')} />
       </Screen>
     );
@@ -50,7 +51,7 @@ export function ReportScreen() {
     <Screen>
       <TopBar left={<IconButton name="close" label={t.close} onPress={() => router.back()} />} />
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-        <Title size={30} style={{ flex: 1 }}>{type === 'pack' ? t.reportPack : t.reportPerson}</Title>
+        <Title size={30} style={{ flex: 1 }}>{t[TITLE[type]]}</Title>
         <Character id="civciv" face="kizgin" size={110} />
       </View>
       <View accessibilityRole="radiogroup" style={{ gap: 8, marginTop: 14, marginBottom: 14 }}>

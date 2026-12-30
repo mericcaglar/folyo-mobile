@@ -663,7 +663,6 @@
   "aiKeep_other": "Put {n} stickers in a pack",
   "aiFailed": "We couldn’t draw it this time",
   "aiFailedBody": "You kept your credit, try again.",
-  "aiNotAllowed": "We can’t draw that. Try something else.",
   "aiClosed": "Drawing is off right now. Try again later.",
   "aiGone": "This drawing was deleted",
   "aiGoneBody": "We keep drawings for 30 days.",
@@ -950,5 +949,12 @@
   "checkedByAi": "We check images and text with OpenAI before posting.",
   "aiTextNote": "What you type goes to OpenAI to be drawn.",
   "agreeLine": "By starting you agree to the terms.",
-  "mailUs": "Send us an email"
+  "mailUs": "Send us an email",
+  "aiBlocked": "This breaks our rules",
+  "aiBlockedBody": "We don’t draw nudity, violence, hate, real people or known characters. Try something else.",
+  "aiPhotoBlockedBody": "Use a photo of yourself, fully dressed. Celebrities, screenshots and nudity aren’t allowed.",
+  "aiNoFace": "Choose a photo where one face is clear.",
+  "aiAdultsOnly": "We only draw adults from photos.",
+  "reportDrawing": "What’s wrong\nwith this drawing?",
+  "reportThanksPack": "You won’t see this pack again. We’ll review it and remove it if it breaks the rules."
 }
