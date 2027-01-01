@@ -5,21 +5,22 @@ import { errorCode } from '@/shared/api/errors';
 import { problemText } from '@/shared/api/problem';
 import { useStrings } from '@/shared/i18n';
 import { toast, toastDone } from '@/shared/ui/toast';
-import { signInWithApple } from './sign-in';
+import { PROVIDER } from './availability';
+import { signInWithPhone } from './sign-in';
 
-export function useAppleSignIn(onDone?: () => void) {
+export function useSignIn(onDone?: () => void) {
   const t = useStrings();
   const [busy, setBusy] = useState(false);
   async function signIn() {
     if (busy) return;
     setBusy(true);
     try {
-      if (!(await signInWithApple())) return;
+      if (!(await signInWithPhone())) return;
       track('account_saved');
       onDone?.();
-      toastDone(t.signedIn);
+      toastDone(PROVIDER === 'apple' ? t.signedIn : t.signedInGoogle);
     } catch (error) {
-      console.warn('Apple ile giriş olmadı', error);
+      console.warn('Giriş olmadı', error);
       toast(errorCode(error) === 'banned' ? problemText(error, t) : t.signInFailed);
     } finally {
       setBusy(false);

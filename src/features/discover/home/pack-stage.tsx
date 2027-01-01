@@ -3,7 +3,7 @@ import { router, useIsFocused } from 'expo-router';
 import { type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { Easing, FadeIn, FadeOut, useAnimatedReaction, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeOut, type SharedValue, useAnimatedReaction, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -15,6 +15,7 @@ import { colors } from '@/shared/theme';
 import { Button, IconButton } from '@/shared/ui/primitives';
 import { useTilt } from '@/shared/ui/tilt';
 import { Touch } from '@/shared/ui/touch';
+import { useLoop } from '@/shared/use-loop';
 import { type PackCard, preparePack, usePublicPack } from '../api';
 import { useAddToChat } from '../use-add-to-chat';
 import { landed, restingAt, wrap } from './stage-math';
@@ -28,13 +29,17 @@ const AUTO_TURNS = 3;
 export type StageHandle = { /** Sıradaki pakete geçer; açık paket yerinde kalır. */ next: () => void };
 
 /** Keşfet'in sahnesi: paketler arasında gezilir, ağzı yırtılınca sticker'lar dışarı dökülür. */
-export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?: string; ref?: Ref<StageHandle> }) {
+export function PackStage({ packs, dailyId, scroll, ref }: { packs: PackCard[]; dailyId?: string; /** Sayfanın kaydırması; sahne yukarıda kalınca durur. */ scroll: SharedValue<number>; ref?: Ref<StageHandle> }) {
   const t = useStrings();
   const language = useLanguage();
   const inset = useSafeAreaInsets().top;
   const still = useReducedMotion();
   const focused = useIsFocused();
   const count = packs.length;
+  const [away, setAway] = useState(false);
+  useAnimatedReaction(() => scroll.get() > STAGE + inset, (now, before) => {
+    if (now !== (before ?? false)) scheduleOnRN(setAway, now);
+  });
   const [turn, setTurn] = useState(0);
   const [opened, setOpened] = useState(false);
   const touched = useRef(false);
@@ -49,27 +54,23 @@ export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?
     if (focused) preparePack(upcoming, SPILL + 1);
   }, [focused, upcoming]);
 
-  const { x, y, sensor } = useTilt(BAG.width, BAG.height);
+  const { x, y, sensor } = useTilt(BAG.width, BAG.height, away);
   const pos = useSharedValue(0);
   const start = useSharedValue(0);
   const tear = useSharedValue(0);
   const fly = useSharedValue(0);
   const open = useSharedValue(0);
-  const bob = useSharedValue(0.5);
+  const bob = useLoop({ duration: 2400, reverse: true, from: 0.5, paused: away });
   const state: StageState = { x, y, pos, tear, fly, open, bob };
-
-  useEffect(() => {
-    if (!still) bob.set(withRepeat(withTiming(1, { duration: 2400, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [still, bob]);
 
   // İlk dokunuşa kadar topuz arada bir sağa kıpırdar.
   const nudge = useSharedValue(0);
   useEffect(() => {
-    if (still || !focused || touched.current) return;
+    if (still || !focused || away || touched.current) return;
     const half = { duration: 750, easing: Easing.inOut(Easing.sin) };
     nudge.set(withDelay(1200, withRepeat(withSequence(withTiming(7, half), withTiming(0, half), withDelay(1500, withTiming(0, { duration: 0 }))), -1)));
     return () => nudge.set(0);
-  }, [still, focused, nudge]);
+  }, [still, focused, away, nudge]);
 
   function advance() {
     const next = Math.round(pos.get()) + 1;
@@ -84,7 +85,7 @@ export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?
     setTurn(next);
   }
   useEffect(() => {
-    if (!focused || still || opened || count < 2) return;
+    if (!focused || still || away || opened || count < 2) return;
     const timer = setInterval(() => {
       if (touched.current || auto.current >= AUTO_TURNS) return clearInterval(timer);
       auto.current++;
@@ -93,7 +94,7 @@ export function PackStage({ packs, dailyId, ref }: { packs: PackCard[]; dailyId?
       setTurn(next);
     }, AUTO_EVERY);
     return () => clearInterval(timer);
-  }, [focused, still, opened, count, pos]);
+  }, [focused, still, away, opened, count, pos]);
   const touch = () => {
     touched.current = true;
     nudge.set(withTiming(0, { duration: 160, easing: EASE_OUT }));

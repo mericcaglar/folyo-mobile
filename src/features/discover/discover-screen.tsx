@@ -86,7 +86,7 @@ export function DiscoverScreen() {
               : <StageLoading />
           ) : stage.length > 0 ? (
             // Sahnedeki paketler değişince baştan kurulur; eski yırtık yenisine kalmasın.
-            <PackStage ref={onStage} key={stage.map((pack) => pack.id).join()} packs={stage} dailyId={daily.data?.pack?.id} />
+            <PackStage ref={onStage} scroll={scroll} key={stage.map((pack) => pack.id).join()} packs={stage} dailyId={daily.data?.pack?.id} />
           ) : (
             <Empty character="kedi" face="saskin" size={190} title={t.feedEmpty} body={t.feedEmptyBody} style={{ paddingTop: top + 40, paddingBottom: 40, paddingHorizontal: gutter }}>
               <Button icon="plus" label={t.makeSticker} onPress={() => router.navigate('/create')} />

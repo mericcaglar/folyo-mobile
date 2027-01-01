@@ -1,13 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle } from 'react-native-reanimated';
 
 import type { CharacterId, FaceId } from '@/shared/characters';
 import { useStrings } from '@/shared/i18n';
 import { colors } from '@/shared/theme';
 import { Character } from '@/shared/ui/character';
 import { FoilBag } from '@/shared/ui/foil-bag';
+import { useLoop } from '@/shared/use-loop';
 
 type Bag = [CharacterId, FaceId, string];
 const WALL: Bag[][] = [
@@ -21,12 +21,8 @@ const DURATION = [46_000, 58_000];
 /** Sıra iki kez yan yana durur; bir boy kayınca başa döndüğü anlaşılmaz. */
 function Belt({ bags, duration, reverse }: { bags: Bag[]; duration: number; reverse: boolean }) {
   const t = useStrings();
-  const still = useReducedMotion();
   const length = bags.length * (WIDTH + GAP);
-  const x = useSharedValue(0);
-  useEffect(() => {
-    if (!still) x.set(withRepeat(withTiming(1, { duration, easing: Easing.linear }), -1));
-  }, [still, duration, x]);
+  const x = useLoop({ duration, easing: Easing.linear });
   const slide = useAnimatedStyle(() => ({ transform: [{ translateX: -length * (reverse ? 1 - x.get() : x.get()) }] }));
   return (
     <Animated.View style={[{ flexDirection: 'row', gap: GAP, width: length * 2 }, slide]}>

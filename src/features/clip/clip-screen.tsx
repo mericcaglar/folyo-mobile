@@ -1,6 +1,6 @@
 import { Canvas, Group } from '@shopify/react-native-skia';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, useIsFocused } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
@@ -27,14 +27,15 @@ import { useMarkPass } from './mark-pass';
 
 function Preview({ frames, framed, color, fonts, mark, scale }: { frames: Frame[]; framed?: boolean; color: string; fonts: Fonts; mark: string | null; scale: number }) {
   const still = useReducedMotion();
+  const focused = useIsFocused();
   const [tick, setTick] = useState(0);
   const moving = frames.length > 1;
   const pace = moving ? frames[0].durationMs : 66;
   useEffect(() => {
-    if (still) return;
+    if (still || !focused) return;
     const timer = setInterval(() => setTick((n) => n + 1), pace);
     return () => clearInterval(timer);
-  }, [still, pace]);
+  }, [still, focused, pace]);
   return (
     <View style={[continuous, { width: CLIP_SIZE.width * scale, height: CLIP_SIZE.height * scale, borderRadius: 30, overflow: 'hidden' }]}>
       <Canvas style={{ flex: 1 }}>

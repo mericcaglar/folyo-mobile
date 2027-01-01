@@ -2,8 +2,8 @@ import * as Application from 'expo-application';
 import { router } from 'expo-router';
 import { Linking, Platform, StyleSheet, Text } from 'react-native';
 
-import { CAN_SIGN_IN } from '@/features/account/availability';
-import { useAppleSignIn } from '@/features/account/use-apple-sign-in';
+import { CAN_SIGN_IN, PROVIDER } from '@/features/account/availability';
+import { useSignIn } from '@/features/account/use-sign-in';
 import { openAdPrivacy } from '@/features/ads/privacy';
 import { HAS_ADS } from '@/features/ads/start';
 import { useMe } from '@/features/people/api';
@@ -37,7 +37,7 @@ export function SettingsScreen() {
   const { data: me } = useMe();
   const plus = useIsPlus();
   const { data: subscription } = useSubscription();
-  const { signIn } = useAppleSignIn();
+  const { signIn } = useSignIn();
 
   return (
     <ListScreen title={t.settings}>
@@ -63,7 +63,7 @@ export function SettingsScreen() {
       <Rows title={t.account}>
         {plus ? <Row icon="card" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : undefined} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} /> : null}
         {CAN_BUY ? <Row icon="undo" title={t.restorePurchase} onPress={async () => { if (await restore()) toastDone(t.restored); }} /> : null}
-        {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={t.signIn} detail={t.signInBody} onPress={signIn} /> : null}
+        {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={PROVIDER === 'apple' ? t.signIn : t.signInGoogle} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
         {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
         <Row icon="flag" title={t.privacy} onPress={() => Linking.openURL(privacyUrl(currentLanguage()))} />

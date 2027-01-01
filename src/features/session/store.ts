@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { googleSignIn } from '@/modules/google-sign-in';
 import { dropSession, setGuest } from '@/shared/api/client';
 import { queryClient } from '@/shared/api/query';
 import { currentLanguage } from '@/shared/i18n';
@@ -9,6 +10,9 @@ import { forgetGuest, type Guest, loadGuest } from './guest';
 
 export type InterestId =
   | 'cats' | 'office' | 'love' | 'family' | 'sleepy' | 'hungry' | 'cool' | 'romantic';
+
+/** Yoksa Google bir sonraki girişte aynı hesabı kendiliğinden seçebilir. Olmaması çıkışı durdurmaz. */
+const forgetGoogle = () => googleSignIn?.signOutAsync().catch((error) => console.warn('Google hesabı unutulamadı', error));
 
 type Session = {
   /** Uygulama silinince gider; Keychain'deki kimlikle birlikte "yeniden kuruldu mu"yu söyler. */
@@ -53,11 +57,13 @@ export const useSession = create<Session>()(
       },
       signOut: async () => {
         await dropSession();
+        await forgetGoogle();
         queryClient.clear();
       },
       startOver: async () => {
         await dropSession();
         await forgetGuest();
+        await forgetGoogle();
         queryClient.clear();
         await get().startGuest();
       },

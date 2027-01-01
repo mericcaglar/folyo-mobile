@@ -1,6 +1,5 @@
-import { BlendColor, Group, Image, Paint, rect, RoundedRect, type SamplingOptions, type SkImage, Text } from '@shopify/react-native-skia';
+import { BlendColor, Group, Image, Paint, RoundedRect, type SamplingOptions, type SkImage, Text } from '@shopify/react-native-skia';
 
-import { ATLAS_CELL, ATLAS_GRID, atlasCell } from '@/shared/characters';
 import { imageKey, type Fonts, type Images } from './assets';
 import { CHARACTER_SIZE, contrast, EDGE_COLORS, PHOTO_SIZE, type Layer, type Size, type TextLayer } from './layers';
 
@@ -67,14 +66,7 @@ export function LayerArt({ layer, fonts, images }: { layer: Layer; fonts: Fonts;
   const { width, height } = layerSize(layer, fonts);
 
   if (layer.type === 'character') {
-    const { column, row } = atlasCell(layer.character);
-    const k = width / ATLAS_CELL;
-    const sheet = ATLAS_CELL * ATLAS_GRID * k;
-    return (
-      <Group transform={flip} clip={rect(-width / 2, -height / 2, width, height)}>
-        <Image image={image} x={-width / 2 - column * width} y={-height / 2 - row * height} width={sheet} height={sheet} fit="fill" />
-      </Group>
-    );
+    return <Group transform={flip}><Image image={image} x={-width / 2} y={-height / 2} width={width} height={height} fit="fill" /></Group>;
   }
 
   return <Group transform={flip}><EdgedPhoto image={image} width={width} height={height} edge={EDGE_COLORS[layer.edge]} /></Group>;

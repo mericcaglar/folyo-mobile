@@ -1,19 +1,15 @@
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { FOILS } from '@/shared/foils';
 import { BAG_RATIO } from '@/shared/ui/foil-bag';
 import { Waiting } from '@/shared/ui/waiting';
+import { useLoop } from '@/shared/use-loop';
 
 /** İçi henüz gelmemiş paket: soluk gümüş poşet yavaşça parlayıp söner. */
 export function BlankBag({ width, style }: { width: number; style?: StyleProp<ViewStyle> }) {
-  const still = useReducedMotion();
-  const breath = useSharedValue(0);
-  useEffect(() => {
-    if (!still) breath.set(withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [still, breath]);
+  const breath = useLoop({ duration: 1100, reverse: true });
   const light = useAnimatedStyle(() => ({ opacity: 0.2 + breath.get() * 0.2 }));
   return (
     <Animated.View style={[{ width, height: Math.round(width * BAG_RATIO) }, style, light]}>

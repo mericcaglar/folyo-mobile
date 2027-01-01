@@ -11,7 +11,11 @@ import { colors, continuous } from '@/shared/theme';
 import { FoilBag } from '@/shared/ui/foil-bag';
 import { Body, Button, text, Title } from '@/shared/ui/primitives';
 import { SheetBody } from '@/shared/ui/screen';
-import { useAppleSignIn } from './use-apple-sign-in';
+import { PROVIDER } from './availability';
+import { GoogleButton } from './google-button';
+import { useSignIn } from './use-sign-in';
+
+const APPLE = PROVIDER === 'apple';
 
 /** Poşet eski telefondan yenisine geçer. */
 const move = new Keyframe({
@@ -22,7 +26,7 @@ const move = new Keyframe({
 export function SignInSheet() {
   const t = useStrings();
   const still = useReducedMotion();
-  const { signIn, busy } = useAppleSignIn(() => router.back());
+  const { signIn, busy } = useSignIn(() => router.back());
   return (
     <SheetBody>
       <View style={styles.stage} accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
@@ -39,15 +43,17 @@ export function SignInSheet() {
         </Animated.View>
       </View>
       <Title size={26} style={{ textAlign: 'center' }}>{t.signInSheetTitle}</Title>
-      <Body style={{ textAlign: 'center', marginBottom: 8 }}>{t.signInSheetBody}</Body>
+      <Body style={{ textAlign: 'center', marginBottom: 8 }}>{APPLE ? t.signInSheetBody : t.signInSheetBodyGoogle}</Body>
       <View pointerEvents={busy ? 'none' : 'auto'} style={{ opacity: busy ? 0.4 : 1 }}>
-        <Apple.AppleAuthenticationButton
-          buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
-          cornerRadius={28} style={{ height: 56 }} onPress={signIn}
-        />
+        {APPLE ? (
+          <Apple.AppleAuthenticationButton
+            buttonType={Apple.AppleAuthenticationButtonType.CONTINUE} buttonStyle={Apple.AppleAuthenticationButtonStyle.WHITE}
+            cornerRadius={28} style={{ height: 56 }} onPress={signIn}
+          />
+        ) : <GoogleButton label={t.continueGoogle} onPress={signIn} />}
       </View>
       <Button tone="secondary" label={t.stayGuest} onPress={() => router.back()} />
-      <Text style={[text.small, { textAlign: 'center' }]}>{t.signInPrivacy}</Text>
+      <Text style={[text.small, { textAlign: 'center' }]}>{APPLE ? t.signInPrivacy : t.signInPrivacyGoogle}</Text>
     </SheetBody>
   );
 }

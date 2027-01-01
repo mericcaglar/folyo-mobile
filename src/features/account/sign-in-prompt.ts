@@ -16,7 +16,7 @@ const useShown = create<{ times: number[] }>()(persist(() => ({ times: [] as num
 const DELAY = 1200;
 
 /**
- * Misafire Apple ile girişi hatırlatır. Yalnız bir işin bittiği ekranda kullanılır:
+ * Misafire girişi hatırlatır. Yalnız bir işin bittiği ekranda kullanılır:
  * sticker yaparken, reklamdan ya da ödemeden hemen sonra çağrılmaz.
  */
 export function useSignInPrompt(active = true) {

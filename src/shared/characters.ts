@@ -1,9 +1,11 @@
 import type { ImageRequireSource } from 'react-native';
 
+import { CHARACTER_FACES } from './character-faces';
+
 export type CharacterGroup = 'hayvanlar' | 'yemek' | 'fantastik';
 export type Character = { id: string; name: string; group: CharacterGroup; color: string };
 
-/** Sıra atlasın sırasıdır (8 x 8, soldan sağa, yukarıdan aşağı). Araya ekleme yapma. */
+/** Sıra atlasın sırasıdır (8 x 8, soldan sağa, yukarıdan aşağı). Araya ekleme yapma; değişince scripts/suratlar.py çalıştır. */
 export const CHARACTERS = [
   { id: 'kedi', name: 'Kedi', group: 'hayvanlar', color: '#5C6BFF' },
   { id: 'kopek', name: 'Köpek', group: 'hayvanlar', color: '#E08A2E' },
@@ -73,33 +75,13 @@ export const CHARACTERS = [
 
 export type CharacterId = (typeof CHARACTERS)[number]['id'];
 
-/** Her surat ayrı bir 1920 px atlas; içinde 64 karakterin hepsi var. */
-export const FACES = {
-  gulen: require('@/assets/karakter/gulen.webp'),
-  kizgin: require('@/assets/karakter/kizgin.webp'),
-  asik: require('@/assets/karakter/asik.webp'),
-  aglayan: require('@/assets/karakter/aglayan.webp'),
-  havali: require('@/assets/karakter/havali.webp'),
-  saskin: require('@/assets/karakter/saskin.webp'),
-  uykulu: require('@/assets/karakter/uykulu.webp'),
-  kahkaha: require('@/assets/karakter/kahkaha.webp'),
-  goz: require('@/assets/karakter/goz.webp'),
-  dil: require('@/assets/karakter/dil.webp'),
-  hasta: require('@/assets/karakter/hasta.webp'),
-  normal: require('@/assets/karakter/normal.webp'),
-} satisfies Record<string, ImageRequireSource>;
+export const FACE_IDS = ['gulen', 'kizgin', 'asik', 'aglayan', 'havali', 'saskin', 'uykulu', 'kahkaha', 'goz', 'dil', 'hasta', 'normal'] as const;
+export type FaceId = (typeof FACE_IDS)[number];
 
-export type FaceId = keyof typeof FACES;
-export const FACE_IDS = Object.keys(FACES) as FaceId[];
-export const ATLAS_GRID = 8;
-export const ATLAS_CELL = 240;
+/** Her surat ayrı dosya: ekranda yalnız görünen suratlar bellek tutar. */
+export const faceImage = (id: CharacterId, face: FaceId): ImageRequireSource => CHARACTER_FACES[id][face];
 
 const INDEX = new Map<string, number>(CHARACTERS.map((c, i) => [c.id, i]));
-
-export function atlasCell(id: CharacterId) {
-  const i = INDEX.get(id) ?? 0;
-  return { column: i % ATLAS_GRID, row: Math.floor(i / ATLAS_GRID) };
-}
 
 export function characterColor(id: CharacterId) {
   return CHARACTERS[INDEX.get(id) ?? 0].color;

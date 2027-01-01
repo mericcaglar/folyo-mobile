@@ -4,7 +4,7 @@ import { matchFont, Skia, type SkFont, type SkImage } from '@shopify/react-nativ
 import { Asset } from 'expo-asset';
 import { useEffect, useState } from 'react';
 
-import { FACES } from '@/shared/characters';
+import { faceImage } from '@/shared/characters';
 import { TEXT_SIZES, type Layer } from './layers';
 
 export type Fonts = readonly [SkFont, SkFont, SkFont];
@@ -38,11 +38,11 @@ export function loadFonts() {
 }
 
 export const imageKey = (layer: Layer) =>
-  layer.type === 'photo' ? layer.uri : layer.type === 'character' ? layer.face : null;
+  layer.type === 'photo' ? layer.uri : layer.type === 'character' ? `${layer.character}/${layer.face}` : null;
 
 async function loadImage(layer: Layer) {
   if (layer.type === 'text') return null;
-  return Skia.Image.MakeImageFromEncoded(await loadData(layer.type === 'photo' ? layer.uri : FACES[layer.face]));
+  return Skia.Image.MakeImageFromEncoded(await loadData(layer.type === 'photo' ? layer.uri : faceImage(layer.character, layer.face)));
 }
 
 export async function loadImages(layers: Layer[]): Promise<Images> {

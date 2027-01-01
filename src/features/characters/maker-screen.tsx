@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { setResult, startDraft } from '@/features/draft/store';
@@ -44,6 +44,8 @@ export function MakerScreen() {
   const [whole, setWhole] = useState(false);
   const [left, setLeft] = useState<ReadonlySet<FaceId>>(new Set());
   const [busy, setBusy] = useState<number | null>(null);
+  const scroller = useRef<ScrollViewInstance>(null);
+  const typing = useRef(false);
   const word = typed ?? t.faceWords[face];
   const name = t.characterNames[id];
   const color = characterColor(id);
@@ -155,7 +157,10 @@ export function MakerScreen() {
           right={<IconButton name="shuffle" label={t.shuffle} disabled={rolling || busy !== null} onPress={shuffle} />}
         />
         {/* Büyüyen surat kenarda kesilmesin diye kaydırma alanı ekranın kenarına uzanır. */}
-        <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: 14 }}>
+        <ScrollView
+          // Yazı kutusu en altta; klavye alanı daraltınca düğmelerin arkasında kalmasın.
+          ref={scroller} onLayout={() => typing.current && scroller.current?.scrollToEnd()}
+          keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={{ marginHorizontal: -gutter }} contentContainerStyle={{ paddingHorizontal: gutter, paddingTop: 12, paddingBottom: 14 }}>
           <View style={[styles.stage, continuous, { backgroundColor: mix(color, '#1A1A1D', 0.45) }]}>
             <Swap on={rolling ? 'roll' : `${id}-${face}`} style={{ marginTop: -26 }}>
               <Character id={id} face={face} size={270} />
@@ -174,7 +179,7 @@ export function MakerScreen() {
             <TextInput
               accessibilityLabel={t.textField} value={word} maxLength={MAX_TEXT} placeholder={t.canBeEmpty} placeholderTextColor={colors.placeholder}
               autoCorrect={false} autoCapitalize="characters" returnKeyType="done" onChangeText={(value) => setTyped(value.toLocaleUpperCase(language))}
-              style={styles.input}
+              onFocus={() => { typing.current = true; }} onBlur={() => { typing.current = false; }} style={styles.input}
             />
           </View>
         </ScrollView>

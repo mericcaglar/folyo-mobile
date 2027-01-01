@@ -1,22 +1,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { type ReactNode, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
-import Animated, { Easing, interpolate, Keyframe, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, Keyframe, useAnimatedStyle, useReducedMotion } from 'react-native-reanimated';
 
 import { EASE_OUT } from '@/shared/motion';
+import { useLoop } from '@/shared/use-loop';
 
-const SLOW = Easing.inOut(Easing.sin);
-
-/** 0 ile 1 arasında hiç durmadan gidip gelir. Hareket azaltılmışsa 0'da kalır. */
-function useBreath(duration: number, delay = 0) {
-  const still = useReducedMotion();
-  const value = useSharedValue(0);
-  useEffect(() => {
-    if (still) return;
-    value.set(withDelay(delay, withRepeat(withTiming(1, { duration, easing: SLOW }), -1, true)));
-  }, [still, duration, delay, value]);
-  return value;
-}
+/** 0 ile 1 arasında hiç durmadan gidip gelir. */
+const useBreath = (duration: number, delay = 0) => useLoop({ duration, delay, reverse: true });
 
 /** Yerinde yavaşça süzülür. */
 export function Floating({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
@@ -36,10 +27,7 @@ export function Swinging({ children, angle = 10, duration = 450, style }: { chil
 /** Dışarı doğru açılıp sönen halka. */
 export function Ripple({ size, color, delay = 0 }: { size: number; color: string; delay?: number }) {
   const still = useReducedMotion();
-  const wave = useSharedValue(0);
-  useEffect(() => {
-    if (!still) wave.set(withDelay(delay, withRepeat(withTiming(1, { duration: 1800, easing: EASE_OUT }), -1)));
-  }, [still, delay, wave]);
+  const wave = useLoop({ duration: 1800, easing: EASE_OUT, delay });
   const style = useAnimatedStyle(() => ({ opacity: interpolate(wave.get(), [0, 0.2, 1], [still ? 0.25 : 0, 0.5, 0]), transform: [{ scale: still ? 1 : 0.7 + wave.get() * 0.8 }] }));
   return <Animated.View pointerEvents="none" style={[{ position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 3, borderColor: color }, style]} />;
 }
