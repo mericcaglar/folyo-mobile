@@ -147,6 +147,7 @@ export default function RootLayout() {
           <Stack.Screen name="settings/language" />
           <Stack.Screen name="settings/blocked" />
           <Stack.Screen name="settings/help" />
+          <Stack.Screen name="settings/code" />
           <Stack.Screen name="settings/delete-account" />
         </Stack.Protected>
       </Stack>

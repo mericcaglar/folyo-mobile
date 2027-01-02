@@ -63,6 +63,7 @@ export function SettingsScreen() {
       <Rows title={t.account}>
         {plus ? <Row icon="card" title={t.mySubscription} detail={subscription?.billingIssue ? t.billingStuck : undefined} warning={subscription?.billingIssue} onPress={() => router.push('/plus/manage')} /> : null}
         {CAN_BUY ? <Row icon="undo" title={t.restorePurchase} onPress={async () => { if (await restore()) toastDone(t.restored); }} /> : null}
+        {Platform.OS === 'android' && !plus ? <Row icon="star" title={t.useCode} onPress={() => router.push('/settings/code')} /> : null}
         {me?.isGuest && CAN_SIGN_IN ? <Row icon="user" title={PROVIDER === 'apple' ? t.signIn : t.signInGoogle} detail={t.signInBody} onPress={signIn} /> : null}
         <Row icon="lock" title={t.blockedPeople} onPress={() => router.push('/settings/blocked')} />
         {HAS_ADS && subscription && !plus ? <Row icon="card" title={t.adPrivacy} detail={t.adPrivacyBody} onPress={() => openAdPrivacy().catch(() => toast(t.actionFailed))} /> : null}
